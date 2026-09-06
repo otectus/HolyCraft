@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "category": "blessings",
+  "tradition": "catholic",
+  "title_key": "prayer.holycraft.blessing_of_water.title",
+  "description_key": "prayer.holycraft.blessing_of_water.description",
+  "tags": [
+    "holycraft:blessing"
+  ],
+  "availability": {
+    "calendar_tags": [],
+    "time_rule": "any"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.blessing_of_water.step_1"
+    },
+    {
+      "type": "pause",
+      "minimum_ticks": 40
+    },
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.blessing_of_water.step_2"
+    },
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.blessing_of_water.step_3"
+    }
+  ],
+  "completion": {
+    "event": "holycraft:prayer_completed",
+    "effect_profile": "holycraft:none",
+    "cooldown_ticks": 0
+  }
+}

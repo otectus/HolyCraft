@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "holycraft:block/ambo" },
+    "facing=east": { "model": "holycraft:block/ambo", "y": 90 },
+    "facing=south": { "model": "holycraft:block/ambo", "y": 180 },
+    "facing=west": { "model": "holycraft:block/ambo", "y": 270 }
+  }
+}

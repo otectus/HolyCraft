@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "rite_type": "sacrament_representation",
+  "sacrament": "holycraft:matrimony",
+  "title_key": "rite.holycraft.matrimony.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop",
+      "holycraft:priest",
+      "holycraft:deacon"
+    ]
+  },
+  "candidate": {
+    "forbid_existing_record": "holycraft:matrimony",
+    "require_existing_record": "holycraft:baptism"
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:altars",
+    "maximum_distance": 5.0,
+    "offered_with": {
+      "tag": "holycraft:wedding_rings"
+    },
+    "requires_dedicated_site": true
+  },
+  "steps": [
+    {
+      "id": "consent_candidate",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.matrimony.step.consent_candidate"
+    },
+    {
+      "id": "consent_co_candidate",
+      "actor": "co_candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.matrimony.step.consent_co_candidate"
+    },
+    {
+      "id": "witnesses_confirm",
+      "actor": "sponsor",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.matrimony.step.witnesses_confirm"
+    },
+    {
+      "id": "minister_ready",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.matrimony.step.minister_ready"
+    },
+    {
+      "id": "blessing",
+      "actor": "minister",
+      "action": "use_fixture",
+      "prompt_key": "rite.holycraft.matrimony.step.blessing",
+      "required_fixture_tag": "holycraft:altars"
+    },
+    {
+      "id": "record",
+      "actor": "server",
+      "action": "create_sacrament_record"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:matrimony",
+    "repeatability": "never_in_normal_play"
+  }
+}

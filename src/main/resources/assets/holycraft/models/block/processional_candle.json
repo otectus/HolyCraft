@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "holycraft:block/processional_candle",
+    "particle": "holycraft:block/processional_candle"
+  },
+  "elements": [
+    {
+      "from": [6, 0, 6],
+      "to": [10, 2, 10],
+      "faces": {
+        "north": { "uv": [0, 12, 4, 14], "texture": "#all" },
+        "south": { "uv": [0, 12, 4, 14], "texture": "#all" },
+        "east": { "uv": [0, 12, 4, 14], "texture": "#all" },
+        "west": { "uv": [0, 12, 4, 14], "texture": "#all" },
+        "up": { "uv": [8, 8, 12, 12], "texture": "#all" },
+        "down": { "uv": [8, 8, 12, 12], "texture": "#all" }
+      }
+    },
+    {
+      "from": [7, 2, 7],
+      "to": [9, 15, 9],
+      "faces": {
+        "north": { "uv": [0, 0, 2, 12], "texture": "#all" },
+        "south": { "uv": [0, 0, 2, 12], "texture": "#all" },
+        "east": { "uv": [0, 0, 2, 12], "texture": "#all" },
+        "west": { "uv": [0, 0, 2, 12], "texture": "#all" },
+        "up": { "uv": [4, 0, 6, 2], "texture": "#all" }
+      }
+    },
+    {
+      "from": [7.5, 15, 7.5],
+      "to": [8.5, 16.5, 8.5],
+      "faces": {
+        "north": { "uv": [8, 0, 9, 1.5], "texture": "#all" },
+        "south": { "uv": [8, 0, 9, 1.5], "texture": "#all" },
+        "east": { "uv": [8, 0, 9, 1.5], "texture": "#all" },
+        "west": { "uv": [8, 0, 9, 1.5], "texture": "#all" },
+        "up": { "uv": [9, 0, 10, 1], "texture": "#all" }
+      }
+    }
+  ]
+}

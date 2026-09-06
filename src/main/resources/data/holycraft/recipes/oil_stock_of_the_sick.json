@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "holycraft:oil_stock"
+    },
+    {
+      "item": "minecraft:glow_berries"
+    }
+  ],
+  "result": {
+    "item": "holycraft:oil_stock",
+    "count": 1,
+    "nbt": {
+      "Contents": "of_the_sick"
+    }
+  }
+}

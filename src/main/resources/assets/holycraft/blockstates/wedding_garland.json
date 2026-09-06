@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "holycraft:block/wedding_garland" },
+    "facing=south": { "model": "holycraft:block/wedding_garland", "y": 180 },
+    "facing=west": { "model": "holycraft:block/wedding_garland", "y": 270 },
+    "facing=east": { "model": "holycraft:block/wedding_garland", "y": 90 }
+  }
+}

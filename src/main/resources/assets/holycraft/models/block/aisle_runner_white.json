@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "holycraft:block/aisle_runner_white",
+    "particle": "holycraft:block/aisle_runner_white"
+  }
+}

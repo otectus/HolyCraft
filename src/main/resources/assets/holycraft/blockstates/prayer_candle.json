@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "holycraft:block/prayer_candle" },
+    "lit=true": { "model": "holycraft:block/prayer_candle_lit" }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "category": "devotional",
+  "tradition": "catholic",
+  "title_key": "prayer.holycraft.sign_and_creed.title",
+  "description_key": "prayer.holycraft.sign_and_creed.description",
+  "tags": [],
+  "availability": {
+    "calendar_tags": [],
+    "time_rule": "any"
+  },
+  "steps": [
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.text.sign_of_cross"
+    },
+    {
+      "type": "pause",
+      "minimum_ticks": 60
+    },
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.text.apostles_creed"
+    },
+    {
+      "type": "pause",
+      "minimum_ticks": 200
+    }
+  ],
+  "completion": {
+    "event": "holycraft:prayer_completed",
+    "effect_profile": "holycraft:none",
+    "cooldown_ticks": 0
+  }
+}

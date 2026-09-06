@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "holycraft:crucifix",
+    "holycraft:prayer_candle",
+    "holycraft:altar",
+    "holycraft:hand_crucifix",
+    "holycraft:medal",
+    "holycraft:votive_candle",
+    "holycraft:incense",
+    "holycraft:thurible",
+    "holycraft:water_vessel",
+    "holycraft:oil_stock"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "holycraft:item/cruet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "holycraft:contents": 1
+      },
+      "model": "holycraft:item/cruet_water"
+    },
+    {
+      "predicate": {
+        "holycraft:contents": 2
+      },
+      "model": "holycraft:item/cruet_wine"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C",
+    "G"
+  ],
+  "key": {
+    "C": {
+      "item": "holycraft:prayer_candle"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "item": "holycraft:processional_candle",
+    "count": 1
+  }
+}

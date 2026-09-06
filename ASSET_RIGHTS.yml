@@ -1,0 +1,358 @@
+# Holy Craft rights ledger.
+# Every distributed third-party or authored asset must have an entry here.
+# Policy: no asset ships on the reasoning "it is old, therefore public domain" —
+# each specific text/translation/edition/recording must be individually verified.
+
+- asset: "assets/holycraft/textures/item/rosary.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Original 16x16 pixel art, generated for this project."
+
+- asset: "assets/holycraft/textures/item/crucifix.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/medal.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 16x16 stand-in: a plain oval with a loop, nothing figurative. Must be replaced by reviewed art before release."
+
+- asset: "assets/holycraft/textures/item/prayer_candle.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/prayer_candle.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/prayer_candle_lit.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/altar_stone.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/altar_cloth.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/models/block/baptismal_font*.json, assets/holycraft/blockstates/baptismal_font.json"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Placeholder pedestal-and-bowl geometry only, no new textures: reuses the project's own holycraft:block/altar_stone and vanilla minecraft:block/water_still (referenced by name, never redistributed). Pending original baptistery art."
+
+- text: "prayer.holycraft.morning_offering.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guidance text in the spirit of the traditional morning offering; no liturgical formula reproduced."
+
+- text: "prayer.holycraft.angelus_reflection.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original reflection about the Angelus devotion; does not reproduce any specific translation of the Angelus."
+
+- text: "prayer.holycraft.evening_examen.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guidance for an evening examination of conscience."
+
+- text: "prayer.holycraft.rosary_decade.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided meditation describing the practice of a rosary decade; no prayer formulas reproduced."
+
+- asset: "assets/holycraft/textures/block/votive_candle_0.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Original 16x16 pixel art, generated for this project."
+
+- asset: "assets/holycraft/textures/block/votive_candle_1.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/votive_candle_2.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/votive_candle_3.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/votive_candle_lit.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/block/wall_crucifix.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/votive_candle.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/hand_crucifix.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/incense.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/thurible.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/thurible_lit.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/empty_vessel.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/water_vessel.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/holy_water.png"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  license: "project asset license (TBD)"
+
+- asset: "assets/holycraft/textures/item/dalmatic.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original vestment art; liturgical colour variants follow the 0.7.0 calendar."
+
+- asset: "assets/holycraft/textures/item/chasuble.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original vestment art; liturgical colour variants follow the 0.7.0 calendar."
+
+- asset: "assets/holycraft/textures/item/mitre.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original vestment art; liturgical colour variants follow the 0.7.0 calendar."
+
+- asset: "assets/holycraft/textures/item/wedding_rings.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original art."
+
+- asset: "assets/holycraft/textures/models/armor/dalmatic_white_layer_1.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original vestment art; liturgical colour variants follow the 0.7.0 calendar."
+
+- asset: "assets/holycraft/textures/models/armor/chasuble_white_layer_1.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original vestment art; liturgical colour variants follow the 0.7.0 calendar."
+
+- asset: "assets/holycraft/textures/models/armor/mitre_white_layer_1.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated stand-in, nothing figurative. Pending original vestment art; liturgical colour variants follow the 0.7.0 calendar."
+
+- asset: "assets/holycraft/textures/block/aisle_runner_white.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 16x16 stand-in: a woven field with a border stripe, nothing figurative. Pending original wedding decor art."
+
+- asset: "assets/holycraft/textures/block/aisle_runner_red.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 16x16 stand-in: a woven field with a border stripe, nothing figurative. Pending original wedding decor art."
+
+- asset: "assets/holycraft/textures/block/wedding_garland.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 16x16 stand-in: a plain rope with pale blooms, nothing figurative. Pending original wedding decor art."
+
+- asset: "assets/holycraft/textures/block/processional_candle.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 16x16 stand-in: a wax column over a gold foot, nothing figurative. Pending original wedding decor art."
+
+- asset: "assets/holycraft/textures/block/processional_candle_lit.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 16x16 stand-in: a plain flame block, nothing figurative. Pending original wedding decor art."
+
+- asset: "assets/holycraft/textures/entity/clergy_npc.png"
+  source_type: "placeholder"
+  author: "project-generated placeholder"
+  license: "project asset license (TBD; All Rights Reserved until set)"
+  notes: "Generated 64x64 humanoid skin stand-in: flat liturgical white over a dark cassock, no face drawn and nothing figurative. Pending original clergy art."
+
+- text: "rosary.holycraft.joyful.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided text for the Joyful Mysteries rosary set."
+
+- text: "rosary.holycraft.sorrowful.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided text for the Sorrowful Mysteries rosary set."
+
+- text: "rosary.holycraft.glorious.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided text for the Glorious Mysteries rosary set."
+
+- text: "rosary.holycraft.luminous.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided text for the Luminous Mysteries rosary set."
+
+- text: "prayer.holycraft.rosary_opening.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original opening prayer text for the rosary."
+
+- text: "prayer.holycraft.rosary_closing.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original closing prayer text for the rosary."
+
+- text: "prayer.holycraft.blessing_of_water.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided text for the blessing of water rite."
+
+- text: "prayer.holycraft.blessing_of_objects.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original guided text for the blessing of objects rite."
+
+- text: "blessing_rite.holycraft.blessing_of_water.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original rite text and structure for blessing water."
+
+- text: "blessing_rite.holycraft.blessing_of_objects.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original rite text and structure for blessing objects."
+
+- text: "intention.holycraft.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original titles and descriptions for the predefined prayer intentions; no devotional formula reproduced."
+
+- asset: "data/holycraft/structures/empty.nbt"
+  source_type: "project-original"
+  notes: "Empty 3x3x3 GameTest template, generated."
+
+- text: "rite.holycraft.baptism.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original prompt text for the represented rite of Baptism, including the sponsors' confirmation; no liturgical formula reproduced."
+
+- text: "advancements.holycraft.baptism_recorded.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original advancement title and description for a recorded Baptism."
+
+- text: "holycraft.screen.certificate.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original wording for the Baptism certificate screen, including its disclaimer that the rite is represented in game."
+
+- text: "rite.holycraft.dedication.*"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "Original prompt text for the represented rite of dedicating a church; no liturgical formula reproduced."
+
+- text: "prayer.holycraft.text.sign_of_cross"
+  source_type: "public-domain"
+  author: "traditional; recension as printed in the Baltimore Catechism (1885)"
+  notes: "Public domain by age of the printed recension. One deliberate modernization applied wherever the phrase occurs in this recension: 'Holy Ghost' updated to 'Holy Spirit', a plain-word swap and not a borrowing from any copyrighted (e.g. ICEL) translation. The phrase occurs in three of the nine quoted texts: this one, the Apostles' Creed, and the Glory Be. See the sibling entries below."
+
+- text: "prayer.holycraft.text.apostles_creed"
+  source_type: "public-domain"
+  author: "traditional; recension as printed in the Baltimore Catechism (1885)"
+  notes: "Public domain by age of the printed recension. Retains archaic second person (thy, thee, thou, art, hast) and the traditional Latin-Church wording 'He descended into hell' and 'the resurrection of the body'. 'Holy Ghost' modernized to 'Holy Spirit' (see sign_of_cross entry); no other wording changed. Not the ICEL or ecumenical translation."
+
+- text: "prayer.holycraft.text.our_father"
+  source_type: "public-domain"
+  author: "traditional; recension as printed in the Baltimore Catechism (1885)"
+  notes: "Public domain by age of the printed recension. Ends at 'but deliver us from evil. Amen.' with no doxology, per the traditional Catholic rosary form (the doxology 'for thine is the kingdom...' is omitted). 'Holy Ghost' modernization does not apply to this text (not present in it)."
+
+- text: "prayer.holycraft.text.hail_mary"
+  source_type: "public-domain"
+  author: "traditional; recension as printed in the Baltimore Catechism (1885)"
+  notes: "Public domain by age of the printed recension. Not the ICEL or ecumenical translation."
+
+- text: "prayer.holycraft.text.glory_be"
+  source_type: "public-domain"
+  author: "traditional; recension as printed in the Baltimore Catechism (1885)"
+  notes: "Public domain by age of the printed recension. 'Holy Ghost' modernized to 'Holy Spirit' (see sign_of_cross entry); 'world without end' retained rather than the ICEL 'is now, and will be for ever'."
+
+- text: "prayer.holycraft.text.fatima"
+  source_type: "no-known-claimant"
+  author: "traditional; associated with the 1917 Fatima apparitions, standard English form in circulation from the 1920s-40s"
+  notes: "DELIBERATELY NOT classified as a verified pre-1929 printing: no pre-1929 English printing has been located and cited. No rights-holder asserts a claim and the text is in universal free devotional circulation, but this entry records that as a distinct, weaker basis than the Baltimore Catechism/Raccolta recensions above. Reclassify only if a pre-1929 English printing is located and cited here."
+
+- text: "prayer.holycraft.text.salve_regina"
+  source_type: "public-domain"
+  author: "traditional; recension as printed in the Raccolta (English edition, 1910)"
+  notes: "Public domain by age of the printed recension. Includes the versicle and response ('Pray for us, O holy Mother of God. / That we may be made worthy of the promises of Christ.'). Not the ICEL or Liturgy of the Hours translation."
+
+- text: "prayer.holycraft.text.rosary_collect"
+  source_type: "public-domain"
+  author: "traditional English of the collect Deus, cuius Unigenitus; recension as printed in the Raccolta (English edition, 1910)"
+  notes: "Public domain by age of the printed recension. Not the ICEL or 2010 Roman Missal translation."
+
+- text: "rosary.holycraft.*.mystery_*.meditation_*, rosary.holycraft.*.mystery_*.fruit, rosary.holycraft.intro.hail_mary_faith, rosary.holycraft.intro.hail_mary_hope, rosary.holycraft.intro.hail_mary_charity"
+  source_type: "project-original"
+  author: "Holy Craft project"
+  notes: "223 lines of original composition (200 per-bead meditations, 20 mystery fruits, 3 introductory Hail Mary intentions), independently audited for accuracy, interchangeability, and copyright drift before merging. Not quoted text; no liturgical or devotional formula reproduced."
+
+- text: "prayer.holycraft.text.miraculous_medal"
+  source_type: "no-known-claimant"
+  author: "traditional; the invocation struck on the Miraculous Medal, associated with the 1830 Marian apparitions to St. Catherine Labouré"
+  notes: "DELIBERATELY NOT classified as a verified pre-1929 printing: no specific pre-1929 English printing has been located and cited here. No rights-holder asserts a claim and the text is in universal, unattributed devotional circulation (struck on medals and reprinted in innumerable catechetical and devotional publications without attribution). Reclassify only if a pre-1929 English printing is located and cited here."
+
+- text: "exclusion list: texts never quoted by Holy Craft"
+  source_type: "n/a"
+  notes: "Recorded for audit clarity, not because any of these ship: the 2010 ICEL Roman Missal, ICEL 1998, the ICEL Liturgy of the Hours, the Grail Psalms, RSV-CE, NABRE, NRSV, NIV, JB, and NJB are all still in copyright and are not used anywhere in the mod. Any future Scripture quotation in this project must use the Douay-Rheims Challoner (1899) or the KJV only."
+
+# Vanilla texture references (not redistributed): the crucifix block model references
+# minecraft:block/dark_oak_planks from the player's own game assets. No Mojang assets
+# are copied into this repository or jar.

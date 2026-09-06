@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "title_key": "blessing_rite.holycraft.blessing_of_objects.title",
+  "description_key": "blessing_rite.holycraft.blessing_of_objects.description",
+  "target": "object",
+  "applicable": "holycraft:blessable",
+  "prayer": "holycraft:blessing_of_objects",
+  "requires_holy_water": true,
+  "cooldown_ticks": 0
+}

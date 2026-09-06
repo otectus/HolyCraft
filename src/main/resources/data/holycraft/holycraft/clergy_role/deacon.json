@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "display_key": "clergy_role.holycraft.deacon",
+  "scopes": [
+    "blessing",
+    "baptism",
+    "matrimony"
+  ],
+  "conferred_by": ["holycraft:bishop"],
+  "vestment": "holycraft:dalmatic",
+  "dialogue_key": "npc.holycraft.deacon.greeting",
+  "leads_devotions": true
+}

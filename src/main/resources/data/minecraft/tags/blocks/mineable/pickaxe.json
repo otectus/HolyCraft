@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "holycraft:altar",
+    "holycraft:baptismal_font",
+    "holycraft:ambo"
+  ]
+}

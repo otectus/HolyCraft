@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "S S",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "C": {
+      "item": "holycraft:crucifix"
+    }
+  },
+  "result": {
+    "item": "holycraft:rosary",
+    "count": 1
+  }
+}

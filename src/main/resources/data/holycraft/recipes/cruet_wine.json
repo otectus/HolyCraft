@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "holycraft:cruet"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    }
+  ],
+  "result": {
+    "item": "holycraft:cruet",
+    "count": 1,
+    "nbt": {
+      "Contents": "wine"
+    }
+  }
+}

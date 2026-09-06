@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "holycraft:block/crucifix" },
+    "facing=south": { "model": "holycraft:block/crucifix", "y": 180 },
+    "facing=west": { "model": "holycraft:block/crucifix", "y": 270 },
+    "facing=east": { "model": "holycraft:block/crucifix", "y": 90 }
+  }
+}

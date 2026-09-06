@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "rite_type": "dedication",
+  "title_key": "rite.holycraft.dedication.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop",
+      "holycraft:priest"
+    ]
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:altars",
+    "maximum_distance": 5.0
+  },
+  "steps": [
+    {
+      "id": "confirm",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.dedication.step.confirm"
+    },
+    {
+      "id": "altar",
+      "actor": "minister",
+      "action": "use_fixture",
+      "prompt_key": "rite.holycraft.dedication.step.altar",
+      "required_fixture_tag": "holycraft:altars"
+    },
+    {
+      "id": "dedicate",
+      "actor": "server",
+      "action": "update_site_state"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:dedication",
+    "repeatability": "repeatable"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "rite_type": "sacrament_representation",
+  "sacrament": "holycraft:anointing",
+  "title_key": "rite.holycraft.anointing.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop",
+      "holycraft:priest"
+    ]
+  },
+  "candidate": {
+    "require_existing_record": "holycraft:baptism",
+    "eligibility": "in_need_of_healing"
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:anointing_places",
+    "maximum_distance": 4.0,
+      "offered_with": {
+        "tag": "holycraft:oil_stocks",
+        "contents": "of_the_sick",
+        "blessed": true
+      }
+  },
+  "steps": [
+    {
+      "id": "consent",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.anointing.step.consent"
+    },
+    {
+      "id": "minister_ready",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.anointing.step.minister_ready"
+    },
+    {
+      "id": "laying_on_of_hands",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.anointing.step.laying_on_of_hands"
+    },
+    {
+      "id": "anointing",
+      "actor": "minister",
+      "action": "use_fixture",
+      "prompt_key": "rite.holycraft.anointing.step.anointing",
+      "required_fixture_tag": "holycraft:anointing_places",
+      "required_held_item": {
+        "tag": "holycraft:oil_stocks",
+        "contents": "of_the_sick",
+        "blessed": true
+      }
+    },
+    {
+      "id": "record",
+      "actor": "server",
+      "action": "create_sacrament_record"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:anointing",
+    "repeatability": "repeatable"
+  }
+}

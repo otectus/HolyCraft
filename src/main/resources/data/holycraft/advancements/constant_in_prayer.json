@@ -1,0 +1,27 @@
+{
+  "parent": "holycraft:first_prayer",
+  "display": {
+    "icon": {
+      "item": "holycraft:rosary"
+    },
+    "title": {
+      "translate": "advancements.holycraft.constant_in_prayer.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.constant_in_prayer.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "prayed_ten": {
+      "trigger": "holycraft:prayer_completed",
+      "conditions": {
+        "total_count": {
+          "min": 10
+        }
+      }
+    }
+  }
+}

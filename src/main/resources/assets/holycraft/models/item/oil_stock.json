@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "holycraft:item/oil_stock"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "holycraft:contents": 1
+      },
+      "model": "holycraft:item/oil_stock_chrism"
+    },
+    {
+      "predicate": {
+        "holycraft:contents": 2
+      },
+      "model": "holycraft:item/oil_stock_of_the_sick"
+    }
+  ]
+}

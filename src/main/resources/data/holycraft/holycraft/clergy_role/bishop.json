@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "display_key": "clergy_role.holycraft.bishop",
+  "scopes": [
+    "blessing",
+    "baptism",
+    "dedication",
+    "eucharist",
+    "confirmation",
+    "penance",
+    "anointing",
+    "matrimony",
+    "holy_orders"
+  ],
+  "conferred_by": ["holycraft:bishop"],
+  "vestment": "holycraft:mitre",
+  "dialogue_key": "npc.holycraft.bishop.greeting",
+  "leads_devotions": true
+}

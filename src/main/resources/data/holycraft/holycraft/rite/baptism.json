@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "rite_type": "sacrament_representation",
+  "sacrament": "holycraft:baptism",
+  "title_key": "rite.holycraft.baptism.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop",
+      "holycraft:priest",
+      "holycraft:deacon"
+    ]
+  },
+  "candidate": {
+    "forbid_existing_record": "holycraft:baptism"
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:baptismal_fonts",
+    "maximum_distance": 5.0
+  },
+  "steps": [
+    {
+      "id": "consent",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.baptism.step.consent"
+    },
+    {
+      "id": "sponsors_confirm",
+      "actor": "sponsor",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.baptism.step.sponsors_confirm"
+    },
+    {
+      "id": "minister_ready",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.baptism.step.minister_ready"
+    },
+    {
+      "id": "water",
+      "actor": "minister",
+      "action": "use_fixture",
+      "prompt_key": "rite.holycraft.baptism.step.water",
+      "required_fixture_tag": "holycraft:baptismal_fonts"
+    },
+    {
+      "id": "record",
+      "actor": "server",
+      "action": "create_sacrament_record"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:baptism",
+    "repeatability": "never_in_normal_play"
+  }
+}

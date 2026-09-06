@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "title_key": "blessing_rite.holycraft.blessing_of_water.title",
+  "description_key": "blessing_rite.holycraft.blessing_of_water.description",
+  "target": "object",
+  "applicable": "holycraft:water_vessels",
+  "prayer": "holycraft:blessing_of_water",
+  "requires_holy_water": false,
+  "cooldown_ticks": 0
+}

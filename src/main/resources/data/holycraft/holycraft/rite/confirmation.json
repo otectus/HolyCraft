@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "rite_type": "sacrament_representation",
+  "sacrament": "holycraft:confirmation",
+  "title_key": "rite.holycraft.confirmation.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop",
+      "holycraft:priest"
+    ]
+  },
+  "candidate": {
+    "forbid_existing_record": "holycraft:confirmation",
+    "require_existing_record": "holycraft:baptism"
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:altars",
+    "maximum_distance": 5.0,
+      "offered_with": {
+        "tag": "holycraft:oil_stocks",
+        "contents": "chrism",
+        "blessed": true
+      }
+  },
+  "steps": [
+    {
+      "id": "consent",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.confirmation.step.consent"
+    },
+    {
+      "id": "sponsors_confirm",
+      "actor": "sponsor",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.confirmation.step.sponsors_confirm"
+    },
+    {
+      "id": "minister_ready",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.confirmation.step.minister_ready"
+    },
+    {
+      "id": "laying_on_of_hands",
+      "actor": "minister",
+      "action": "use_fixture",
+      "prompt_key": "rite.holycraft.confirmation.step.laying_on_of_hands",
+      "required_fixture_tag": "holycraft:altars",
+      "required_held_item": {
+        "tag": "holycraft:oil_stocks",
+        "contents": "chrism",
+        "blessed": true
+      }
+    },
+    {
+      "id": "record",
+      "actor": "server",
+      "action": "create_sacrament_record"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:confirmation",
+    "repeatability": "never_in_normal_play"
+  }
+}

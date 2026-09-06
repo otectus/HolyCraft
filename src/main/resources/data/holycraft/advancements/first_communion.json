@@ -1,0 +1,25 @@
+{
+  "parent": "holycraft:root",
+  "display": {
+    "icon": {
+      "item": "holycraft:chalice"
+    },
+    "title": {
+      "translate": "advancements.holycraft.first_communion.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.first_communion.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "recorded": {
+      "trigger": "holycraft:sacrament_recorded",
+      "conditions": {
+        "sacrament": "holycraft:eucharist"
+      }
+    }
+  }
+}

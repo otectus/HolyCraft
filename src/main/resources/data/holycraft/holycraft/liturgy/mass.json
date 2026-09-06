@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "title_key": "holycraft.mass.title",
+  "required_fixture_tag": "holycraft:altars",
+  "maximum_distance": 12,
+  "requires_dedicated_site": true,
+  "phases": [
+    {
+      "phase": "introductory_rites",
+      "steps": [
+        {
+          "id": "greeting",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.greeting"
+        },
+        {
+          "id": "penitential_response",
+          "actor": "congregation",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.penitential_response"
+        },
+        {
+          "id": "collect",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.collect"
+        }
+      ]
+    },
+    {
+      "phase": "liturgy_of_the_word",
+      "steps": [
+        {
+          "id": "first_reading",
+          "actor": "celebrant",
+          "action": "use_fixture",
+          "prompt_key": "holycraft.mass.step.first_reading",
+          "required_fixture_tag": "holycraft:ambos"
+        },
+        {
+          "id": "psalm_response",
+          "actor": "congregation",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.psalm_response"
+        },
+        {
+          "id": "gospel",
+          "actor": "celebrant",
+          "action": "use_fixture",
+          "prompt_key": "holycraft.mass.step.gospel",
+          "required_fixture_tag": "holycraft:ambos"
+        },
+        {
+          "id": "homily",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.homily"
+        },
+        {
+          "id": "intercessions",
+          "actor": "congregation",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.intercessions"
+        }
+      ]
+    },
+    {
+      "phase": "preparation_of_gifts",
+      "steps": [
+        {
+          "id": "present_bread",
+          "actor": "celebrant",
+          "action": "place_gift",
+          "prompt_key": "holycraft.mass.step.present_bread",
+          "gift": "bread"
+        },
+        {
+          "id": "present_wine",
+          "actor": "celebrant",
+          "action": "place_gift",
+          "prompt_key": "holycraft.mass.step.present_wine",
+          "gift": "wine"
+        },
+        {
+          "id": "prayer_over_offerings",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.prayer_over_offerings"
+        }
+      ]
+    },
+    {
+      "phase": "eucharistic_prayer",
+      "steps": [
+        {
+          "id": "preface",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.preface"
+        },
+        {
+          "id": "institution",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.institution"
+        },
+        {
+          "id": "doxology",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.doxology"
+        },
+        {
+          "id": "consecration",
+          "actor": "server",
+          "action": "consecrate",
+          "prompt_key": "holycraft.mass.step.consecration"
+        }
+      ]
+    },
+    {
+      "phase": "communion_rite",
+      "steps": [
+        {
+          "id": "lords_prayer_and_peace",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.lords_prayer_and_peace"
+        },
+        {
+          "id": "communion",
+          "actor": "communicant",
+          "action": "receive_communion",
+          "prompt_key": "holycraft.mass.step.communion"
+        },
+        {
+          "id": "prayer_after_communion",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.prayer_after_communion"
+        }
+      ]
+    },
+    {
+      "phase": "concluding_rites",
+      "steps": [
+        {
+          "id": "blessing_and_dismissal",
+          "actor": "celebrant",
+          "action": "confirm",
+          "prompt_key": "holycraft.mass.step.blessing_and_dismissal"
+        },
+        {
+          "id": "conclusion",
+          "actor": "server",
+          "action": "conclude",
+          "prompt_key": "holycraft.mass.step.conclusion"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "holycraft:first_rosary",
+  "display": {
+    "icon": {
+      "item": "holycraft:rosary"
+    },
+    "title": {
+      "translate": "advancements.holycraft.luminous_mysteries.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.luminous_mysteries.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "prayed_rosary": {
+      "trigger": "holycraft:rosary_completed",
+      "conditions": {
+        "mystery_set": "holycraft:luminous"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "holycraft:baptism_recorded",
+  "display": {
+    "icon": {
+      "item": "holycraft:altar"
+    },
+    "title": {
+      "translate": "advancements.holycraft.confirmation_recorded.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.confirmation_recorded.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "recorded": {
+      "trigger": "holycraft:sacrament_recorded",
+      "conditions": {
+        "sacrament": "holycraft:confirmation"
+      }
+    }
+  }
+}

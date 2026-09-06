@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "display_key": "clergy_role.holycraft.priest",
+  "scopes": [
+    "blessing",
+    "baptism",
+    "dedication",
+    "eucharist",
+    "confirmation",
+    "penance",
+    "anointing",
+    "matrimony"
+  ],
+  "conferred_by": ["holycraft:bishop"],
+  "vestment": "holycraft:chasuble",
+  "dialogue_key": "npc.holycraft.priest.greeting",
+  "leads_devotions": true
+}

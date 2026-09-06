@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "holycraft:block/processional_candle" },
+    "lit=true": { "model": "holycraft:block/processional_candle_lit" }
+  }
+}

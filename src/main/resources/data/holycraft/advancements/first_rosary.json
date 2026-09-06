@@ -1,0 +1,22 @@
+{
+  "parent": "holycraft:root",
+  "display": {
+    "icon": {
+      "item": "holycraft:rosary"
+    },
+    "title": {
+      "translate": "advancements.holycraft.first_rosary.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.first_rosary.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "prayed_rosary": {
+      "trigger": "holycraft:rosary_completed"
+    }
+  }
+}

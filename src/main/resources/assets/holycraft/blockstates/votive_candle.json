@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "burn=0,lit=false": {
+      "model": "holycraft:block/votive_candle_0"
+    },
+    "burn=0,lit=true": {
+      "model": "holycraft:block/votive_candle_0_lit"
+    },
+    "burn=1,lit=false": {
+      "model": "holycraft:block/votive_candle_1"
+    },
+    "burn=1,lit=true": {
+      "model": "holycraft:block/votive_candle_1_lit"
+    },
+    "burn=2,lit=false": {
+      "model": "holycraft:block/votive_candle_2"
+    },
+    "burn=2,lit=true": {
+      "model": "holycraft:block/votive_candle_2_lit"
+    },
+    "burn=3,lit=false": {
+      "model": "holycraft:block/votive_candle_3"
+    },
+    "burn=3,lit=true": {
+      "model": "holycraft:block/votive_candle_3"
+    }
+  }
+}

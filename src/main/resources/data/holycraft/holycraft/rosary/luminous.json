@@ -1,0 +1,127 @@
+{
+  "schema_version": 2,
+  "title_key": "rosary.holycraft.luminous.title",
+  "description_key": "rosary.holycraft.luminous.description",
+  "mysteries": [
+    {
+      "title_key": "rosary.holycraft.luminous.mystery_1.title",
+      "description_key": "rosary.holycraft.luminous.mystery_1.description"
+    },
+    {
+      "title_key": "rosary.holycraft.luminous.mystery_2.title",
+      "description_key": "rosary.holycraft.luminous.mystery_2.description"
+    },
+    {
+      "title_key": "rosary.holycraft.luminous.mystery_3.title",
+      "description_key": "rosary.holycraft.luminous.mystery_3.description"
+    },
+    {
+      "title_key": "rosary.holycraft.luminous.mystery_4.title",
+      "description_key": "rosary.holycraft.luminous.mystery_4.description"
+    },
+    {
+      "title_key": "rosary.holycraft.luminous.mystery_5.title",
+      "description_key": "rosary.holycraft.luminous.mystery_5.description"
+    }
+  ],
+  "opening_prayer": "holycraft:rosary_opening",
+  "closing_prayer": "holycraft:rosary_closing",
+  "decade": {
+    "opening_text_key": "rosary.holycraft.luminous.decade.opening",
+    "bead_text_key": "rosary.holycraft.luminous.decade.bead",
+    "bead_count": 10,
+    "closing_text_key": "rosary.holycraft.luminous.decade.closing",
+    "pause_ticks": 20
+  },
+  "structure": {
+    "opening_beads": [
+      {
+        "type": "sign_of_cross",
+        "text_key": "prayer.holycraft.text.sign_of_cross",
+        "pause_ticks": 60
+      },
+      {
+        "type": "creed",
+        "text_key": "prayer.holycraft.text.apostles_creed",
+        "pause_ticks": 200
+      },
+      {
+        "type": "our_father",
+        "text_key": "prayer.holycraft.text.our_father",
+        "pause_ticks": 100
+      },
+      {
+        "type": "hail_mary",
+        "text_key": "prayer.holycraft.text.hail_mary",
+        "meditation_key": "rosary.holycraft.intro.hail_mary_faith",
+        "pause_ticks": 40
+      },
+      {
+        "type": "hail_mary",
+        "text_key": "prayer.holycraft.text.hail_mary",
+        "meditation_key": "rosary.holycraft.intro.hail_mary_hope",
+        "pause_ticks": 40
+      },
+      {
+        "type": "hail_mary",
+        "text_key": "prayer.holycraft.text.hail_mary",
+        "meditation_key": "rosary.holycraft.intro.hail_mary_charity",
+        "pause_ticks": 40
+      },
+      {
+        "type": "glory_be",
+        "text_key": "prayer.holycraft.text.glory_be",
+        "pause_ticks": 60
+      }
+    ],
+    "decade_beads": [
+      {
+        "type": "mystery_announcement",
+        "pause_ticks": 80
+      },
+      {
+        "type": "our_father",
+        "text_key": "prayer.holycraft.text.our_father",
+        "pause_ticks": 100
+      },
+      {
+        "type": "hail_mary",
+        "text_key": "prayer.holycraft.text.hail_mary",
+        "repeat": 10,
+        "pause_ticks": 40
+      },
+      {
+        "type": "glory_be",
+        "text_key": "prayer.holycraft.text.glory_be",
+        "pause_ticks": 60
+      },
+      {
+        "type": "fatima",
+        "text_key": "prayer.holycraft.text.fatima",
+        "pause_ticks": 60
+      }
+    ],
+    "closing_beads": [
+      {
+        "type": "salve_regina",
+        "text_key": "prayer.holycraft.text.salve_regina",
+        "pause_ticks": 120
+      },
+      {
+        "type": "collect",
+        "text_key": "prayer.holycraft.text.rosary_collect",
+        "pause_ticks": 100
+      },
+      {
+        "type": "sign_of_cross",
+        "text_key": "prayer.holycraft.text.sign_of_cross",
+        "pause_ticks": 60
+      }
+    ]
+  },
+  "completion": {
+    "event": "holycraft:prayer_completed",
+    "effect_profile": "holycraft:none",
+    "cooldown_ticks": 0
+  }
+}

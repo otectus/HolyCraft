@@ -1,0 +1,44 @@
+{
+  "parent": "holycraft:confirmation_recorded",
+  "display": {
+    "icon": {
+      "item": "holycraft:altar"
+    },
+    "title": {
+      "translate": "advancements.holycraft.holy_orders_recorded.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.holy_orders_recorded.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "diaconate": {
+      "trigger": "holycraft:sacrament_recorded",
+      "conditions": {
+        "sacrament": "holycraft:holy_orders/diaconate"
+      }
+    },
+    "presbyterate": {
+      "trigger": "holycraft:sacrament_recorded",
+      "conditions": {
+        "sacrament": "holycraft:holy_orders/presbyterate"
+      }
+    },
+    "episcopate": {
+      "trigger": "holycraft:sacrament_recorded",
+      "conditions": {
+        "sacrament": "holycraft:holy_orders/episcopate"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "diaconate",
+      "presbyterate",
+      "episcopate"
+    ]
+  ]
+}

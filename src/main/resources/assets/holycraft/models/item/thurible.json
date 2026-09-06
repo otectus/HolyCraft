@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "holycraft:item/thurible"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "holycraft:lit": 1
+      },
+      "model": "holycraft:item/thurible_lit"
+    }
+  ]
+}

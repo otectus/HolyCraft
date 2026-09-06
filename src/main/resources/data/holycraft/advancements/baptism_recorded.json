@@ -1,0 +1,25 @@
+{
+  "parent": "holycraft:root",
+  "display": {
+    "icon": {
+      "item": "holycraft:baptismal_font"
+    },
+    "title": {
+      "translate": "advancements.holycraft.baptism_recorded.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.baptism_recorded.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "recorded": {
+      "trigger": "holycraft:sacrament_recorded",
+      "conditions": {
+        "sacrament": "holycraft:baptism"
+      }
+    }
+  }
+}

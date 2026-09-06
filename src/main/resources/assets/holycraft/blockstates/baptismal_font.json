@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "water=0": { "model": "holycraft:block/baptismal_font" },
+    "water=1": { "model": "holycraft:block/baptismal_font_water_1" },
+    "water=2": { "model": "holycraft:block/baptismal_font_water_2" },
+    "water=3": { "model": "holycraft:block/baptismal_font_water_3" }
+  }
+}

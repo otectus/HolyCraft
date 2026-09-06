@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "rite_type": "sacrament_representation",
+  "sacrament": "holycraft:holy_orders/presbyterate",
+  "title_key": "rite.holycraft.holy_orders_presbyterate.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop"
+    ]
+  },
+  "confers_role": "holycraft:priest",
+  "candidate": {
+    "forbid_existing_record": "holycraft:holy_orders/presbyterate",
+    "require_role": "holycraft:deacon"
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:altars",
+    "maximum_distance": 5.0,
+    "offered_with": {
+      "tag": "holycraft:chasubles"
+    },
+    "requires_dedicated_site": true
+  },
+  "steps": [
+    {
+      "id": "consent",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.holy_orders_presbyterate.step.consent"
+    },
+    {
+      "id": "minister_ready",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.holy_orders_presbyterate.step.minister_ready"
+    },
+    {
+      "id": "laying_on_of_hands",
+      "actor": "minister",
+      "action": "use_fixture",
+      "prompt_key": "rite.holycraft.holy_orders_presbyterate.step.laying_on_of_hands",
+      "required_fixture_tag": "holycraft:altars",
+      "required_held_item": {
+        "tag": "holycraft:oil_stocks",
+        "contents": "chrism",
+        "blessed": true
+      }
+    },
+    {
+      "id": "record",
+      "actor": "server",
+      "action": "create_sacrament_record"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:holy_orders/presbyterate",
+    "repeatability": "never_in_normal_play"
+  }
+}

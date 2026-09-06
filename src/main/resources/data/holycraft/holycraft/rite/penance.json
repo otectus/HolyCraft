@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "rite_type": "sacrament_representation",
+  "sacrament": "holycraft:penance",
+  "title_key": "rite.holycraft.penance.title",
+  "minister": {
+    "allowed_roles": [
+      "holycraft:bishop",
+      "holycraft:priest"
+    ]
+  },
+  "candidate": {
+    "require_existing_record": "holycraft:baptism"
+  },
+  "location": {
+    "required_fixture_tag": "holycraft:confession_places",
+    "maximum_distance": 4.0,
+      "offered_with": {
+        "tag": "holycraft:hand_crucifixes"
+      }
+  },
+  "steps": [
+    {
+      "id": "request",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.penance.step.request"
+    },
+    {
+      "id": "examination",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.penance.step.examination"
+    },
+    {
+      "id": "confession",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.penance.step.confession"
+    },
+    {
+      "id": "contrition",
+      "actor": "candidate",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.penance.step.contrition"
+    },
+    {
+      "id": "penance_given",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.penance.step.penance_given"
+    },
+    {
+      "id": "absolution",
+      "actor": "minister",
+      "action": "confirm",
+      "prompt_key": "rite.holycraft.penance.step.absolution"
+    },
+    {
+      "id": "record",
+      "actor": "server",
+      "action": "create_sacrament_record"
+    }
+  ],
+  "completion": {
+    "record_type": "holycraft:penance",
+    "repeatability": "repeatable"
+  }
+}
