@@ -9,6 +9,7 @@ import com.otectus.holycraft.registry.ModBlockEntities;
 import com.otectus.holycraft.registry.ModBlocks;
 import com.otectus.holycraft.registry.ModCreativeTabs;
 import com.otectus.holycraft.registry.ModDataRegistries;
+import com.otectus.holycraft.registry.ModEffects;
 import com.otectus.holycraft.registry.ModEntities;
 import com.otectus.holycraft.registry.ModItems;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -22,8 +23,8 @@ import org.slf4j.Logger;
 /**
  * Holy Craft is a server-authoritative, data-driven representation of Catholic devotional
  * life for Minecraft. The mod records observable participation (prayers completed, rites
- * received, community membership); it deliberately has no grace/holiness/sin meter and
- * never claims real-world sacramental efficacy. See THEOLOGICAL_DESIGN.md.
+ * received), with separately configured fictional Grace/Sin gameplay resources. It never
+ * claims real-world sacramental efficacy or moral assessment. See docs/THEOLOGY.md.
  */
 @Mod(HolyCraft.MOD_ID)
 public class HolyCraft {
@@ -38,6 +39,7 @@ public class HolyCraft {
         ModEntities.ENTITY_TYPES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
 
         modBus.addListener(ModDataRegistries::onNewDataPackRegistry);
         modBus.addListener(this::onCommonSetup);

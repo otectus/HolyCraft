@@ -12,7 +12,7 @@ import java.util.List;
  * A predefined prayer intention loaded from a datapack
  * ({@code data/<pack>/holycraft/intention/<name>.json} → {@code <pack>:<name>}).
  *
- * <p>Design note (see THEOLOGICAL_DESIGN.md rules 7 and 13): the set of intentions is
+ * <p>Design note (see docs/THEOLOGY.md): the set of intentions is
  * closed. There is no free text and no way to name a person, so a definition carries a
  * title and a description key and nothing else. What a player chooses is theirs alone:
  * the chosen id is never logged and never shown to anybody else.</p>
@@ -44,7 +44,7 @@ public record Intention(
     }
 
     public static final Codec<Intention> DIRECT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ExtraCodecs.POSITIVE_INT.fieldOf("schema_version").forGetter(Intention::schemaVersion),
+            Codec.intRange(1, CURRENT_SCHEMA_VERSION).fieldOf("schema_version").forGetter(Intention::schemaVersion),
             HolyCraftCodecs.nonBlankString("title_key").fieldOf("title_key").forGetter(Intention::titleKey),
             HolyCraftCodecs.nonBlankString("description_key").fieldOf("description_key").forGetter(Intention::descriptionKey),
             HolyCraftCodecs.strictOptionalField(SourceMetadata.CODEC, "source_metadata",

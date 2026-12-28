@@ -61,6 +61,7 @@ public record SacramentRecord(
     public SacramentRecord {
         sponsorUuids = List.copyOf(sponsorUuids);
         sponsorNames = List.copyOf(sponsorNames);
+        fixturePos = fixturePos == null ? null : fixturePos.immutable();
     }
 
     /**
@@ -119,6 +120,21 @@ public record SacramentRecord(
      * a later version loses nothing on a round trip through this one.
      */
     public static Optional<SacramentRecord> load(CompoundTag tag) {
+        for (String key : List.of(KEY_SACRAMENT, KEY_RITE, KEY_MINISTER_NAME, KEY_AUTHORITY,
+                KEY_DIMENSION, KEY_COUNTERPART_NAME)) {
+            if (tag.getString(key).length() > 256) {
+                return Optional.empty();
+            }
+        }
+        if (tag.getInt(KEY_SCHEMA_VERSION) != CURRENT_SCHEMA_VERSION
+                || tag.getInt(KEY_RITE_SCHEMA_VERSION) < 1 || tag.getLong(KEY_GAME_TIME) < 0
+                || tag.getList(KEY_SPONSOR_UUIDS, Tag.TAG_INT_ARRAY).size() > 8
+                || tag.getList(KEY_SPONSOR_NAMES, Tag.TAG_STRING).size() > 8
+                || (tag.contains(KEY_MINISTER_UUID) && !tag.hasUUID(KEY_MINISTER_UUID))
+                || (tag.contains(KEY_CHURCH_SITE_ID) && !tag.hasUUID(KEY_CHURCH_SITE_ID))
+                || (tag.contains(KEY_COUNTERPART_UUID) && !tag.hasUUID(KEY_COUNTERPART_UUID))) {
+            return Optional.empty();
+        }
         ResourceLocation sacrament = ResourceLocation.tryParse(tag.getString(KEY_SACRAMENT));
         ResourceLocation rite = ResourceLocation.tryParse(tag.getString(KEY_RITE));
         if (sacrament == null || rite == null || !tag.contains(KEY_AUTHORITY, Tag.TAG_STRING)) {
@@ -144,7 +160,14 @@ public record SacramentRecord(
 
         List<String> sponsorNames = new ArrayList<>();
         for (Tag element : tag.getList(KEY_SPONSOR_NAMES, Tag.TAG_STRING)) {
+            if (element.getAsString().length() > 256) {
+                return Optional.empty();
+            }
             sponsorNames.add(element.getAsString());
+        }
+        if (sponsorUuids.size() != sponsorNames.size()
+                || new java.util.HashSet<>(sponsorUuids).size() != sponsorUuids.size()) {
+            return Optional.empty();
         }
 
         BlockPos fixturePos = tag.contains(KEY_FIXTURE_POS, Tag.TAG_COMPOUND)
@@ -198,13 +221,23 @@ public record SacramentRecord(
                 buf.readNullable(FriendlyByteBuf::readUUID),
                 buf.readNullable(FriendlyByteBuf::readUtf),
                 buf.readUtf(),
-                buf.readList(FriendlyByteBuf::readUUID),
-                buf.readList(FriendlyByteBuf::readUtf),
+                readParticipants(buf, FriendlyByteBuf::readUUID),
+                readParticipants(buf, FriendlyByteBuf::readUtf),
                 buf.readNullable(FriendlyByteBuf::readUUID),
                 buf.readNullable(FriendlyByteBuf::readBlockPos),
                 buf.readVarLong(),
                 buf.readUtf(),
                 buf.readOptional(FriendlyByteBuf::readUUID),
                 buf.readOptional(FriendlyByteBuf::readUtf));
+    }
+
+    private static <T> List<T> readParticipants(FriendlyByteBuf buf, java.util.function.Function<FriendlyByteBuf, T> reader) {
+        int size = buf.readVarInt();
+        if (size < 0 || size > 8) {
+            throw new io.netty.handler.codec.DecoderException("Sacrament record participant limit exceeded");
+        }
+        List<T> values = new ArrayList<>(size);
+        for (int index = 0; index < size; index++) values.add(reader.apply(buf));
+        return List.copyOf(values);
     }
 }

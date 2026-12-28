@@ -26,3 +26,5 @@ forge*changelog.txt
 
 # datagen / runtime output
 run-data
+/logs/
+/src/generated/resources/.cache/

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "category": "devotional",
+  "tradition": "catholic",
+  "title_key": "prayer.holycraft.remembering_saints.title",
+  "description_key": "prayer.holycraft.remembering_saints.description",
+  "steps": [
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.remembering_saints.step_1",
+      "minimum_ticks": 40
+    },
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.remembering_saints.step_2",
+      "minimum_ticks": 40
+    },
+    {
+      "type": "text",
+      "text_key": "prayer.holycraft.remembering_saints.step_3",
+      "minimum_ticks": 40
+    }
+  ],
+  "completion": {
+    "event": "holycraft:prayer_completed",
+    "effect_profile": "holycraft:none",
+    "cooldown_ticks": 200
+  }
+}

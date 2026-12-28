@@ -11,6 +11,15 @@ import net.minecraftforge.common.ForgeConfigSpec;
  */
 public final class HolyCraftServerConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_MANA;
+    public static final ForgeConfigSpec.IntValue MANA_CAPACITY;
+    public static final ForgeConfigSpec.IntValue MANA_REWARD_INTERVAL_TICKS;
+    public static final ForgeConfigSpec.IntValue PRAYER_GRACE;
+    public static final ForgeConfigSpec.IntValue ROSARY_GRACE;
+    public static final ForgeConfigSpec.IntValue SACRAMENT_GRACE;
+    public static final ForgeConfigSpec.IntValue SIN_KINDLE_AMOUNT;
+    public static final ForgeConfigSpec.IntValue POWER_COOLDOWN_TICKS;
+    public static final ForgeConfigSpec.BooleanValue HOLY_WATER_PROTECTION;
 
     /** Minimum ticks between prayer step confirmations, so prayer cannot be spam-clicked. */
     public static final ForgeConfigSpec.IntValue MIN_STEP_INTERVAL_TICKS;
@@ -85,17 +94,49 @@ public final class HolyCraftServerConfig {
     public static final ForgeConfigSpec.BooleanValue COMMUNION_REQUIRES_BAPTISM_RECORD;
     /** Same action towards the same recipient inside this many ticks is not counted twice. */
     public static final ForgeConfigSpec.IntValue CHARITY_REPEAT_INTERVAL_TICKS;
-    /** Whether charitable actions are logged (metadata only: player, action id). */
+    /** Deprecated compatibility switch; personal charitable activity is not logged. */
     public static final ForgeConfigSpec.BooleanValue LOG_CHARITY_METADATA;
-    /** Whether prayer completions are logged (metadata only: player, prayer id). */
+    /** Deprecated compatibility switch; personal prayer activity is not logged. */
     public static final ForgeConfigSpec.BooleanValue LOG_PRAYER_METADATA;
-    /** Whether completed rites are logged (metadata only: player, rite id). */
+    /** Deprecated compatibility switch; personal rite activity is not logged. */
     public static final ForgeConfigSpec.BooleanValue LOG_RITE_METADATA;
     /** Whether a chosen prayer intention is recorded on the praying player's own profile. */
     public static final ForgeConfigSpec.BooleanValue STORE_INTENTIONS;
+    /** Master switch for the fictional reading effects; reading itself is never switched off. */
+    public static final ForgeConfigSpec.BooleanValue ENABLE_SCRIPTURE_EFFECTS;
+    public static final ForgeConfigSpec.DoubleValue SCRIPTURE_EFFECT_SCALE;
+    /** Reading pace the credit assumes; a page is worth at most the time this pace needs. */
+    public static final ForgeConfigSpec.IntValue READING_CHARS_PER_SECOND;
+    public static final ForgeConfigSpec.IntValue SCRIPTURE_HEARTBEAT_MIN_INTERVAL_TICKS;
+    public static final ForgeConfigSpec.IntValue SCRIPTURE_SESSION_TIMEOUT_TICKS;
+    public static final ForgeConfigSpec.IntValue PAGE_SLACK_TICKS;
+    public static final ForgeConfigSpec.IntValue FULL_RATE_TICKS_PER_DAY;
+    public static final ForgeConfigSpec.IntValue MAX_SCRIPTURE_EFFECT_TICKS;
+    public static final ForgeConfigSpec.IntValue MAX_CONCURRENT_SCRIPTURE_EFFECTS;
+    public static final ForgeConfigSpec.DoubleValue CHURCH_READING_BONUS;
+    public static final ForgeConfigSpec.BooleanValue SCRIPTURE_REQUIRES_LIGHT;
+    public static final ForgeConfigSpec.IntValue SCRIPTURE_MINIMUM_LIGHT;
+    public static final ForgeConfigSpec.IntValue CHAPTER_GRACE;
+    public static final ForgeConfigSpec.IntValue CHAPTER_BONUS_TICKS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+
+        builder.push("gameplay_powers");
+        ENABLE_MANA = builder.comment("Enable fictional Grace and Sin mana. These resources do not measure real grace, sin, or morality.")
+                .define("enable_mana", true);
+        MANA_CAPACITY = builder.defineInRange("mana_capacity", 100, 1, 10000);
+        MANA_REWARD_INTERVAL_TICKS = builder.comment("Shared, persistent reward interval across prayers, rosaries, and represented sacraments.")
+                .defineInRange("mana_reward_interval_ticks", 1200, 20, 72000);
+        PRAYER_GRACE = builder.defineInRange("prayer_grace", 6, 0, 10000);
+        ROSARY_GRACE = builder.defineInRange("rosary_grace", 24, 0, 10000);
+        SACRAMENT_GRACE = builder.defineInRange("sacrament_grace", 30, 0, 10000);
+        SIN_KINDLE_AMOUNT = builder.comment("Sin mana gained by explicitly exchanging six food points using /holycraft power kindle.")
+                .defineInRange("sin_kindle_amount", 20, 1, 10000);
+        POWER_COOLDOWN_TICKS = builder.defineInRange("kindle_cooldown_ticks", 200, 20, 72000);
+        HOLY_WATER_PROTECTION = builder.comment("A sprinkling gives its user ten seconds of fire resistance; requires enable_mana.")
+                .define("holy_water_protection", true);
+        builder.pop();
 
         builder.push("prayer");
         MIN_STEP_INTERVAL_TICKS = builder
@@ -310,23 +351,72 @@ public final class HolyCraftServerConfig {
 
         builder.push("privacy");
         LOG_PRAYER_METADATA = builder
-                .comment("Log prayer completion metadata (player name + prayer id) at INFO level.",
-                        "Holy Craft never stores or transmits free-form devotional text.")
-                .define("log_prayer_metadata", true);
+                .comment("Deprecated compatibility option. Personal prayer completion logging has been removed.")
+                .define("log_prayer_metadata", false);
         LOG_RITE_METADATA = builder
-                .comment("Log rite completion metadata (player name + rite id) at INFO level.",
-                        "Holy Craft never stores or transmits free-form devotional text.")
-                .define("log_rite_metadata", true);
+                .comment("Deprecated compatibility option. Personal rite participation logging has been removed.")
+                .define("log_rite_metadata", false);
         LOG_CHARITY_METADATA = builder
-                .comment("Log charitable action metadata (player name + action id) at INFO level.",
-                        "The recipient of the action is never named in the log.")
-                .define("log_charity_metadata", true);
+                .comment("Deprecated compatibility option. Personal charitable activity logging has been removed.")
+                .define("log_charity_metadata", false);
         STORE_INTENTIONS = builder
                 .comment("Record which predefined intention a prayer was offered for, on that",
                         "player's own faith profile. Only the intention id and a completion count",
                         "are stored; there is no free text and no association with another player.",
                         "Intention ids are never written to the log, whatever this is set to.")
                 .define("store_intentions", true);
+        builder.pop();
+
+        builder.push("scripture");
+        ENABLE_SCRIPTURE_EFFECTS = builder
+                .comment("Enable the reading effects of the Holy Bible. They are fictional game tokens of time spent",
+                        "reading and do not describe the value of Scripture. When false, reading, ribbons, progress",
+                        "and advancements work exactly the same; only the effects are not applied.")
+                .define("enable_scripture_effects", true);
+        SCRIPTURE_EFFECT_SCALE = builder
+                .comment("Multiplies every reading effect's earned duration. 0 grants none; 1 is the designed balance.")
+                .defineInRange("scripture_effect_scale", 1.0D, 0.0D, 3.0D);
+        READING_CHARS_PER_SECOND = builder
+                .comment("Reading pace the server assumes. A page is credited at most the time this pace needs to",
+                        "read it, so skimming or idling on a page earns no more than reading it would.")
+                .defineInRange("reading_chars_per_second", 22, 5, 200);
+        SCRIPTURE_HEARTBEAT_MIN_INTERVAL_TICKS = builder
+                .comment("Reading heartbeats closer together than this are ignored (anti-spam; server enforced).")
+                .defineInRange("heartbeat_min_interval_ticks", 20, 1, 200);
+        SCRIPTURE_SESSION_TIMEOUT_TICKS = builder
+                .comment("A reading that sends no heartbeat for this many ticks ends; the idle sweep runs every 200 ticks.")
+                .defineInRange("session_timeout_ticks", 200, 100, 6000);
+        PAGE_SLACK_TICKS = builder
+                .comment("Extra ticks a newly read page may take beyond the assumed pace, granted once per page.")
+                .defineInRange("page_slack_ticks", 40, 0, 400);
+        FULL_RATE_TICKS_PER_DAY = builder
+                .comment("Reading ticks per book and game day earned at the full rate; the next as many earn half,",
+                        "and anything beyond a sixth.")
+                .defineInRange("full_rate_ticks_per_day", 6000, 200, 72000);
+        MAX_SCRIPTURE_EFFECT_TICKS = builder
+                .comment("Longest any reading effect may last, whatever a book's own cap says.")
+                .defineInRange("max_effect_ticks", 24000, 200, 72000);
+        MAX_CONCURRENT_SCRIPTURE_EFFECTS = builder
+                .comment("How many different reading effects one player may have at once. A new one replaces the",
+                        "reading effect with the least time left; this can also shorten Luck obtained elsewhere.")
+                .defineInRange("max_concurrent_scripture_effects", 2, 1, 4);
+        CHURCH_READING_BONUS = builder
+                .comment("Extra fraction of effect time earned while reading inside a structurally valid church.")
+                .defineInRange("church_reading_bonus", 0.25D, 0.0D, 1.0D);
+        SCRIPTURE_REQUIRES_LIGHT = builder
+                .comment("Whether reading needs light at the reader's eyes; a candle beside the reader answers night.")
+                .define("requires_light", true);
+        SCRIPTURE_MINIMUM_LIGHT = builder
+                .comment("Minimum light level at the reader's eyes when requires_light is true.")
+                .defineInRange("minimum_light", 7, 0, 15);
+        CHAPTER_GRACE = builder
+                .comment("Fictional Grace for reading a chapter through, at most once per chapter and game day.",
+                        "It passes through the shared mana_reward_interval_ticks gate, so chapters finished faster",
+                        "than that interval are recorded but award no Grace.")
+                .defineInRange("chapter_grace", 4, 0, 10000);
+        CHAPTER_BONUS_TICKS = builder
+                .comment("Effect time added, up to the cap, when a chapter is read through for the first time in a game day.")
+                .defineInRange("chapter_bonus_ticks", 600, 0, 6000);
         builder.pop();
 
         SPEC = builder.build();

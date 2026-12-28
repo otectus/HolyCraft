@@ -1,0 +1,24 @@
+{
+ "book": "holycraft:lam",
+ "source": "26-LAMengwebp.usfm",
+ "notes": {
+  "1:5": [
+   {
+    "kind": "footnote",
+    "text": "1:5 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "1:14": [
+   {
+    "kind": "footnote",
+    "text": "1:14 The word translated “Lord” is “Adonai.”"
+   }
+  ],
+  "3:41": [
+   {
+    "kind": "footnote",
+    "text": "3:41 The Hebrew word rendered “God” is “אֱלֹהִ֑ים” (Elohim)."
+   }
+  ]
+ }
+}

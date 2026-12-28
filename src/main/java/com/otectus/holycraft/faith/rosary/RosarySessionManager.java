@@ -38,9 +38,11 @@ import java.util.UUID;
  */
 public final class RosarySessionManager {
     private static final Map<UUID, RosarySession> SESSIONS = new HashMap<>();
+    private static final java.util.Set<UUID> ADVANCING = new java.util.HashSet<>();
 
     public enum StartResult {
         STARTED,
+        UNAVAILABLE,
         RESUMED,
         UNKNOWN_SET,
         UNKNOWN_PRAYER,
@@ -78,6 +80,10 @@ public final class RosarySessionManager {
      */
     public static StartResult start(ServerPlayer player, ResourceLocation mysterySetId, boolean resume,
                                     Optional<ResourceLocation> intentionId) {
+        if (!available(player)) {
+            player.displayClientMessage(Component.translatable("holycraft.devotion.unavailable"), true);
+            return StartResult.UNAVAILABLE;
+        }
         if (SESSIONS.containsKey(player.getUUID()) || PrayerSessionManager.session(player.getUUID()).isPresent()) {
             player.displayClientMessage(Component.translatable("holycraft.rosary.already_praying"), true);
             return StartResult.ALREADY_PRAYING;
@@ -90,6 +96,11 @@ public final class RosarySessionManager {
         // Nor in the middle of a Mass: the celebration is the prayer being prayed there.
         if (com.otectus.holycraft.liturgy.mass.MassSessionManager.hasSession(player.getUUID())) {
             player.displayClientMessage(Component.translatable("holycraft.mass.join.busy"), true);
+            return StartResult.ALREADY_PRAYING;
+        }
+        // Reading is a devotion in progress too; the Bible is closed before the beads are taken up.
+        if (com.otectus.holycraft.faith.scripture.ScriptureSessionManager.hasSession(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("holycraft.scripture.reading_in_progress"), true);
             return StartResult.ALREADY_PRAYING;
         }
 
@@ -135,13 +146,14 @@ public final class RosarySessionManager {
             }
             // The set was edited since the bookmark was written, so bead 34 no longer means
             // what it meant; the place is discarded rather than silently misplaced.
-            if (bookmark.totalBeads() != sequence.size() || bookmark.beadIndex() >= sequence.size()) {
+            if (!bookmark.compatibleWith(sequence)) {
                 setBookmark(player, profile, null);
                 player.displayClientMessage(Component.translatable("holycraft.rosary.bookmark_stale"), true);
                 return StartResult.BOOKMARK_STALE;
             }
             startBead = Math.max(0, bookmark.beadIndex());
             intention = bookmark.intentionId();
+            if (intention.isPresent() && !intentionKnown(player, intention.get())) intention = Optional.empty();
         } else {
             if (bookmark != null && !bookmark.mysterySet().equals(mysterySetId)) {
                 player.displayClientMessage(Component.translatable("holycraft.rosary.other_bookmark"), true);
@@ -167,15 +179,31 @@ public final class RosarySessionManager {
 
         RosarySession session = new RosarySession(player.getUUID(), mysterySetId, definition, sequence, startBead,
                 now, intention);
+        session.bindOwner(player);
         SESSIONS.put(player.getUUID(), session);
         syncSession(player, session, false);
         return resume ? StartResult.RESUMED : StartResult.STARTED;
     }
 
     public static AdvanceResult advance(ServerPlayer player) {
+        if (!ADVANCING.add(player.getUUID())) return AdvanceResult.TOO_SOON;
+        try {
+            return advanceOnce(player);
+        } finally {
+            ADVANCING.remove(player.getUUID());
+        }
+    }
+
+    private static AdvanceResult advanceOnce(ServerPlayer player) {
         RosarySession session = SESSIONS.get(player.getUUID());
         if (session == null) {
             player.displayClientMessage(Component.translatable("holycraft.rosary.no_session"), true);
+            return AdvanceResult.NO_SESSION;
+        }
+        if (!session.isOwner(player)) return AdvanceResult.NO_SESSION;
+        if (!available(player) || !session.belongsTo(player)) {
+            suspend(player);
+            player.displayClientMessage(Component.translatable("holycraft.devotion.unavailable"), true);
             return AdvanceResult.NO_SESSION;
         }
 
@@ -191,20 +219,18 @@ public final class RosarySessionManager {
         Bead prayed = session.currentBead();
         int prayedIndex = session.beadIndex();
         boolean lastBead = session.isLastBead();
-        if (!lastBead) {
-            session.advance(now);
+        if (lastBead) {
+            complete(player, session, now);
+            return AdvanceResult.COMPLETED;
         }
+        session.advance(now);
 
         // Posted once for every bead, the last one included: the bead was prayed either
         // way. On the last bead this comes first and RosaryCompletedEvent follows it.
         MinecraftForge.EVENT_BUS.post(
                 new RosaryBeadPrayedEvent(player, session.mysterySetId(), prayed, prayedIndex));
 
-        if (lastBead) {
-            SESSIONS.remove(player.getUUID());
-            complete(player, session, now);
-            return AdvanceResult.COMPLETED;
-        }
+        if (SESSIONS.get(player.getUUID()) != session) return AdvanceResult.ADVANCED;
 
         // Symbolic only, and off by default; it goes through the dispatcher so the decade
         // cue inherits the same enable switch and anti-stacking interval as every other.
@@ -223,7 +249,8 @@ public final class RosarySessionManager {
 
     /** Explicit "pause and save": the bookmark is written and the session ends. */
     public static boolean pause(ServerPlayer player) {
-        if (!SESSIONS.containsKey(player.getUUID())) {
+        RosarySession session = SESSIONS.get(player.getUUID());
+        if (session == null || !session.isOwner(player)) {
             player.displayClientMessage(Component.translatable("holycraft.rosary.no_session"), true);
             return false;
         }
@@ -234,7 +261,10 @@ public final class RosarySessionManager {
 
     /** Explicit "set aside": the place is given up and the bookmark cleared. */
     public static void abandon(ServerPlayer player) {
-        SESSIONS.remove(player.getUUID());
+        RosarySession session = SESSIONS.get(player.getUUID());
+        if (session != null && !session.isOwner(player)) return;
+        SESSIONS.remove(player.getUUID(), session);
+        if (session != null) session.cancel();
         player.getCapability(FaithCapabilities.FAITH_PROFILE).ifPresent(profile ->
                 setBookmark(player, profile, null));
         player.displayClientMessage(Component.translatable("holycraft.rosary.set_aside"), true);
@@ -246,14 +276,17 @@ public final class RosarySessionManager {
      * the idle sweep and server stop: the cases where the player did not give up the place.
      */
     public static void suspend(ServerPlayer player) {
-        RosarySession session = SESSIONS.remove(player.getUUID());
-        if (session == null) {
+        RosarySession session = SESSIONS.get(player.getUUID());
+        if (session == null || !session.isOwner(player)) {
             return;
         }
+        SESSIONS.remove(player.getUUID(), session);
+        session.cancel();
         long now = player.serverLevel().getGameTime();
         player.getCapability(FaithCapabilities.FAITH_PROFILE).ifPresent(profile -> setBookmark(player, profile,
                 new RosaryBookmark(session.mysterySetId(), session.beadIndex(), session.totalBeads(), now,
-                        session.intentionId())));
+                        HolyCraftServerConfig.STORE_INTENTIONS.get() ? session.intentionId() : Optional.empty(),
+                        session.sequence().fingerprint())));
         HolyCraftNetwork.sendToPlayer(S2CRosarySessionSync.inactive(false), player);
     }
 
@@ -263,15 +296,21 @@ public final class RosarySessionManager {
 
     /** Completion with the intention-storage rule passed in, so tests can drive either setting. */
     public static void complete(ServerPlayer player, RosarySession session, long now, boolean storeIntentions) {
+        if (!available(player) || !session.belongsTo(player) || SESSIONS.get(player.getUUID()) != session
+                || !session.isLastBead()
+                || now < session.nextActionGameTime(HolyCraftServerConfig.MIN_STEP_INTERVAL_TICKS.get())
+                || !session.claimCompletion()) return;
+        SESSIONS.remove(player.getUUID(), session);
         // The one permitted location datum: was this prayed in a church whose structure is
         // currently VALID? A stale (NEEDS_REVALIDATION) site records false exactly as open
-        // ground does — never a refusal, and never a place (THEOLOGICAL_DESIGN.md rule 7).
+        // ground does — never a refusal, and never a place (docs/THEOLOGY.md).
         boolean inChurch = ChurchRegistry.siteAt(player.serverLevel(), player.blockPosition())
                 .map(site -> site.structureStatus() == ChurchStructureStatus.VALID)
                 .orElse(false);
 
         player.getCapability(FaithCapabilities.FAITH_PROFILE).ifPresent(profile -> {
             profile.recordRosaryCompletion(session.mysterySetId(), now, inChurch);
+            com.otectus.holycraft.faith.power.PowerManager.reward(player, profile, HolyCraftServerConfig.ROSARY_GRACE.get());
             if (storeIntentions) {
                 session.intentionId().ifPresent(id -> profile.recordIntention(id, now));
             }
@@ -281,18 +320,18 @@ public final class RosarySessionManager {
             HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), player);
         });
 
-        if (HolyCraftServerConfig.LOG_PRAYER_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} completed the rosary {}", player.getGameProfile().getName(), session.mysterySetId());
-        }
-
         // Symbolic only, and off by default, exactly as for an ordinary prayer.
         EffectProfiles.dispatch(player, session.definition().completion().effectProfile(), session.mysterySetId(), now);
 
+        MinecraftForge.EVENT_BUS.post(new RosaryBeadPrayedEvent(player, session.mysterySetId(),
+                session.currentBead(), session.beadIndex()));
         MinecraftForge.EVENT_BUS.post(new RosaryCompletedEvent(player, session.mysterySetId()));
 
         Component title = Component.translatable(session.definition().titleKey());
         player.displayClientMessage(Component.translatable("holycraft.rosary.finished", title), true);
-        HolyCraftNetwork.sendToPlayer(S2CRosarySessionSync.inactive(true), player);
+        if (!SESSIONS.containsKey(player.getUUID())) {
+            HolyCraftNetwork.sendToPlayer(S2CRosarySessionSync.inactive(true), player);
+        }
     }
 
     /** True when the id names an intention the loaded datapacks actually define. */
@@ -354,7 +393,13 @@ public final class RosarySessionManager {
     }
 
     public static void clearAll() {
+        SESSIONS.values().forEach(RosarySession::cancel);
         SESSIONS.clear();
+    }
+
+    private static boolean available(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.hasDisconnected()
+                && player.getCapability(FaithCapabilities.FAITH_PROFILE).isPresent();
     }
 
     private RosarySessionManager() {

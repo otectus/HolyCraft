@@ -1,0 +1,100 @@
+{
+ "book": "holycraft:1pe",
+ "source": "90-1PEengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:13": [
+   {
+    "kind": "footnote",
+    "text": "1:13 literally, “gird up the waist of your mind” or “put on the belt of the waist of your mind”"
+   }
+  ],
+  "1:16": [
+   {
+    "kind": "cross_reference",
+    "text": "1:16 Leviticus 11:44-45"
+   }
+  ],
+  "1:25": [
+   {
+    "kind": "cross_reference",
+    "text": "1:25 Isaiah 40:6-8"
+   }
+  ],
+  "2:6": [
+   {
+    "kind": "footnote",
+    "text": "2:6 “Behold”, from “הִנֵּה” or “ἰδοὺ”, means look at, take notice, observe, see, or gaze at. It is often used as an interjection."
+   },
+   {
+    "kind": "cross_reference",
+    "text": "2:6 Isaiah 28:16"
+   }
+  ],
+  "2:7": [
+   {
+    "kind": "cross_reference",
+    "text": "2:7 Psalms 118:22"
+   }
+  ],
+  "2:8": [
+   {
+    "kind": "cross_reference",
+    "text": "2:8 Isaiah 8:14"
+   }
+  ],
+  "2:21": [
+   {
+    "kind": "footnote",
+    "text": "2:21 TR reads “us” instead of “you”"
+   }
+  ],
+  "2:22": [
+   {
+    "kind": "cross_reference",
+    "text": "2:22 Isaiah 53:9"
+   }
+  ],
+  "2:24": [
+   {
+    "kind": "footnote",
+    "text": "2:24 or, stripes"
+   }
+  ],
+  "2:25": [
+   {
+    "kind": "footnote",
+    "text": "2:25 “Overseer” is from the Greek ἐπίσκοπον, which can mean overseer, curator, guardian, or superintendent."
+   }
+  ],
+  "3:12": [
+   {
+    "kind": "cross_reference",
+    "text": "3:12 Psalms 34:12-16"
+   }
+  ],
+  "3:14": [
+   {
+    "kind": "cross_reference",
+    "text": "3:14 Isaiah 8:12"
+   }
+  ],
+  "4:18": [
+   {
+    "kind": "cross_reference",
+    "text": "4:18 Proverbs 11:31"
+   }
+  ],
+  "5:5": [
+   {
+    "kind": "cross_reference",
+    "text": "5:5 Proverbs 3:34"
+   }
+  ]
+ }
+}

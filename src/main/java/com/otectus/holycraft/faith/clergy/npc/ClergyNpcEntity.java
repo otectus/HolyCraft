@@ -50,7 +50,7 @@ import java.util.Optional;
  * A cleric who stands about the church: he greets whoever speaks to him and, if his role
  * says so, leads a rosary aloud. He is not a minister — he confers no sacrament, hears no
  * confession and passes judgement on nobody; the rite engine's minister is always a player.
- * See THEOLOGICAL_DESIGN.md.
+ * Dialogue and devotional announcements never create sacrament records.
  *
  * <p>Leading is announcing and nothing else. He names the set and each mystery in turn on his
  * own timer, to whoever is near enough to hear; he never reads, writes, gates or times any
@@ -63,6 +63,8 @@ import java.util.Optional;
  */
 public class ClergyNpcEntity extends PathfinderMob {
     private static final EntityDataAccessor<String> ROLE =
+            SynchedEntityData.defineId(ClergyNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DISPLAY_KEY =
             SynchedEntityData.defineId(ClergyNpcEntity.class, EntityDataSerializers.STRING);
 
     /** The role an egg-spawned cleric is given when nothing else has said otherwise. */
@@ -101,6 +103,7 @@ public class ClergyNpcEntity extends PathfinderMob {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ROLE, "");
+        this.entityData.define(DISPLAY_KEY, "");
     }
 
     @Override
@@ -119,7 +122,14 @@ public class ClergyNpcEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide && this.tickCount % 40 == 0) {
+            this.entityData.set(DISPLAY_KEY, definition().map(ClergyRoleDefinition::displayKey).orElse(""));
+        }
         if (this.ledSet == null || !(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (!HolyCraftServerConfig.ENABLE_CLERGY_NPCS.get() || !leadsDevotions()) {
+            stopLeading();
             return;
         }
         if (--this.ticksUntilAnnouncement > 0) {
@@ -223,13 +233,25 @@ public class ClergyNpcEntity extends PathfinderMob {
      * because it is his dress and not loot.
      */
     public void setRole(@Nullable ResourceLocation roleId) {
+        // Remove the previous role's supplied garment before changing offices (e.g. a mitre).
+        definition().flatMap(ClergyRoleDefinition::vestment).map(ForgeRegistries.ITEMS::getValue)
+                .ifPresent(item -> {
+                    for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                        if (this.getItemBySlot(slot).is(item)) {
+                            this.setItemSlot(slot, ItemStack.EMPTY);
+                        }
+                    }
+                });
+        stopLeading();
         this.entityData.set(ROLE, roleId == null ? "" : roleId.toString());
+        this.entityData.set(DISPLAY_KEY, definition().map(ClergyRoleDefinition::displayKey).orElse(""));
         definition().flatMap(ClergyRoleDefinition::vestment)
                 .map(ForgeRegistries.ITEMS::getValue)
                 .ifPresent(item -> {
                     ItemStack vestment = new ItemStack(item);
                     this.setItemSlot(LivingEntity.getEquipmentSlotForItem(vestment), vestment);
-                    this.setDropChance(LivingEntity.getEquipmentSlotForItem(vestment), 0.0F);
+                    // A negative chance also defeats the looting bonus for supplied NPC dress.
+                    this.setDropChance(LivingEntity.getEquipmentSlotForItem(vestment), -1.0F);
                 });
     }
 
@@ -248,6 +270,10 @@ public class ClergyNpcEntity extends PathfinderMob {
         if (this.hasCustomName()) {
             return super.getName();
         }
+        if (this.level().isClientSide) {
+            String key = this.entityData.get(DISPLAY_KEY);
+            return key.isEmpty() ? super.getName() : Component.translatable(key);
+        }
         return definition()
                 .<Component>map(role -> Component.translatable(role.displayKey()))
                 .orElseGet(super::getName);
@@ -262,8 +288,15 @@ public class ClergyNpcEntity extends PathfinderMob {
      */
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || !this.isAlive()) {
+            return InteractionResult.PASS;
+        }
         if (this.level().isClientSide) {
             return InteractionResult.SUCCESS;
+        }
+        if (!HolyCraftServerConfig.ENABLE_CLERGY_NPCS.get()) {
+            player.displayClientMessage(Component.translatable("holycraft.clergy.disabled"), true);
+            return InteractionResult.CONSUME;
         }
         definition().flatMap(ClergyRoleDefinition::dialogueKey)
                 .ifPresent(key -> player.displayClientMessage(Component.translatable(key), false));
@@ -321,7 +354,12 @@ public class ClergyNpcEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.entityData.set(ROLE, tag.getString(TAG_ROLE));
+        ResourceLocation roleId = ResourceLocation.tryParse(tag.getString(TAG_ROLE));
+        this.entityData.set(ROLE, roleId == null ? "" : roleId.toString());
+        this.entityData.set(DISPLAY_KEY, definition().map(ClergyRoleDefinition::displayKey).orElse(""));
+        stopLeading();
+        definition().flatMap(ClergyRoleDefinition::vestment).map(ForgeRegistries.ITEMS::getValue)
+                .ifPresent(item -> this.setDropChance(LivingEntity.getEquipmentSlotForItem(new ItemStack(item)), -1.0F));
     }
 
     @Override

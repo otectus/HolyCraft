@@ -1,7 +1,6 @@
 package com.otectus.holycraft.faith.sacrament;
 
 import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.advancement.PrayerCriteria;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
 import com.otectus.holycraft.faith.player.FaithCapabilities;
@@ -23,9 +22,8 @@ import java.util.UUID;
 
 /**
  * What the Confirmation rite leaves behind: one permanent record on the candidate's faith
- * profile, and nothing else. It confers nothing in game terms and consumes nothing — the
- * altar it is celebrated at is not drawn down the way a font is, because the altar is where
- * the rite stands rather than what it uses up.
+ * profile. It consumes no fixture or inventory resource. Optional fictional gameplay mana
+ * is awarded centrally only after the whole session has committed.
  *
  * <p>Confirmation presupposes Baptism, so the record it presupposes is checked here again
  * and not only in the datapack: the JSON says what the rite is for, the handler decides
@@ -42,7 +40,7 @@ public final class ConfirmationCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -61,7 +59,7 @@ public final class ConfirmationCompletion implements RiteCompletionHandler {
 
         ResourceLocation sacramentId = session.definition().sacrament().orElse(CONFIRMATION);
         // Both record guards are the handler's own, whatever the JSON asked for.
-        if (!profile.hasSacramentRecord(BAPTISM)) {
+        if (profile.getSacramentRecord(BAPTISM).isEmpty()) {
             return Optional.of(RiteCancelReason.RECORD_REQUIRED);
         }
         if (profile.hasSacramentRecord(sacramentId)) {
@@ -69,7 +67,7 @@ public final class ConfirmationCompletion implements RiteCompletionHandler {
         }
 
         String authority = RiteAuthority.current()
-                .authorityFor(minister, session.definition().authorityScope())
+                .authorityFor(minister, session.definition().authorityScope(), session.definition().allowedRoles())
                 .orElse(null);
         if (authority == null) {
             return Optional.of(RiteCancelReason.NOT_PERMITTED);
@@ -101,12 +99,6 @@ public final class ConfirmationCompletion implements RiteCompletionHandler {
         HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), candidate);
         PrayerCriteria.SACRAMENT_RECORDED.trigger(candidate, sacramentId);
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} ministered {} to {} at church site {}",
-                    minister.getGameProfile().getName(), sacramentId,
-                    candidate.getGameProfile().getName(),
-                    session.churchSiteId() == null ? "none" : session.churchSiteId());
-        }
 
         return Optional.empty();
     }

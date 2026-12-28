@@ -31,6 +31,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -130,7 +131,12 @@ public final class MassSessionManager {
 
         MassDefinition definition = definition(level);
         if (definition == null) {
-            return new BeginResult(false, KEY_BEGIN_NO_ALTAR, null);
+            return new BeginResult(false, "holycraft.mass.begin.missing_definition", null);
+        }
+        if (!celebrant.isAlive() || celebrant.hasDisconnected() || celebrant.isSpectator()
+                || celebrant.distanceToSqr(Vec3.atCenterOf(altarPos))
+                > (double) definition.maximumDistance() * definition.maximumDistance()) {
+            return new BeginResult(false, "holycraft.mass.begin.too_far", null);
         }
 
         if (!level.isLoaded(altarPos) || !level.getBlockState(altarPos).is(definition.requiredFixtureTag())) {
@@ -149,10 +155,8 @@ public final class MassSessionManager {
                 return new BeginResult(false, KEY_BEGIN_NOT_DEDICATED, null);
             }
             // A building flagged by a block change is measured now rather than left in doubt.
-            if (site.structureStatus() == ChurchStructureStatus.NEEDS_REVALIDATION) {
-                ChurchRegistry.revalidate(level, site);
-            }
-            if (site.structureStatus() != ChurchStructureStatus.VALID) {
+            ChurchRegistry.revalidate(level, site);
+            if (site.structureStatus() != ChurchStructureStatus.VALID || !site.altars().contains(altarPos)) {
                 return new BeginResult(false, KEY_BEGIN_NOT_DEDICATED, null);
             }
         }
@@ -174,6 +178,7 @@ public final class MassSessionManager {
         SESSIONS.put(session.id(), session);
         SESSION_BY_PLAYER.put(celebrant.getUUID(), session.id());
         SESSION_BY_ALTAR.put(key, session.id());
+        altar.clearSpecies("NEW_CELEBRATION");
         altar.setActiveMass(session.id());
         broadcast(session);
         return new BeginResult(true, KEY_BEGIN_SUCCESS, session);
@@ -191,8 +196,14 @@ public final class MassSessionManager {
 
     /** Joins a celebration already found. The phase, not the step, is what closes the door. */
     public static ActResult join(ServerPlayer player, MassSession session) {
-        if (session.state() != MassSession.State.GATHERING && session.state() != MassSession.State.ACTIVE) {
+        if (SESSIONS.get(session.id()) != session
+                || (session.state() != MassSession.State.GATHERING && session.state() != MassSession.State.ACTIVE)) {
             return new ActResult(false, KEY_JOIN_CLOSED);
+        }
+        Optional<MassCancelReason> broken = MassValidators.validateAll(session);
+        if (broken.isPresent()) {
+            cancel(session, broken.get());
+            return new ActResult(false, broken.get().messageKey());
         }
         if (!session.currentPhase().allowsJoin()) {
             return new ActResult(false, KEY_JOIN_CLOSED);
@@ -203,7 +214,7 @@ public final class MassSessionManager {
         if (session.congregationSize() >= HolyCraftServerConfig.MAX_CONGREGATION.get()) {
             return new ActResult(false, KEY_JOIN_FULL);
         }
-        if (!MassValidators.withinDistance(session, player, 1.0D)) {
+        if (!MassValidators.present(session, player, 1.0D)) {
             return new ActResult(false, KEY_JOIN_TOO_FAR);
         }
 
@@ -252,6 +263,11 @@ public final class MassSessionManager {
             return new ActResult(true, MassCancelReason.CANCELLED_BY_CELEBRANT.messageKey());
         }
 
+        ActResult invalid = validateActor(session, player);
+        if (invalid != null) {
+            return invalid;
+        }
+
         MassStep step = session.currentStep();
         if (!session.isCelebrant(player.getUUID())) {
             // The assembly answers where it is given a word to say, and nowhere else. The
@@ -263,8 +279,10 @@ public final class MassSessionManager {
             if (congregant == null) {
                 return new ActResult(false, KEY_LEAVE_NONE);
             }
+            if (congregant.respondedThisStep()) {
+                return new ActResult(false, "holycraft.mass.act.already_responded");
+            }
             congregant.setRespondedThisStep(true);
-            session.setLastActionGameTime(now);
             broadcast(session);
             return new ActResult(true, step.promptKey().orElse(""));
         }
@@ -297,6 +315,14 @@ public final class MassSessionManager {
         MassSession session = sessionOf(player.getUUID()).orElse(null);
         if (session == null) {
             return new ActResult(false, "");
+        }
+        ActResult invalid = validateActor(session, player);
+        if (invalid != null) {
+            return invalid;
+        }
+        if (!player.serverLevel().isLoaded(pos)
+                || player.distanceToSqr(Vec3.atCenterOf(pos)) > 64.0D) {
+            return new ActResult(false, "holycraft.mass.act.fixture_too_far");
         }
         MassStep step = session.currentStep();
         boolean celebrant = session.isCelebrant(player.getUUID());
@@ -333,7 +359,7 @@ public final class MassSessionManager {
 
     /** True when the block at this position is the kind of fixture the step asks for. */
     private static boolean matchesFixture(ServerPlayer player, BlockPos pos, MassStep step) {
-        return step.requiredFixtureTag()
+        return player.serverLevel().isLoaded(pos) && step.requiredFixtureTag()
                 .map(tag -> player.serverLevel().getBlockState(pos).is(tag))
                 .orElse(false);
     }
@@ -410,6 +436,13 @@ public final class MassSessionManager {
         if (MassValidators.tooSoon(session, now)) {
             return new ActResult(false, KEY_TOO_SOON);
         }
+        // Check everything before taking any inventory. Server-thread execution makes this
+        // validation and the following small commit one indivisible transaction.
+        Optional<MassCancelReason> broken = MassValidators.validateAll(session);
+        if (broken.isPresent()) {
+            cancel(session, broken.get());
+            return new ActResult(false, broken.get().messageKey());
+        }
         MassGift gift = step.gift().orElseThrow();
         ItemStack inHand = celebrant.getMainHandItem();
 
@@ -445,11 +478,8 @@ public final class MassSessionManager {
             altar.placeWine();
         }
 
-        Optional<MassCancelReason> broken = MassValidators.validateAll(session);
-        if (broken.isPresent()) {
-            cancel(session, broken.get());
-            return new ActResult(false, broken.get().messageKey());
-        }
+        celebrant.getInventory().setChanged();
+        celebrant.containerMenu.broadcastChanges();
         advance(session, now);
         return new ActResult(true, KEY_GIFT_PLACED);
     }
@@ -487,7 +517,7 @@ public final class MassSessionManager {
             return new ActResult(false, KEY_COMMUNION_NOT_NOW);
         }
         if (HolyCraftServerConfig.COMMUNION_REQUIRES_BAPTISM_RECORD.get()
-                && !profile.hasSacramentRecord(BAPTISM)) {
+                && profile.getSacramentRecord(BAPTISM).isEmpty()) {
             return new ActResult(false, KEY_COMMUNION_NOT_BAPTISED);
         }
 
@@ -497,34 +527,30 @@ public final class MassSessionManager {
             cancel(session, MassCancelReason.NOT_PERMITTED);
             return new ActResult(false, MassCancelReason.NOT_PERMITTED.messageKey());
         }
+        boolean firstCommunion = !profile.hasSacramentRecord(EUCHARIST);
+        // Prepare the immutable record before committing the host and participation count.
+        SacramentRecord record = firstCommunion ? new SacramentRecord(
+                SacramentRecord.CURRENT_SCHEMA_VERSION, EUCHARIST, session.liturgyId(),
+                session.definition().schemaVersion(), session.celebrantId(),
+                session.celebrant().getGameProfile().getName(), authority, List.of(), List.of(),
+                session.churchSiteId(), session.altarPos(), player.serverLevel().getGameTime(),
+                player.serverLevel().dimension().location().toString()) : null;
         if (!altar.takeHost()) {
             return new ActResult(false, KEY_COMMUNION_NONE_LEFT);
         }
 
         session.markReceived(player.getUUID());
-        ServerLevel level = player.serverLevel();
-        if (!profile.hasSacramentRecord(EUCHARIST)) {
-            SacramentRecord record = new SacramentRecord(
-                    SacramentRecord.CURRENT_SCHEMA_VERSION,
-                    EUCHARIST,
-                    session.liturgyId(),
-                    session.definition().schemaVersion(),
-                    session.celebrantId(),
-                    session.celebrant().getGameProfile().getName(),
-                    authority,
-                    List.of(),
-                    List.of(),
-                    session.churchSiteId(),
-                    session.altarPos(),
-                    level.getGameTime(),
-                    level.dimension().location().toString());
+        if (record != null) {
             profile.putSacramentRecord(EUCHARIST, record);
-            PrayerCriteria.SACRAMENT_RECORDED.trigger(player, EUCHARIST);
         }
         profile.massParticipation().recordCommunion();
+        session.setLastActionGameTime(now);
+        if (firstCommunion) {
+            PrayerCriteria.SACRAMENT_RECORDED.trigger(player, EUCHARIST);
+        }
+        com.otectus.holycraft.faith.power.PowerManager.sacramentCompleted(player);
         HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), player);
 
-        session.setLastActionGameTime(now);
         broadcast(session);
         return new ActResult(true, KEY_COMMUNION_RECEIVED);
     }
@@ -582,7 +608,7 @@ public final class MassSessionManager {
             // walked out of the church has stopped taking part, not stepped out of earshot.
             for (Congregant congregant : List.copyOf(session.congregation())) {
                 ServerPlayer player = congregant.player();
-                if (player.hasDisconnected() || !player.isAlive()
+                if (player.hasDisconnected() || !player.isAlive() || player.isSpectator()
                         || !MassValidators.withinDistance(session, player, 2.0D)) {
                     removeCongregant(session, player.getUUID());
                 }
@@ -596,11 +622,12 @@ public final class MassSessionManager {
      */
     public static void reconcile(AltarBlockEntity altar) {
         UUID activeMassId = altar.activeMassId().orElse(null);
-        if (activeMassId == null || SESSIONS.containsKey(activeMassId)) {
+        MassSession session = activeMassId == null ? null : SESSIONS.get(activeMassId);
+        if (session != null && altar.getLevel() != null
+                && altar.getLevel().dimension().equals(session.dimension())
+                && altar.getBlockPos().equals(session.altarPos())) {
             return;
         }
-        HolyCraft.LOGGER.info("Altar at {} still named celebration {}, which is not being celebrated; clearing it",
-                altar.getBlockPos(), activeMassId);
         altar.clearSpecies(MassCancelReason.RECOVERED_AFTER_RESTART.name());
         altar.setActiveMass(null);
     }
@@ -644,8 +671,8 @@ public final class MassSessionManager {
     /** The altar block entity this celebration stands at, or null if it is no longer there. */
     @Nullable
     static AltarBlockEntity altarOf(MassSession session) {
-        ServerLevel level = session.celebrant().serverLevel();
-        if (level.dimension() != session.dimension() || !level.isLoaded(session.altarPos())) {
+        ServerLevel level = session.celebrant().serverLevel().getServer().getLevel(session.dimension());
+        if (level == null || !level.isLoaded(session.altarPos())) {
             return null;
         }
         return level.getBlockEntity(session.altarPos()) instanceof AltarBlockEntity altar ? altar : null;
@@ -669,6 +696,9 @@ public final class MassSessionManager {
     }
 
     public static void clearAll() {
+        for (MassSession session : List.copyOf(SESSIONS.values())) {
+            cancel(session, MassCancelReason.RECOVERED_AFTER_RESTART);
+        }
         SESSIONS.clear();
         SESSION_BY_PLAYER.clear();
         SESSION_BY_ALTAR.clear();
@@ -677,19 +707,42 @@ public final class MassSessionManager {
 
     // ---- Internals -----------------------------------------------------------------------
 
-    /** True when this player is already praying, or in a rosary, a rite or a celebration. */
+    /** True when this player is already praying, reading, or in a rosary, a rite or a celebration. */
     private static boolean isBusy(UUID playerId) {
         return SESSION_BY_PLAYER.containsKey(playerId)
                 || PrayerSessionManager.hasSession(playerId)
                 || RosarySessionManager.hasSession(playerId)
-                || RiteSessionManager.hasSession(playerId);
+                || RiteSessionManager.hasSession(playerId)
+                || com.otectus.holycraft.faith.scripture.ScriptureSessionManager.hasSession(playerId);
     }
 
     private static void removeCongregant(MassSession session, UUID playerId) {
+        ServerPlayer player = session.participant(playerId).orElse(null);
         if (session.leave(playerId)) {
             SESSION_BY_PLAYER.remove(playerId);
+            if (player != null && !player.hasDisconnected()) {
+                HolyCraftNetwork.sendToPlayer(S2CMassSessionSync.ended(session.id()), player);
+            }
             broadcast(session);
         }
+    }
+
+    /** Reject stale player instances and invalid world state before every meaningful action. */
+    @Nullable
+    private static ActResult validateActor(MassSession session, ServerPlayer player) {
+        if (session.participant(player.getUUID()).orElse(null) != player) {
+            return new ActResult(false, KEY_LEAVE_NONE);
+        }
+        Optional<MassCancelReason> broken = MassValidators.validateAll(session);
+        if (broken.isPresent()) {
+            cancel(session, broken.get());
+            return new ActResult(false, broken.get().messageKey());
+        }
+        if (!MassValidators.present(session, player, 1.0D)) {
+            removeCongregant(session, player.getUUID());
+            return new ActResult(false, KEY_JOIN_TOO_FAR);
+        }
+        return null;
     }
 
     /** Clears the species and the altar's memory of the celebration, when the altar is there. */

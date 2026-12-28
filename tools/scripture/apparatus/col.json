@@ -1,0 +1,30 @@
+{
+ "book": "holycraft:col",
+ "source": "81-COLengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:2": [
+   {
+    "kind": "footnote",
+    "text": "1:2 The word for “brothers” here and where context allows may also be correctly translated “brothers and sisters” or “siblings.”"
+   }
+  ],
+  "1:7": [
+   {
+    "kind": "footnote",
+    "text": "1:7 NU reads our"
+   }
+  ],
+  "1:14": [
+   {
+    "kind": "footnote",
+    "text": "1:14 TR adds “through his blood,”"
+   }
+  ]
+ }
+}

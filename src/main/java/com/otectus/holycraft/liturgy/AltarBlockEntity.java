@@ -1,6 +1,8 @@
 package com.otectus.holycraft.liturgy;
 
 import com.otectus.holycraft.HolyCraft;
+import com.otectus.holycraft.church.ChurchRegistry;
+import net.minecraft.server.level.ServerLevel;
 import com.otectus.holycraft.liturgy.mass.MassSessionManager;
 import com.otectus.holycraft.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -68,7 +70,7 @@ public class AltarBlockEntity extends BlockEntity {
         siteId = tag.hasUUID(KEY_SITE_ID) ? tag.getUUID(KEY_SITE_ID) : null;
         dedicated = tag.getBoolean(KEY_DEDICATED);
         // An altar written before 0.4.0 simply has none of the species keys and loads empty.
-        hosts = tag.getInt(KEY_HOSTS);
+        hosts = Math.max(0, Math.min(64, tag.getInt(KEY_HOSTS)));
         wineReady = tag.getBoolean(KEY_WINE_READY);
         consecrated = tag.getBoolean(KEY_CONSECRATED);
         activeMassId = tag.hasUUID(KEY_ACTIVE_MASS_ID) ? tag.getUUID(KEY_ACTIVE_MASS_ID) : null;
@@ -79,8 +81,9 @@ public class AltarBlockEntity extends BlockEntity {
         super.onLoad();
         // A celebration does not survive a restart; the altar is what remembers it happened,
         // and the session manager is what decides what to do about that.
-        if (level != null && !level.isClientSide) {
+        if (level instanceof ServerLevel serverLevel) {
             MassSessionManager.reconcile(this);
+            ChurchRegistry.reconcileAltar(serverLevel, this);
         }
     }
 
@@ -146,7 +149,6 @@ public class AltarBlockEntity extends BlockEntity {
      * touched: whether one is still standing here is the session manager's question.
      */
     public void clearSpecies(String reason) {
-        HolyCraft.LOGGER.debug("Clearing altar species at {}: {}", worldPosition, reason);
         this.hosts = 0;
         this.wineReady = false;
         this.consecrated = false;

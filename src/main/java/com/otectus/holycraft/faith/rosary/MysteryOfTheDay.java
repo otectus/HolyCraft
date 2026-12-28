@@ -14,7 +14,7 @@ import java.util.Optional;
  * Which set of mysteries is traditionally prayed today. This is a suggestion and nothing
  * more: it is shown as a label beside a set, never preselected, never required, and no
  * count, advancement or effect depends on taking it. Praying whichever mysteries the
- * player wishes is the whole point — see THEOLOGICAL_DESIGN.md.
+ * player wishes is the whole point — see docs/THEOLOGY.md.
  */
 public final class MysteryOfTheDay {
 

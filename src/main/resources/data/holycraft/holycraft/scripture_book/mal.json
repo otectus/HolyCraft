@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "code": "MAL",
+  "testament": "old",
+  "order": 39,
+  "title_key": "scripture.holycraft.book.mal",
+  "abbreviation_key": "scripture.holycraft.book.mal.abbr",
+  "aliases": ["mal", "malachi", "ml"],
+  "text": "holycraft:scripture/engwebp/mal",
+  "chapters": [
+    {"verse_chars": [51, 136, 111, 256, 91, 249, 127, 230, 133, 213, 232, 112, 261, 204]},
+    {"verse_chars": [47, 255, 139, 116, 164, 161, 134, 150, 171, 155, 201, 159, 188, 196, 204, 194, 212]},
+    {"verse_chars": [220, 138, 186, 116, 307, 79, 196, 99, 70, 245, 189, 97, 104, 165, 107, 187, 151, 129]},
+    {"verse_chars": [232, 142, 134, 118, 95, 151]}
+  ],
+  "reading_effect": {"effect": "holycraft:zeal", "rate": 3.0, "max_ticks": 24000}
+}

@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * A baptismal font: a stone basin that holds the water used in the Baptism rite. It is filled
  * from a water bucket only, and a completed rite draws one level from it. The block carries no
- * blessing state — plain water is valid matter for Baptism (see THEOLOGICAL_DESIGN.md).
+ * blessing state; the represented rite uses plain water rather than requiring holy water.
  */
 public class BaptismalFontBlock extends Block {
     /** How much water the basin holds: 0 is empty, 3 is a full bucket. */
@@ -60,7 +60,9 @@ public class BaptismalFontBlock extends Block {
 
         if (held.is(Items.WATER_BUCKET) && state.getValue(WATER) < FULL) {
             if (!level.isClientSide) {
-                level.setBlock(pos, state.setValue(WATER, FULL), Block.UPDATE_ALL);
+                if (!level.setBlock(pos, state.setValue(WATER, FULL), Block.UPDATE_ALL)) {
+                    return InteractionResult.FAIL;
+                }
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                 if (!player.getAbilities().instabuild) {
                     player.setItemInHand(hand,
@@ -90,6 +92,9 @@ public class BaptismalFontBlock extends Block {
 
     /** Draws one level of water; false if the block is not a font or is already empty. */
     public static boolean consumeOneLevel(Level level, BlockPos pos) {
+        if (level.isClientSide || !level.isLoaded(pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof BaptismalFontBlock)) {
             return false;
@@ -98,7 +103,6 @@ public class BaptismalFontBlock extends Block {
         if (water <= 0) {
             return false;
         }
-        level.setBlock(pos, state.setValue(WATER, water - 1), Block.UPDATE_ALL);
-        return true;
+        return level.setBlock(pos, state.setValue(WATER, water - 1), Block.UPDATE_ALL);
     }
 }

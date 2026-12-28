@@ -11,6 +11,7 @@
   "confers_role": "holycraft:bishop",
   "candidate": {
     "forbid_existing_record": "holycraft:holy_orders/episcopate",
+    "require_existing_record": "holycraft:baptism",
     "require_role": "holycraft:priest"
   },
   "location": {

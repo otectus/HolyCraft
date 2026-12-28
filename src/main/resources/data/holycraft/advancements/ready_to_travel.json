@@ -1,0 +1,25 @@
+{
+  "parent": "holycraft:first_prayer",
+  "display": {
+    "icon": {
+      "item": "holycraft:rosary"
+    },
+    "title": {
+      "translate": "advancements.holycraft.ready_to_travel.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.ready_to_travel.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "prayed": {
+      "trigger": "holycraft:prayer_completed",
+      "conditions": {
+        "prayer": "holycraft:before_journey"
+      }
+    }
+  }
+}

@@ -17,6 +17,28 @@ public final class RosarySession {
     private final RosaryDefinition definition;
     private final BeadSequence sequence;
     private int beadIndex;
+    private boolean completed;
+    private net.minecraft.server.level.ServerPlayer owner;
+    private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+
+    void bindOwner(net.minecraft.server.level.ServerPlayer player) {
+        this.owner = player;
+        this.dimension = player.level().dimension();
+    }
+
+    boolean belongsTo(net.minecraft.server.level.ServerPlayer player) {
+        return this.owner == player && player.level().dimension().equals(this.dimension);
+    }
+
+    boolean isOwner(net.minecraft.server.level.ServerPlayer player) { return this.owner == player; }
+
+    public void cancel() { this.completed = true; }
+
+    public boolean claimCompletion() {
+        if (completed || !isLastBead()) return false;
+        completed = true;
+        return true;
+    }
     private long beadStartedGameTime;
     /** The predefined intention this rosary is offered for, if the player chose one. */
     private final Optional<ResourceLocation> intentionId;
@@ -33,6 +55,8 @@ public final class RosarySession {
         this.mysterySetId = mysterySetId;
         this.definition = definition;
         this.sequence = sequence;
+        if (sequence.size() == 0 || beadIndex < 0 || beadIndex >= sequence.size())
+            throw new IllegalArgumentException("Rosary bead index is outside the sequence");
         this.beadIndex = beadIndex;
         this.beadStartedGameTime = now;
         this.intentionId = intentionId;
@@ -85,6 +109,7 @@ public final class RosarySession {
     }
 
     public void advance(long now) {
+        if (completed || isLastBead()) return;
         this.beadIndex++;
         this.beadStartedGameTime = now;
     }

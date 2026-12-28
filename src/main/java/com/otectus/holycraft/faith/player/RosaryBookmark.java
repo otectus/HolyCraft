@@ -21,6 +21,7 @@ public final class RosaryBookmark {
     private final int totalBeads;
     private final long savedGameTime;
     private final Optional<ResourceLocation> intentionId;
+    private final String fingerprint;
 
     public RosaryBookmark(ResourceLocation mysterySet, int beadIndex, int totalBeads, long savedGameTime) {
         this(mysterySet, beadIndex, totalBeads, savedGameTime, Optional.empty());
@@ -28,11 +29,24 @@ public final class RosaryBookmark {
 
     public RosaryBookmark(ResourceLocation mysterySet, int beadIndex, int totalBeads, long savedGameTime,
                           Optional<ResourceLocation> intentionId) {
+        this(mysterySet, beadIndex, totalBeads, savedGameTime, intentionId, "");
+    }
+
+    public RosaryBookmark(ResourceLocation mysterySet, int beadIndex, int totalBeads, long savedGameTime,
+                          Optional<ResourceLocation> intentionId, String fingerprint) {
         this.mysterySet = mysterySet;
         this.beadIndex = beadIndex;
         this.totalBeads = totalBeads;
         this.savedGameTime = savedGameTime;
         this.intentionId = intentionId;
+        this.fingerprint = fingerprint;
+    }
+
+    public String fingerprint() { return fingerprint; }
+
+    public boolean compatibleWith(com.otectus.holycraft.faith.rosary.BeadSequence sequence) {
+        return beadIndex >= 0 && beadIndex < sequence.size() && totalBeads == sequence.size()
+                && !fingerprint.isEmpty() && fingerprint.equals(sequence.fingerprint());
     }
 
     public Optional<ResourceLocation> intentionId() {
@@ -61,6 +75,7 @@ public final class RosaryBookmark {
         tag.putInt("BeadIndex", this.beadIndex);
         tag.putInt("TotalBeads", this.totalBeads);
         tag.putLong("SavedGameTime", this.savedGameTime);
+        tag.putString("Fingerprint", this.fingerprint);
         this.intentionId.ifPresent(id -> tag.putString("Intention", id.toString()));
         return tag;
     }
@@ -69,7 +84,8 @@ public final class RosaryBookmark {
     @Nullable
     public static RosaryBookmark load(CompoundTag tag) {
         ResourceLocation set = ResourceLocation.tryParse(tag.getString("MysterySet"));
-        if (set == null) {
+        if (set == null || tag.getInt("BeadIndex") < 0 || tag.getInt("TotalBeads") <= 0
+                || tag.getInt("BeadIndex") >= tag.getInt("TotalBeads")) {
             return null;
         }
         // A bookmark written before intentions existed simply has no Intention key.
@@ -77,11 +93,11 @@ public final class RosaryBookmark {
                 ? Optional.ofNullable(ResourceLocation.tryParse(tag.getString("Intention")))
                 : Optional.empty();
         return new RosaryBookmark(set, tag.getInt("BeadIndex"), tag.getInt("TotalBeads"),
-                tag.getLong("SavedGameTime"), intention);
+                tag.getLong("SavedGameTime"), intention, tag.getString("Fingerprint"));
     }
 
     public RosaryBookmark copy() {
         return new RosaryBookmark(this.mysterySet, this.beadIndex, this.totalBeads, this.savedGameTime,
-                this.intentionId);
+                this.intentionId, this.fingerprint);
     }
 }

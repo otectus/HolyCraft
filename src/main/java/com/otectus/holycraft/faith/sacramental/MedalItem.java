@@ -17,7 +17,8 @@ import java.util.List;
 
 /**
  * A devotional medal: it may be blessed and worn. Used, it opens the prayer book at the
- * invocation struck on the medal itself; it grants nothing and protects against nothing.
+ * original meditation associated with the medal. A blessed held medal can focus the
+ * separately configured Ward gameplay ability.
  */
 public class MedalItem extends Item {
 
@@ -25,9 +26,14 @@ public class MedalItem extends Item {
         super(properties);
     }
 
-    /** Opens the prayer book at the devotions, where the medal's own invocation is listed. */
+    /** Opens devotions, or explicitly invokes Ward when sneak-used. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (player.isShiftKeyDown()) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                com.otectus.holycraft.faith.power.PowerManager.use(serverPlayer, new net.minecraft.resources.ResourceLocation("holycraft", "ward"));
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+        }
         if (level.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> com.otectus.holycraft.client.ClientHooks.openPrayerScreen("devotional"));

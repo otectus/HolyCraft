@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "code": "RUT",
+  "testament": "old",
+  "order": 8,
+  "title_key": "scripture.holycraft.book.rut",
+  "abbreviation_key": "scripture.holycraft.book.rut.abbr",
+  "aliases": ["rut", "ruth", "ru", "rth"],
+  "text": "holycraft:scripture/engwebp/rut",
+  "chapters": [
+    {"verse_chars": [168, 201, 69, 153, 96, 188, 132, 166, 152, 67, 131, 171, 195, 106, 109, 187, 136, 78, 150, 103, 165, 173]},
+    {"verse_chars": [113, 171, 170, 130, 87, 127, 190, 140, 210, 177, 252, 146, 182, 206, 132, 96, 124, 170, 219, 214, 126, 147, 141]},
+    {"verse_chars": [111, 124, 174, 169, 47, 89, 159, 90, 153, 180, 134, 83, 270, 168, 157, 122, 105, 127]},
+    {"verse_chars": [187, 90, 148, 299, 191, 155, 235, 85, 182, 261, 264, 136, 123, 131, 174, 69, 145, 87, 76, 84, 73, 74]}
+  ],
+  "reading_effect": {"effect": "holycraft:consolation", "rate": 3.0, "max_ticks": 24000}
+}

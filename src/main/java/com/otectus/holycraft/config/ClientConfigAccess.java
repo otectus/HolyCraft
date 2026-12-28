@@ -27,6 +27,10 @@ public final class ClientConfigAccess {
         return HolyCraftClientConfig.REDUCED_SCREEN_MOTION.get();
     }
 
+    public static boolean redLetterWords() {
+        return HolyCraftClientConfig.RED_LETTER_WORDS.get();
+    }
+
     private ClientConfigAccess() {
     }
 }

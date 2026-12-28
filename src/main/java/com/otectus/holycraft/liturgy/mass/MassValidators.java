@@ -1,6 +1,7 @@
 package com.otectus.holycraft.liturgy.mass;
 
 import com.otectus.holycraft.church.ChurchSite;
+import com.otectus.holycraft.church.ChurchRegistry;
 import com.otectus.holycraft.church.ChurchStructureStatus;
 import com.otectus.holycraft.church.HolyCraftWorldData;
 import com.otectus.holycraft.config.HolyCraftServerConfig;
@@ -33,7 +34,7 @@ public final class MassValidators {
         if (celebrant.hasDisconnected()) {
             return Optional.of(MassCancelReason.CELEBRANT_LEFT);
         }
-        if (!celebrant.isAlive()) {
+        if (!celebrant.isAlive() || celebrant.isSpectator()) {
             return Optional.of(MassCancelReason.CELEBRANT_DIED);
         }
         if (celebrant.level().dimension() != session.dimension()) {
@@ -49,6 +50,10 @@ public final class MassValidators {
         if (!level.getBlockState(altarPos).is(session.definition().requiredFixtureTag())) {
             return Optional.of(MassCancelReason.ALTAR_REMOVED);
         }
+        var altar = MassSessionManager.altarOf(session);
+        if (altar == null || !altar.activeMassId().filter(session.id()::equals).isPresent()) {
+            return Optional.of(MassCancelReason.ALTAR_REMOVED);
+        }
 
         double maximum = session.definition().maximumDistance();
         if (celebrant.distanceToSqr(Vec3.atCenterOf(altarPos)) > maximum * maximum) {
@@ -62,7 +67,13 @@ public final class MassValidators {
             ChurchSite site = siteId == null
                     ? null
                     : HolyCraftWorldData.get(level.getServer()).site(siteId).orElse(null);
+            // Commands, pistons, fluids and datapacks can change blocks without a player
+            // placement event. Completion checks the actual room, never just its old flag.
+            if (site != null) {
+                ChurchRegistry.revalidate(level, site);
+            }
             if (site == null || site.dedication() == null
+                    || !site.dimension().equals(session.dimension()) || !site.altars().contains(altarPos)
                     || site.structureStatus() != ChurchStructureStatus.VALID) {
                 return Optional.of(MassCancelReason.SITE_NOT_VALID);
             }
@@ -77,7 +88,7 @@ public final class MassValidators {
 
     /** True when the last action was too recent for another one to count. */
     public static boolean tooSoon(MassSession session, long now) {
-        return now - session.lastActionGameTime() < MassSessionManager.minStepIntervalTicks();
+        return now - session.stepStartedGameTime() < MassSessionManager.minStepIntervalTicks();
     }
 
     /** True when the given player is close enough to the altar to be part of what happens at it. */
@@ -85,5 +96,10 @@ public final class MassValidators {
         double maximum = session.definition().maximumDistance() * factor;
         return player.level().dimension() == session.dimension()
                 && player.distanceToSqr(Vec3.atCenterOf(session.altarPos())) <= maximum * maximum;
+    }
+
+    public static boolean present(MassSession session, ServerPlayer player, double factor) {
+        return !player.hasDisconnected() && player.isAlive() && !player.isSpectator()
+                && withinDistance(session, player, factor);
     }
 }

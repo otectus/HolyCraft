@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "code": "HAB",
+  "testament": "old",
+  "order": 35,
+  "title_key": "scripture.holycraft.book.hab",
+  "abbreviation_key": "scripture.holycraft.book.hab.abbr",
+  "aliases": ["hab", "habakkuk", "hb"],
+  "text": "holycraft:scripture/engwebp/hab",
+  "chapters": [
+    {"verse_chars": [46, 101, 138, 137, 142, 162, 86, 203, 90, 140, 97, 158, 208, 93, 133, 128, 80]},
+    {"verse_chars": [153, 100, 179, 98, 221, 190, 106, 191, 129, 100, 88, 76, 122, 97, 135, 171, 213, 181, 176, 76]},
+    {"verse_chars": [59, 180, 119, 85, 56, 155, 85, 163, 95, 117, 120, 72, 166, 147, 61, 215, 198, 75, 151]}
+  ],
+  "reading_effect": {"effect": "holycraft:zeal", "rate": 3.0, "max_ticks": 24000}
+}

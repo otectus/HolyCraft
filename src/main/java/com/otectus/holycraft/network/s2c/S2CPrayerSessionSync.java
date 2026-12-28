@@ -1,4 +1,5 @@
 package com.otectus.holycraft.network.s2c;
+import com.otectus.holycraft.network.HolyCraftByteBufs;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -43,6 +44,7 @@ public record S2CPrayerSessionSync(
             ResourceLocation prayerId = buf.readResourceLocation();
             int stepIndex = buf.readVarInt();
             int totalSteps = buf.readVarInt();
+            HolyCraftByteBufs.checkPosition(stepIndex, totalSteps);
             long nextAction = buf.readVarLong();
             boolean completed = buf.readBoolean();
             return new S2CPrayerSessionSync(true, prayerId, stepIndex, totalSteps, nextAction, completed);

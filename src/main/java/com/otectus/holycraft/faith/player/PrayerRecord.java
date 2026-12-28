@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 /**
  * Observable participation record for one prayer: how many times it has been completed
  * and when it was last completed (world game time). Deliberately contains no notion of
- * "quality", "efficacy", or "merit" — see THEOLOGICAL_DESIGN.md.
+ * "quality", "efficacy", or "merit" — see docs/THEOLOGY.md.
  */
 public final class PrayerRecord {
     private int completions;
@@ -16,8 +16,8 @@ public final class PrayerRecord {
     }
 
     public PrayerRecord(int completions, long lastCompletedGameTime) {
-        this.completions = completions;
-        this.lastCompletedGameTime = lastCompletedGameTime;
+        this.completions = Math.max(0, completions);
+        this.lastCompletedGameTime = Math.max(0, lastCompletedGameTime);
     }
 
     public int completions() {
@@ -29,7 +29,7 @@ public final class PrayerRecord {
     }
 
     public void recordCompletion(long gameTime) {
-        this.completions++;
+        if (this.completions < Integer.MAX_VALUE) this.completions++;
         this.lastCompletedGameTime = gameTime;
     }
 

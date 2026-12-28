@@ -69,15 +69,17 @@ public record S2CRosarySessionSync(
             ResourceLocation setId = buf.readResourceLocation();
             int beadIndex = buf.readVarInt();
             int totalBeads = buf.readVarInt();
+            HolyCraftByteBufs.checkPosition(beadIndex, totalBeads);
             Bead.Segment segment = HolyCraftByteBufs.readEnumChecked(buf, Bead.Segment.class);
             int decadeIndex = buf.readVarInt();
             int indexInSegment = buf.readVarInt();
             int segmentLength = buf.readVarInt();
+            HolyCraftByteBufs.checkPosition(indexInSegment, segmentLength);
             PrayerType prayerType = HolyCraftByteBufs.readEnumChecked(buf, PrayerType.class);
             int ordinal = buf.readVarInt();
             int ordinalOf = buf.readVarInt();
-            String textKey = buf.readUtf();
-            String meditationKey = buf.readUtf();
+            String textKey = buf.readUtf(256);
+            String meditationKey = buf.readUtf(256);
             long nextAction = buf.readVarLong();
             boolean completed = buf.readBoolean();
             return new S2CRosarySessionSync(true, setId, beadIndex, totalBeads, segment,

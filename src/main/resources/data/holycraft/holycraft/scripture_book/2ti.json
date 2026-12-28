@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "code": "2TI",
+  "testament": "new",
+  "order": 55,
+  "title_key": "scripture.holycraft.book.2ti",
+  "abbreviation_key": "scripture.holycraft.book.2ti.abbr",
+  "aliases": ["2ti", "2 timothy", "2timothy", "2 ti", "2 tim", "2tim", "2 tm"],
+  "text": "holycraft:scripture/engwebp/2ti",
+  "chapters": [
+    {"verse_chars": [120, 101, 137, 74, 157, 119, 78, 149, 179, 157, 82, 197, 105, 91, 97, 113, 61, 126]},
+    {"verse_chars": [78, 139, 69, 114, 92, 68, 75, 97, 94, 141, 79, 77, 67, 152, 130, 62, 78, 122, 173, 142, 154, 127, 80, 86, 125, 106]},
+    {"verse_chars": [63, 125, 101, 78, 84, 132, 69, 135, 104, 85, 163, 78, 83, 118, 134, 127, 93]},
+    {"verse_chars": [134, 115, 156, 70, 105, 70, 80, 198, 31, 121, 91, 31, 104, 94, 48, 94, 187, 140, 54, 66, 107, 67]}
+  ],
+  "reading_effect": {"effect": "holycraft:temperance", "rate": 3.0, "max_ticks": 24000}
+}

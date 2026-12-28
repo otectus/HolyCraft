@@ -30,6 +30,7 @@ public class MassScreen extends Screen {
     /** Colour of the box drawn around the focused widget; focus is never colour-only. */
     private static final int FOCUS_OUTLINE = 0xFFFFD700;
 
+    private final ReadingPane readingPane = new ReadingPane();
     private Button confirmButton;
     private Button leaveButton;
     private Button cancelButton;
@@ -94,7 +95,8 @@ public class MassScreen extends Screen {
         if (state == null || state.ended()) {
             return;
         }
-        HolyCraftNetwork.sendToServer(new C2SMassAction(state.sessionId(), action));
+        HolyCraftNetwork.sendToServer(new C2SMassAction(state.sessionId(), action, state.stepIndex()));
+        this.confirmButton.active = false;
     }
 
     private Component massTitle() {
@@ -124,10 +126,10 @@ public class MassScreen extends Screen {
      */
     private Component promptLine() {
         S2CMassSessionSync state = ClientMassState.current();
-        if (state == null || state.ended() || state.promptKey().isEmpty() || !state.myStep()) {
+        if (state == null || state.ended() || state.promptKey().isEmpty()) {
             return Component.translatable("holycraft.screen.mass.waiting");
         }
-        return Component.translatable("holycraft.screen.mass.your_step")
+        return Component.translatable(state.myStep() ? "holycraft.screen.mass.your_step" : "holycraft.screen.mass.waiting")
                 .append(" ")
                 .append(Component.translatable(state.promptKey()));
     }
@@ -154,58 +156,16 @@ public class MassScreen extends Screen {
 
         guiGraphics.drawCenteredString(this.font, this.massTitle(), this.width / 2, 16, 0xFFFFFF);
 
-        int paneX = 20;
-        int paneWidth = this.width - 40;
-        int y = 40;
-
-        guiGraphics.drawString(this.font, this.phaseLine().copy().withStyle(ChatFormatting.GRAY),
-                paneX, y, 0xAAAAAA);
-        y += 12;
-        guiGraphics.drawString(this.font, this.stepLine().copy().withStyle(ChatFormatting.GRAY),
-                paneX, y, 0xAAAAAA);
-        y += 16;
-
-        Component prompt = this.promptLine();
-        if (HolyCraftClientConfig.LARGE_TEXT_MODE.get()) {
-            int wrapWidth = (int) (paneWidth / 1.5F);
-            List<FormattedCharSequence> lines = this.font.split(prompt, wrapWidth);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(paneX, y, 0);
-            guiGraphics.pose().scale(1.5F, 1.5F, 1.0F);
-            int lineY = 0;
-            for (FormattedCharSequence line : lines) {
-                guiGraphics.drawString(this.font, line, 0, lineY, 0xFFFFFF);
-                lineY += this.font.lineHeight + 2;
-            }
-            guiGraphics.pose().popPose();
-            y += (int) ((this.font.lineHeight + 2) * 1.5F * lines.size());
-        } else {
-            for (FormattedCharSequence line : this.font.split(prompt, paneWidth)) {
-                guiGraphics.drawString(this.font, line, paneX, y, 0xFFFFFF);
-                y += this.font.lineHeight + 2;
-            }
-        }
+        var body = this.phaseLine().copy().append("\n").append(this.stepLine()).append("\n\n").append(this.promptLine());
 
         S2CMassSessionSync state = ClientMassState.current();
-        if (state == null || state.ended()) {
-            return;
+        if (state != null && !state.ended()) {
+            body.append("\n\n").append(Component.translatable("holycraft.screen.mass.congregation", state.congregantCount()));
+            if (state.consecrated()) body.append("\n").append(Component.translatable("holycraft.screen.mass.hosts", state.hostsRemaining()));
+            if (state.canReceiveCommunion()) body.append("\n\n").append(Component.translatable("holycraft.screen.mass.communion_hint"));
         }
+        this.readingPane.draw(guiGraphics, this.font, body, 20, 40, this.width - 40, this.height - 80);
 
-        y += 8;
-        guiGraphics.drawString(this.font,
-                Component.translatable("holycraft.screen.mass.congregation", state.congregantCount()),
-                paneX, y, 0xAAAAAA);
-        y += 12;
-        if (state.consecrated()) {
-            guiGraphics.drawString(this.font,
-                    Component.translatable("holycraft.screen.mass.hosts", state.hostsRemaining()),
-                    paneX, y, 0xAAAAAA);
-            y += 12;
-        }
-        if (state.canReceiveCommunion()) {
-            guiGraphics.drawString(this.font,
-                    Component.translatable("holycraft.screen.mass.communion_hint"), paneX, y, 0xFFD700);
-        }
     }
 
     /**
@@ -217,6 +177,16 @@ public class MassScreen extends Screen {
             guiGraphics.renderOutline(widget.getX() - 1, widget.getY() - 1,
                     widget.getWidth() + 2, widget.getHeight() + 2, FOCUS_OUTLINE);
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        return this.readingPane.scroll(delta) || super.mouseScrolled(x, y, delta);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        return this.readingPane.key(key) || super.keyPressed(key, scan, modifiers);
     }
 
     @Override

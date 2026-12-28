@@ -1,7 +1,6 @@
 package com.otectus.holycraft.church;
 
 import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.authority.AuthorityScope;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
 import com.otectus.holycraft.faith.rite.RiteCancelReason;
@@ -32,7 +31,7 @@ public final class DedicationCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -52,7 +51,7 @@ public final class DedicationCompletion implements RiteCompletionHandler {
         }
 
         String authority = RiteAuthority.current()
-                .authorityFor(minister, AuthorityScope.DEDICATION)
+                .authorityFor(minister, AuthorityScope.DEDICATION, session.definition().allowedRoles())
                 .orElse(null);
         if (authority == null) {
             return Optional.of(RiteCancelReason.NOT_PERMITTED);
@@ -70,10 +69,6 @@ public final class DedicationCompletion implements RiteCompletionHandler {
         minister.displayClientMessage(
                 Component.translatable("holycraft.church.dedicated", site.shortId()), true);
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} dedicated church site {}",
-                    minister.getGameProfile().getName(), site.id());
-        }
 
         return Optional.empty();
     }

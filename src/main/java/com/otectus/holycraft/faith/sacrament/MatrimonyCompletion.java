@@ -46,7 +46,7 @@ public final class MatrimonyCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -100,12 +100,6 @@ public final class MatrimonyCompletion implements RiteCompletionHandler {
 
         ringBells(level, session.fixturePos());
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} assisted at the marriage of {} and {} at church site {}",
-                    minister.getGameProfile().getName(), candidate.getGameProfile().getName(),
-                    coCandidate.getGameProfile().getName(),
-                    session.churchSiteId() == null ? "none" : session.churchSiteId());
-        }
 
         return Optional.empty();
     }

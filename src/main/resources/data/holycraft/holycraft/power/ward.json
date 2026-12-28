@@ -1,0 +1,9 @@
+{
+  "title_key": "holycraft.power.ward",
+  "action": "ward",
+  "source": "grace",
+  "cost": 18,
+  "duration_ticks": 400,
+  "cooldown_ticks": 400,
+  "focus_tag": "holycraft:devotional_focus"
+}

@@ -33,6 +33,12 @@ public record RiteStep(
     ).apply(instance, RiteStep::new));
 
     public static final Codec<RiteStep> CODEC = HolyCraftCodecs.validate(RAW_CODEC, step -> {
+        if (step.requiredFixtureTag().isPresent() && step.action() != RiteAction.USE_FIXTURE) {
+            return DataResult.error(() -> "only use_fixture steps may require a fixture tag");
+        }
+        if (step.action() == RiteAction.USE_FIXTURE && step.actor() != RiteActor.MINISTER) {
+            return DataResult.error(() -> "only the minister may perform a use_fixture step; participants must confirm explicitly");
+        }
         // Only the step that has the minister take up the fixture can ask what is in his hand;
         // anywhere else the requirement would be written but never read.
         if (step.requiredHeldItem().isPresent() && step.action() != RiteAction.USE_FIXTURE) {

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "code": "JOL",
+  "testament": "old",
+  "order": 29,
+  "title_key": "scripture.holycraft.book.jol",
+  "abbreviation_key": "scripture.holycraft.book.jol.abbr",
+  "aliases": ["jol", "joel", "jl"],
+  "text": "holycraft:scripture/engwebp/jol",
+  "chapters": [
+    {"verse_chars": [54, 133, 110, 177, 125, 132, 124, 69, 116, 117, 129, 205, 211, 148, 102, 82, 118, 132, 128, 134]},
+    {"verse_chars": [162, 243, 176, 73, 167, 71, 121, 114, 115, 120, 185, 118, 182, 130, 64, 185, 264, 66, 172, 258, 78, 163, 208, 92, 160, 173, 143, 181, 86, 86, 113, 208]},
+    {"verse_chars": [96, 236, 117, 183, 100, 139, 118, 177, 120, 100, 124, 134, 132, 107, 71, 184, 158, 236, 164, 80, 80]}
+  ],
+  "reading_effect": {"effect": "holycraft:zeal", "rate": 3.0, "max_ticks": 24000}
+}

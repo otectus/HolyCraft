@@ -45,9 +45,17 @@ public record C2SRiteStart(ResourceLocation riteId, BlockPos fixturePos, UUID ca
         ResourceLocation riteId = buf.readResourceLocation();
         BlockPos fixturePos = buf.readBlockPos();
         UUID candidateId = buf.readUUID();
-        List<UUID> sponsorIds = buf.readList(FriendlyByteBuf::readUUID);
-        if (sponsorIds.size() > MAX_SPONSOR_IDS) {
-            sponsorIds = sponsorIds.subList(0, MAX_SPONSOR_IDS);
+        int sponsorCount = buf.readVarInt();
+        if (sponsorCount < 0 || sponsorCount > MAX_SPONSOR_IDS) {
+            throw new io.netty.handler.codec.DecoderException("Rite sponsor count exceeds protocol limit");
+        }
+        List<UUID> sponsorIds = new ArrayList<>(sponsorCount);
+        for (int index = 0; index < sponsorCount; index++) {
+            UUID id = buf.readUUID();
+            if (sponsorIds.contains(id)) {
+                throw new io.netty.handler.codec.DecoderException("Duplicate rite sponsor identity");
+            }
+            sponsorIds.add(id);
         }
         Optional<UUID> coCandidateId = buf.readOptional(FriendlyByteBuf::readUUID);
         return new C2SRiteStart(riteId, fixturePos, candidateId, List.copyOf(sponsorIds), coCandidateId);
@@ -71,7 +79,12 @@ public record C2SRiteStart(ResourceLocation riteId, BlockPos fixturePos, UUID ca
 
             // The only players that exist for this packet are the ones the server can see
             // near the fixture right now; an id that names anybody else names nobody.
-            double reach = definition.maximumDistance() * 2.0D;
+            double reach = definition.maximumDistance();
+            if (!sender.serverLevel().isLoaded(message.fixturePos())
+                    || sender.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(message.fixturePos())) > reach * reach) {
+                sender.displayClientMessage(Component.translatable("holycraft.rite.no_font_nearby"), true);
+                return;
+            }
             Map<UUID, ServerPlayer> nearby = new HashMap<>();
             for (ServerPlayer player : sender.serverLevel().getEntitiesOfClass(ServerPlayer.class,
                     new AABB(message.fixturePos()).inflate(reach))) {
@@ -82,17 +95,15 @@ public record C2SRiteStart(ResourceLocation riteId, BlockPos fixturePos, UUID ca
             // A second person named by the picker is looked for on exactly the same terms as
             // the first, and may be neither the sender nor the candidate. The client says who
             // it meant; the server decides who that is.
-            ServerPlayer coCandidate = message.coCandidateId()
-                    .map(nearby::get)
-                    .filter(player -> !player.getUUID().equals(sender.getUUID()))
-                    .filter(player -> candidate == null || !player.getUUID().equals(candidate.getUUID()))
-                    .orElse(null);
+            ServerPlayer coCandidate = message.coCandidateId().map(nearby::get).orElse(null);
             List<ServerPlayer> sponsors = new ArrayList<>();
             for (UUID sponsorId : message.sponsorIds()) {
                 ServerPlayer sponsor = nearby.get(sponsorId);
-                if (sponsor != null) {
-                    sponsors.add(sponsor);
+                if (sponsor == null || !sponsor.isAlive() || sponsor.hasDisconnected()) {
+                    sender.displayClientMessage(Component.translatable("holycraft.rite.participant_unavailable"), true);
+                    return;
                 }
+                sponsors.add(sponsor);
             }
 
             RiteSessionManager.StartResult result = RiteSessionManager.start(

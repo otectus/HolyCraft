@@ -45,7 +45,7 @@ public class ThuribleItem extends Item {
     /** How many charges this censer holds; absent NBT reads as empty. */
     public static int charges(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        return tag == null ? 0 : Math.min(tag.getInt(CHARGES_TAG), MAX_CHARGES);
+        return tag == null ? 0 : Math.max(0, Math.min(tag.getInt(CHARGES_TAG), MAX_CHARGES));
     }
 
     public static void setCharges(ItemStack stack, int charges) {

@@ -1,0 +1,27 @@
+{
+  "parent": "holycraft:root",
+  "display": {
+    "icon": {
+      "item": "holycraft:holy_bible"
+    },
+    "title": {
+      "translate": "advancements.holycraft.first_chapter.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.first_chapter.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "read_a_chapter": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "chapters_complete": {
+          "min": 1
+        }
+      }
+    }
+  }
+}

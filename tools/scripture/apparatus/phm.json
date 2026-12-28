@@ -1,0 +1,18 @@
+{
+ "book": "holycraft:phm",
+ "source": "87-PHMengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:10": [
+   {
+    "kind": "footnote",
+    "text": "1:10 Onesimus means “useful”."
+   }
+  ]
+ }
+}

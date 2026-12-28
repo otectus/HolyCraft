@@ -29,11 +29,17 @@ public final class ClientPrayerState {
     private static final Map<ResourceLocation, Integer> charityCounts = new HashMap<>();
     private static final Map<ResourceLocation, Integer> blessingCounts = new HashMap<>();
     private static final Map<ResourceLocation, SacramentRecord> sacramentRecords = new HashMap<>();
+    private static final Map<ResourceLocation, S2CFaithProfileSync.ScriptureProgress> scriptureProgress = new HashMap<>();
     private static boolean rosaryBookmarkPresent;
     @Nullable
     private static ResourceLocation rosaryBookmarkSet;
     private static int rosaryBookmarkBead;
     private static int rosaryBookmarkTotalBeads;
+    private static String rosaryBookmarkFingerprint = "";
+    private static boolean manaEnabled;
+    private static int manaCapacity;
+    private static int grace;
+    private static int sin;
     /** The clergy role the server says this player holds, for display only. */
     @Nullable
     private static ResourceLocation clergyRole;
@@ -59,11 +65,18 @@ public final class ClientPrayerState {
         blessingCounts.putAll(sync.blessingCounts());
         sacramentRecords.clear();
         sacramentRecords.putAll(sync.sacramentRecords());
+        scriptureProgress.clear();
+        scriptureProgress.putAll(sync.scriptureProgress());
         var bookmark = sync.rosaryBookmark();
         rosaryBookmarkPresent = bookmark != null;
         rosaryBookmarkSet = bookmark == null ? null : bookmark.mysterySet();
         rosaryBookmarkBead = bookmark == null ? 0 : bookmark.beadIndex();
         rosaryBookmarkTotalBeads = bookmark == null ? 0 : bookmark.totalBeads();
+        rosaryBookmarkFingerprint = bookmark == null ? "" : bookmark.fingerprint();
+        manaEnabled = sync.manaEnabled();
+        manaCapacity = sync.manaCapacity();
+        grace = sync.grace();
+        sin = sync.sin();
         clergyRole = sync.clergyRole().orElse(null);
     }
 
@@ -80,10 +93,14 @@ public final class ClientPrayerState {
         charityCounts.clear();
         blessingCounts.clear();
         sacramentRecords.clear();
+        scriptureProgress.clear();
         rosaryBookmarkPresent = false;
         rosaryBookmarkSet = null;
         rosaryBookmarkBead = 0;
         rosaryBookmarkTotalBeads = 0;
+        rosaryBookmarkFingerprint = "";
+        manaEnabled = false;
+        manaCapacity = grace = sin = 0;
         clergyRole = null;
     }
 
@@ -140,6 +157,11 @@ public final class ClientPrayerState {
         return Collections.unmodifiableMap(sacramentRecords);
     }
 
+    /** Chapters read and time spent per book of Scripture, for the contents screen. */
+    public static Map<ResourceLocation, S2CFaithProfileSync.ScriptureProgress> scriptureProgress() {
+        return Collections.unmodifiableMap(scriptureProgress);
+    }
+
     public static boolean rosaryBookmarkPresent() {
         return rosaryBookmarkPresent;
     }
@@ -156,6 +178,12 @@ public final class ClientPrayerState {
     public static int rosaryBookmarkTotalBeads() {
         return rosaryBookmarkTotalBeads;
     }
+
+    public static String rosaryBookmarkFingerprint() { return rosaryBookmarkFingerprint; }
+    public static boolean manaEnabled() { return manaEnabled; }
+    public static int manaCapacity() { return manaCapacity; }
+    public static int grace() { return grace; }
+    public static int sin() { return sin; }
 
     @Nullable
     public static ResourceLocation clergyRole() {

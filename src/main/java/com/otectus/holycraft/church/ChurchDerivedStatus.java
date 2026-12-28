@@ -7,6 +7,7 @@ package com.otectus.holycraft.church;
 public enum ChurchDerivedStatus {
     RECOGNIZED("recognized"),
     DEDICATED("dedicated"),
+    NEEDS_REVALIDATION("needs_revalidation"),
     INVALID("invalid");
 
     private final String name;

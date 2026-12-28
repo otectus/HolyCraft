@@ -36,7 +36,8 @@ public class BaptismCertificateScreen extends Screen {
     private static final ResourceLocation BAPTISM = new ResourceLocation(HolyCraft.MOD_ID, "baptism");
 
     @Nullable
-    private final SacramentRecord record;
+    private SacramentRecord record;
+    private final ReadingPane readingPane = new ReadingPane();
 
     public BaptismCertificateScreen() {
         super(Component.translatable("holycraft.screen.certificate.title"));
@@ -58,6 +59,7 @@ public class BaptismCertificateScreen extends Screen {
      * read aloud and what is drawn can never drift apart.
      */
     private List<Component> lines() {
+        this.record = ClientPrayerState.sacramentRecords().get(BAPTISM);
         List<Component> lines = new ArrayList<>();
         if (this.record == null) {
             lines.add(Component.translatable("holycraft.screen.certificate.no_record"));
@@ -113,22 +115,10 @@ public class BaptismCertificateScreen extends Screen {
 
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 0xFFFFFF);
 
-        boolean large = HolyCraftClientConfig.LARGE_TEXT_MODE.get();
-        int paneX = 20;
-        int y = 40;
-        int rowHeight = large ? this.font.lineHeight * 2 : this.font.lineHeight + 4;
-        for (Component line : this.lines()) {
-            if (large) {
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(paneX, y, 0);
-                guiGraphics.pose().scale(1.5F, 1.5F, 1.0F);
-                guiGraphics.drawString(this.font, line, 0, 0, 0xFFFFFF);
-                guiGraphics.pose().popPose();
-            } else {
-                guiGraphics.drawString(this.font, line, paneX, y, 0xFFFFFF);
-            }
-            y += rowHeight;
-        }
+        var body = Component.empty();
+        for (Component line : this.lines()) body.append(line).append("\n\n");
+        this.readingPane.draw(guiGraphics, this.font, body, 20, 40, this.width - 40, this.height - 80);
+
     }
 
     /**
@@ -140,6 +130,13 @@ public class BaptismCertificateScreen extends Screen {
             guiGraphics.renderOutline(widget.getX() - 1, widget.getY() - 1,
                     widget.getWidth() + 2, widget.getHeight() + 2, FOCUS_OUTLINE);
         }
+    }
+
+    @Override public boolean mouseScrolled(double x, double y, double delta) {
+        return this.readingPane.scroll(delta) || super.mouseScrolled(x, y, delta);
+    }
+    @Override public boolean keyPressed(int key, int scan, int modifiers) {
+        return this.readingPane.key(key) || super.keyPressed(key, scan, modifiers);
     }
 
     @Override

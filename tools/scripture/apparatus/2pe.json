@@ -1,0 +1,42 @@
+{
+ "book": "holycraft:2pe",
+ "source": "91-2PEengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:10": [
+   {
+    "kind": "footnote",
+    "text": "1:10 The word for “brothers” here and where context allows may also be correctly translated “brothers and sisters” or “siblings.”"
+   }
+  ],
+  "1:17": [
+   {
+    "kind": "cross_reference",
+    "text": "1:17 Matthew 17:5; Mark 9:7; Luke 9:35"
+   }
+  ],
+  "2:2": [
+   {
+    "kind": "footnote",
+    "text": "2:2 TR reads “destructive” instead of “immoral”"
+   }
+  ],
+  "2:4": [
+   {
+    "kind": "footnote",
+    "text": "2:4 Tartarus is another name for Hell"
+   }
+  ],
+  "2:22": [
+   {
+    "kind": "cross_reference",
+    "text": "2:22 Proverbs 26:11"
+   }
+  ]
+ }
+}

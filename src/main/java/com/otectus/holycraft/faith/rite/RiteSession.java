@@ -50,6 +50,8 @@ public final class RiteSession {
     private long stepStartedGameTime;
     private long lastActionGameTime;
     private final Set<UUID> confirmedThisStep = new HashSet<>();
+    private final Set<UUID> affirmativeParticipants = new HashSet<>();
+    private boolean completionClaimed;
     private State state = State.ACTIVE;
 
     public RiteSession(UUID id, ResourceLocation riteId, RiteDefinition definition,
@@ -225,6 +227,23 @@ public final class RiteSession {
 
     public void recordConfirmation(UUID playerId) {
         this.confirmedThisStep.add(playerId);
+        this.affirmativeParticipants.add(playerId);
+    }
+
+    /** Only server-validated player actions count as affirmative participation. */
+    public void recordParticipation(UUID playerId) {
+        this.affirmativeParticipants.add(playerId);
+    }
+
+    /** A terminal handler may claim this session once, and only after every participant acted. */
+    public boolean claimCompletion() {
+        if (this.state != State.ACTIVE || this.completionClaimed || !isLastStep()
+                || currentStep().actor() != RiteActor.SERVER
+                || participants().stream().anyMatch(player -> !this.affirmativeParticipants.contains(player.getUUID()))) {
+            return false;
+        }
+        this.completionClaimed = true;
+        return true;
     }
 
     public Set<UUID> confirmedThisStep() {

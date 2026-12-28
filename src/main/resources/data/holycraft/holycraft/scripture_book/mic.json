@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "code": "MIC",
+  "testament": "old",
+  "order": 33,
+  "title_key": "scripture.holycraft.book.mic",
+  "abbreviation_key": "scripture.holycraft.book.mic.abbr",
+  "aliases": ["mic", "micah", "mi"],
+  "text": "holycraft:scripture/engwebp/mic",
+  "chapters": [
+    {"verse_chars": [153, 141, 105, 129, 194, 180, 224, 118, 113, 88, 154, 120, 166, 127, 102, 154]},
+    {"verse_chars": [145, 126, 176, 222, 82, 95, 137, 140, 124, 123, 147, 202, 148]},
+    {"verse_chars": [109, 101, 164, 145, 195, 169, 130, 144, 130, 57, 193, 163]},
+    {"verse_chars": [194, 244, 252, 137, 124, 141, 170, 154, 140, 259, 107, 149, 225]},
+    {"verse_chars": [149, 183, 151, 177, 165, 186, 148, 242, 89, 122, 78, 71, 121, 79, 78]},
+    {"verse_chars": [122, 160, 69, 134, 174, 139, 178, 139, 105, 100, 65, 107, 101, 151, 134, 194]},
+    {"verse_chars": [171, 152, 176, 169, 134, 165, 99, 116, 190, 174, 68, 149, 95, 196, 91, 119, 196, 183, 132, 104]}
+  ],
+  "reading_effect": {"effect": "holycraft:zeal", "rate": 3.0, "max_ticks": 24000}
+}

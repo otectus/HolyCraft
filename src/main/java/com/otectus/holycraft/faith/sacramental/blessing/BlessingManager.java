@@ -28,7 +28,7 @@ import java.util.Optional;
  *
  * <p>Nothing in this class grants an advantage. The single outcome of a completed rite is
  * the {@link BlessingRecord} written onto the stack, which is a statement about what was
- * done and by whom — see THEOLOGICAL_DESIGN.md.</p>
+ * done and by whom — see docs/THEOLOGY.md.</p>
  */
 public final class BlessingManager {
 
@@ -41,6 +41,7 @@ public final class BlessingManager {
         NEEDS_HOLY_WATER,
         PRAYER_MISSING,
         BUSY,
+        UNAVAILABLE,
         COOLDOWN
     }
 
@@ -50,6 +51,9 @@ public final class BlessingManager {
     }
 
     public static StartResult startRite(ServerPlayer player, ResourceLocation riteId, InteractionHand hand) {
+        if (!canAct(player)) {
+            return StartResult.UNAVAILABLE;
+        }
         BlessingRite rite = rite(player, riteId).orElse(null);
         if (rite == null) {
             return StartResult.UNKNOWN_RITE;
@@ -97,6 +101,7 @@ public final class BlessingManager {
             case UNKNOWN_PRAYER, UNKNOWN_INTENTION -> StartResult.PRAYER_MISSING;
             case ON_COOLDOWN -> StartResult.COOLDOWN;
             case ALREADY_PRAYING -> StartResult.BUSY;
+            case UNAVAILABLE -> StartResult.UNAVAILABLE;
         };
     }
 
@@ -106,6 +111,10 @@ public final class BlessingManager {
      * confirm that the same thing is still being held, never to restore it.
      */
     public static void applyOnCompletion(ServerPlayer player, BlessingContext context, long now) {
+        if (!canAct(player)) {
+            player.displayClientMessage(Component.translatable("holycraft.blessing.unavailable"), true);
+            return;
+        }
         BlessingRite rite = rite(player, context.riteId()).orElse(null);
         if (rite == null) {
             player.displayClientMessage(Component.translatable("holycraft.blessing.rite_unavailable"), true);
@@ -114,7 +123,7 @@ public final class BlessingManager {
 
         ItemStack held = player.getItemInHand(context.hand());
         if (held.isEmpty()
-                || !ItemStack.isSameItem(held, context.snapshot())
+                || !ItemStack.isSameItemSameTags(held, context.snapshot())
                 || held.getCount() != context.snapshot().getCount()
                 || !held.is(applicableTag(rite))
                 || BlessingRecord.isBlessed(held)) {
@@ -166,12 +175,18 @@ public final class BlessingManager {
             case NEEDS_HOLY_WATER -> "holycraft.blessing.needs_holy_water";
             case PRAYER_MISSING -> "holycraft.blessing.prayer_missing";
             case BUSY -> "holycraft.blessing.busy";
+            case UNAVAILABLE -> "holycraft.blessing.unavailable";
             case COOLDOWN -> "holycraft.blessing.cooldown";
         });
     }
 
     private static TagKey<Item> applicableTag(BlessingRite rite) {
         return TagKey.create(Registries.ITEM, rite.applicable());
+    }
+
+    private static boolean canAct(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.hasDisconnected()
+                && player.getCapability(FaithCapabilities.FAITH_PROFILE).isPresent();
     }
 
     private static InteractionHand otherHand(InteractionHand hand) {

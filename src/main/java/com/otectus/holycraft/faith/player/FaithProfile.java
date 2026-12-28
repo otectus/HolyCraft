@@ -21,8 +21,8 @@ import java.util.Optional;
  * Persistent per-player faith profile. Holds observable participation state:
  * prayer completion history and (from 0.3.0 onward) sacrament representation records.
  *
- * <p>Deliberately absent, by design: grace, salvation, holiness, or sin values.
- * Persistence rules (documented in PRIVACY.md / README): completions persist through
+ * <p>Grace and Sin are explicitly fictional gameplay resources, stored separately from records.
+ * Persistence rules (documented in README.md and docs/THEOLOGY.md): completions persist through
  * death, dimension change, logout, and server restart; an in-progress prayer session
  * is transient and is discarded on logout.</p>
  */
@@ -32,9 +32,13 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
      * Schema 3 adds intention history. Schema 4 adds Mass participation counters.
      * Schema 5 adds repeatable-sacrament history. Schema 6 adds the clergy role and the
      * vocation history. Schema 7 adds the rosary record's church boolean, which older
-     * profiles load as false. Earlier schemas load unchanged, with empty new fields.
+     * profiles load as false. Schema 8 adds the fictional mana pool. Schema 9 adds the
+     * scripture journal. Earlier schemas load unchanged, with empty new fields.
      */
-    public static final int CURRENT_SCHEMA_VERSION = 7;
+    public static final int CURRENT_SCHEMA_VERSION = 9;
+    private final com.otectus.holycraft.faith.power.ManaPool mana = new com.otectus.holycraft.faith.power.ManaPool();
+
+    public com.otectus.holycraft.faith.power.ManaPool mana() { return this.mana; }
 
     private int schemaVersion = CURRENT_SCHEMA_VERSION;
     private final Map<ResourceLocation, PrayerRecord> prayerHistory = new LinkedHashMap<>();
@@ -42,7 +46,8 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
     private final Map<ResourceLocation, SacramentRecord> sacramentRecords = new LinkedHashMap<>();
     /**
      * Entries this version could not read back, kept verbatim and written out again
-     * untouched. A profile from a later Holy Craft loses nothing by being loaded here.
+     * untouched. Unknown public records remain available for explicit operator recovery;
+     * this does not promise preservation of every field from an unknown future profile.
      */
     private final Map<ResourceLocation, CompoundTag> unparsedSacramentRecords = new LinkedHashMap<>();
     private int totalPrayersCompleted;
@@ -56,7 +61,7 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
     /**
      * Which predefined intentions this player has offered prayers for, and how often.
      * The player's own record only: it is never shown to anybody else, never logged, and
-     * never ranked or totalled (THEOLOGICAL_DESIGN.md rules 7 and 13).
+     * never ranked or totalled (docs/THEOLOGY.md).
      */
     private final Map<ResourceLocation, PrayerRecord> intentionHistory = new LinkedHashMap<>();
     /**
@@ -75,6 +80,8 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
     private ResourceLocation clergyRole;
     /** Every grant and revocation, in the order they happened. Append-only. */
     private final List<VocationEvent> vocationHistory = new ArrayList<>();
+    /** Chapters read and time spent per book of Scripture. Aggregates only; see ScriptureJournal. */
+    private final ScriptureJournal scriptureJournal = new ScriptureJournal();
 
     public int schemaVersion() {
         return this.schemaVersion;
@@ -93,20 +100,36 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
     }
 
     public Optional<SacramentRecord> getSacramentRecord(ResourceLocation sacramentId) {
-        return Optional.ofNullable(this.sacramentRecords.get(sacramentId));
+        return Optional.ofNullable(this.sacramentRecords.get(sacramentId))
+                .filter(record -> sacramentId.equals(record.sacrament())
+                        && record.schemaVersion() == SacramentRecord.CURRENT_SCHEMA_VERSION);
     }
 
+    /** Includes unreadable claims to prevent repeating an event whose record needs repair.
+     * Prerequisites must instead require a readable {@link #getSacramentRecord} result. */
     public boolean hasSacramentRecord(ResourceLocation sacramentId) {
-        return this.sacramentRecords.containsKey(sacramentId);
+        return this.sacramentRecords.containsKey(sacramentId) || this.unparsedSacramentRecords.containsKey(sacramentId);
     }
 
     public void putSacramentRecord(ResourceLocation sacramentId, SacramentRecord record) {
+        if (isPrivateRite(sacramentId) || isPrivateRite(record.sacrament())) {
+            recordSacramentCompletion(record.sacrament(), record.gameTime());
+            return;
+        }
+        CompoundTag saved = record.save();
+        if (!sacramentId.equals(record.sacrament()) || SacramentRecord.load(saved).isEmpty()) {
+            this.sacramentRecords.remove(sacramentId);
+            this.unparsedSacramentRecords.put(sacramentId, saved);
+            return;
+        }
+        this.unparsedSacramentRecords.remove(sacramentId);
         this.sacramentRecords.put(sacramentId, record);
     }
 
     /** Only a gamemaster correction ever removes a record; normal play never does. */
     public boolean removeSacramentRecord(ResourceLocation sacramentId) {
-        return this.sacramentRecords.remove(sacramentId) != null;
+        boolean removed = this.sacramentRecords.remove(sacramentId) != null;
+        return this.unparsedSacramentRecords.remove(sacramentId) != null || removed;
     }
 
     public PrayerRecord prayerRecord(ResourceLocation prayerId) {
@@ -115,7 +138,7 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
 
     public void recordPrayerCompletion(ResourceLocation prayerId, long gameTime) {
         this.prayerHistory.computeIfAbsent(prayerId, id -> new PrayerRecord()).recordCompletion(gameTime);
-        this.totalPrayersCompleted++;
+        if (this.totalPrayersCompleted < Integer.MAX_VALUE) this.totalPrayersCompleted++;
     }
 
     public Map<ResourceLocation, RosaryRecord> rosaryHistory() {
@@ -133,7 +156,7 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
     /**
      * Records a completion together with the one permitted location datum: whether it was
      * prayed in a structurally valid church. The boolean is overwritten each completion and
-     * is never kept as a series (THEOLOGICAL_DESIGN.md rule 7 as amended).
+     * is never kept as a series (docs/THEOLOGY.md).
      */
     public void recordRosaryCompletion(ResourceLocation mysterySetId, long gameTime, boolean inChurch) {
         this.rosaryHistory.computeIfAbsent(mysterySetId, id -> new RosaryRecord())
@@ -185,6 +208,10 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
         return this.charityJournal;
     }
 
+    public ScriptureJournal scriptureJournal() {
+        return this.scriptureJournal;
+    }
+
     public MassParticipation massParticipation() {
         return this.massParticipation;
     }
@@ -215,6 +242,7 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
     }
 
     public void copyFrom(FaithProfile other) {
+        this.mana.restore(other.mana.grace(), other.mana.sin(), other.mana.nextReward(), other.mana.nextUse());
         this.schemaVersion = other.schemaVersion;
         this.totalPrayersCompleted = other.totalPrayersCompleted;
         this.prayerHistory.clear();
@@ -237,12 +265,19 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
         this.clergyRole = other.clergyRole;
         this.vocationHistory.clear();
         this.vocationHistory.addAll(other.vocationHistory);
+        this.scriptureJournal.copyFrom(other.scriptureJournal);
     }
 
     @Override
     public CompoundTag serializeNBT() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("SchemaVersion", this.schemaVersion);
+        CompoundTag powers = new CompoundTag();
+        powers.putInt("Grace", mana.grace());
+        powers.putInt("Sin", mana.sin());
+        powers.putLong("NextReward", mana.nextReward());
+        powers.putLong("NextUse", mana.nextUse());
+        tag.put("GameplayMana", powers);
         tag.putInt("TotalPrayersCompleted", this.totalPrayersCompleted);
 
         ListTag prayers = new ListTag();
@@ -317,11 +352,13 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
             vocations.add(event.toNbt());
         }
         tag.put("VocationHistory", vocations);
+        tag.put("ScriptureJournal", this.scriptureJournal.save());
         return tag;
     }
 
     @Override
     public void deserializeNBT(CompoundTag tag) {
+        Map<ResourceLocation, Long> legacyPrivateCompletions = new LinkedHashMap<>();
         int storedVersion = tag.contains("SchemaVersion", Tag.TAG_INT)
                 ? tag.getInt("SchemaVersion")
                 : CURRENT_SCHEMA_VERSION;
@@ -331,8 +368,10 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
         }
         // An older profile simply has none of the newer keys; it loads with empty
         // defaults and is written back out at the current schema version.
-        this.schemaVersion = CURRENT_SCHEMA_VERSION;
-        this.totalPrayersCompleted = tag.getInt("TotalPrayersCompleted");
+        this.schemaVersion = Math.max(CURRENT_SCHEMA_VERSION, storedVersion);
+        this.totalPrayersCompleted = Math.max(0, tag.getInt("TotalPrayersCompleted"));
+        CompoundTag powers = tag.getCompound("GameplayMana");
+        this.mana.restore(powers.getInt("Grace"), powers.getInt("Sin"), powers.getLong("NextReward"), powers.getLong("NextUse"));
 
         this.prayerHistory.clear();
         for (Tag element : tag.getList("PrayerHistory", Tag.TAG_COMPOUND)) {
@@ -353,12 +392,21 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
                 continue;
             }
             CompoundTag record = entry.getCompound("Record");
-            Optional<SacramentRecord> parsed = SacramentRecord.load(record);
+            ResourceLocation represented = ResourceLocation.tryParse(record.getString("Sacrament"));
+            if (isPrivateRite(id) || represented != null && isPrivateRite(represented)) {
+                legacyPrivateCompletions.put(isPrivateRite(id) ? id : represented,
+                        Math.max(0, record.getLong("GameTime")));
+                continue;
+            }
+            Optional<SacramentRecord> parsed = SacramentRecord.load(record)
+                    .filter(decoded -> id.equals(decoded.sacrament()));
             if (parsed.isPresent()) {
+                this.unparsedSacramentRecords.remove(id);
                 this.sacramentRecords.put(id, parsed.get());
             } else {
                 // A record is permanent: one this version cannot read is kept as it was
                 // found rather than dropped, and is written back out unchanged.
+                this.sacramentRecords.remove(id);
                 this.unparsedSacramentRecords.put(id, record.copy());
                 unreadable++;
             }
@@ -411,6 +459,8 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
         }
 
         this.massParticipation.load(tag.getCompound("MassParticipation"));
+        legacyPrivateCompletions.forEach((id, time) ->
+                this.sacramentHistory.putIfAbsent(id, new PrayerRecord(1, time)));
 
         // A profile written before schema 6 has neither key: it loads with no role and an
         // empty history, exactly as somebody who has never been ordained.
@@ -422,5 +472,13 @@ public class FaithProfile implements INBTSerializable<CompoundTag> {
         for (Tag element : tag.getList("VocationHistory", Tag.TAG_COMPOUND)) {
             VocationEvent.fromNbt((CompoundTag) element).ifPresent(this.vocationHistory::add);
         }
+
+        // A profile written before schema 9 has no journal and loads as one that has read nothing.
+        this.scriptureJournal.load(tag.getList("ScriptureJournal", Tag.TAG_COMPOUND));
+    }
+
+    private static boolean isPrivateRite(ResourceLocation id) {
+        return id.getNamespace().equals(HolyCraft.MOD_ID)
+                && (id.getPath().equals("penance") || id.getPath().equals("anointing"));
     }
 }

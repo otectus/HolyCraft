@@ -1,0 +1,27 @@
+{
+  "parent": "holycraft:first_chapter",
+  "display": {
+    "icon": {
+      "item": "holycraft:holy_bible"
+    },
+    "title": {
+      "translate": "advancements.holycraft.whole_bible.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.whole_bible.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "read_every_book": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "books_complete": {
+          "min": 66
+        }
+      }
+    }
+  }
+}

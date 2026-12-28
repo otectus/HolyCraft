@@ -25,9 +25,9 @@ import java.util.List;
 
 /**
  * A vessel of water. Once a rite of blessing has been prayed over it, it reads as holy
- * water and may be sprinkled — a gesture and a cue, and deliberately nothing more: no
- * drinking, no throwing, no effect on whatever it touches. Each sprinkling spends one of
- * the vessel's uses, and the empty vessel is what remains when the last one is spent.
+ * water and may be sprinkled. Each sprinkling spends one use and may provide configured
+ * self-directed gameplay protection. It does not harm nearby entities. The empty vessel
+ * remains when the last use is spent.
  */
 public class WaterVesselItem extends Item {
     /** NBT key for the number of sprinklings left in a blessed vessel. */
@@ -43,14 +43,14 @@ public class WaterVesselItem extends Item {
      * counted down yet and is worth a full measure.
      */
     public static int remainingUses(ItemStack stack) {
-        if (!BlessingRecord.isBlessed(stack)) {
+        if (!(stack.getItem() instanceof WaterVesselItem) || stack.getCount() != 1 || !BlessingRecord.isBlessed(stack)) {
             return 0;
         }
         CompoundTag tag = stack.getTag();
         if (tag == null || !tag.contains(USES_TAG)) {
             return HolyCraftServerConfig.HOLY_WATER_USES.get();
         }
-        return Math.max(0, tag.getInt(USES_TAG));
+        return Math.max(0, Math.min(HolyCraftServerConfig.HOLY_WATER_USES.get(), tag.getInt(USES_TAG)));
     }
 
     public static void setUses(ItemStack stack, int uses) {
@@ -62,6 +62,7 @@ public class WaterVesselItem extends Item {
      * behind when the last one goes. Returns false when there was nothing to spend.
      */
     public static boolean consumeUse(Player player, InteractionHand hand) {
+        if (player.level().isClientSide || !player.isAlive() || player.isSpectator()) return false;
         ItemStack stack = player.getItemInHand(hand);
         int remaining = remainingUses(stack);
         if (remaining <= 0) {
@@ -84,6 +85,10 @@ public class WaterVesselItem extends Item {
             return false;
         }
         HolyCraftNetwork.sendToTracking(player, new S2CDevotionCue(SPRINKLE_CUE, x, y, z));
+        if (HolyCraftServerConfig.ENABLE_MANA.get() && HolyCraftServerConfig.HOLY_WATER_PROTECTION.get()) {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 200, 0, false, false, true));
+        }
         return true;
     }
 

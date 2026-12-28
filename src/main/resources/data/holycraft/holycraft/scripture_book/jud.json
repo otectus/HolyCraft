@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "code": "JUD",
+  "testament": "new",
+  "order": 65,
+  "title_key": "scripture.holycraft.book.jud",
+  "abbreviation_key": "scripture.holycraft.book.jud.abbr",
+  "aliases": ["jud", "jude", "jd"],
+  "text": "holycraft:scripture/engwebp/jud",
+  "chapters": [
+    {"verse_chars": [136, 48, 206, 230, 166, 164, 226, 116, 185, 158, 132, 229, 130, 126, 207, 144, 108, 98, 75, 98, 94, 46, 103, 127, 107]}
+  ],
+  "reading_effect": {"effect": "holycraft:vigilance", "rate": 3.0, "max_ticks": 12000}
+}

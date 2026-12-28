@@ -1,0 +1,55 @@
+{
+  "parent": "holycraft:first_chapter",
+  "display": {
+    "icon": {
+      "item": "holycraft:holy_bible"
+    },
+    "title": {
+      "translate": "advancements.holycraft.gospel_complete.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.gospel_complete.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "matthew": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "book": "holycraft:mat",
+        "book_complete": true
+      }
+    },
+    "mark": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "book": "holycraft:mrk",
+        "book_complete": true
+      }
+    },
+    "luke": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "book": "holycraft:luk",
+        "book_complete": true
+      }
+    },
+    "john": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "book": "holycraft:jhn",
+        "book_complete": true
+      }
+    }
+  },
+  "requirements": [
+    [
+      "matthew",
+      "mark",
+      "luke",
+      "john"
+    ]
+  ]
+}

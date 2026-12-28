@@ -1,163 +1,66 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 — Scripture — Unreleased
 
 ### Added
-- Per-bead prayer identity for the Rosary: previously every bead in a decade shared one generic
-  lang key with original reflective prose; each bead now carries a typed `PrayerType` (new
-  `faith/rosary/PrayerType.java`, ten values: `SIGN_OF_CROSS`, `CREED`, `OUR_FATHER`, `HAIL_MARY`,
-  `GLORY_BE`, `FATIMA`, `MYSTERY_ANNOUNCEMENT`, `SALVE_REGINA`, `COLLECT`, `MEDITATION`), its
-  ordinal within a repeated run (e.g. the seventh of ten Hail Marys), the mystery it belongs to,
-  that mystery's spiritual fruit, and a meditation line unique to that bead. `Bead.java` gained
-  `prayerType`, `ordinal`, `ordinalOf`, and `meditationKey`; legacy factory methods still delegate
-  with `(MEDITATION, 0, 0, empty)`, unchanged.
-- Eight traditional English prayers now ship as quoted text under `prayer.holycraft.text.*`: the
-  Sign of the Cross, the Apostles' Creed, the Our Father, the Hail Mary, the Glory Be, the Fatima
-  Prayer, the Hail Holy Queen, and the rosary's closing collect. Seven of the eight (all but the
-  Fatima Prayer) follow the traditional English recension printed in the Baltimore Catechism
-  (1885) and the Raccolta (English edition, 1910), with a deliberate modernization applied
-  wherever "Holy Ghost" occurs in that recension (the Sign of the Cross, the Apostles' Creed, and
-  the Glory Be), updating it to "Holy Spirit". Each of those seven is recorded in
-  `ASSET_RIGHTS.yml` with its recension, source edition, and public-domain basis. The Fatima
-  Prayer has none of the three: it is recorded honestly as a traditional devotional text with no
-  known claimant, associated with the 1917 Fatima apparitions and its standard English form
-  circulated from the 1920s-40s, rather than a verified pre-1929 printing, since no pre-1929
-  English printing has been located.
-  See `THEOLOGICAL_DESIGN.md` rules 8 and 30.
-- 223 lines of original project-authored prose also shipped alongside the quoted prayers: 200
-  per-bead meditations (`rosary.holycraft.<set>.mystery_<N>.meditation_<M>`), 20 mystery fruits
-  (`.fruit`), and 3 introductory intentions (`rosary.holycraft.intro.hail_mary_{faith,hope,charity}`).
-  These are original compositions, not quoted text, and were independently audited for accuracy,
-  interchangeability, and copyright drift before merging.
-- `RosaryDefinition` schema version 1 to 2: adds an optional `structure` block (new nested
-  `BeadTemplate` and `Structure` records) naming the actual prayer sequence — opening beads,
-  the template repeated once per decade, and closing beads — instead of only the generic
-  `decade` block. A schema 1 set with no `structure` still flattens exactly as before via
-  `BeadSequence.flattenLegacy`, preserved byte-for-byte for backward compatibility with
-  third-party datapacks; the four built-in mystery sets (Joyful, Sorrowful, Glorious, Luminous)
-  now carry schema 2 and a `structure` block, and keep their old `decade` block in place.
-- `RosarySessionManager.syncSession` and `S2CRosarySessionSync` carry new per-bead fields
-  (`prayerType`, `ordinal`, `ordinalOf`, `meditationKey`, alongside the existing text key) to
-  the client. Network protocol version raised from 8 to 9; mismatched-protocol clients are
-  refused.
-- Client: the rosary screen scrolls the prayer body (via `Font.split`) instead of pushing the
-  rest of the screen down, and the prayer HUD line shows a one-line summary only: the bead's
-  prayer name and, for a repeated prayer, its ordinal (`rosary.holycraft.bead.ordinal`, e.g.
-  "Hail Mary — 7 of 10").
-- New `faith/rosary/RosaryBeadPrayedEvent`, posted on the Forge event bus from
-  `RosarySessionManager.advance` for every bead prayed, the last bead of a set included (see
-  Fixed below for the last-bead correction). It is not `@Cancelable`, and carries the player,
-  the mystery set id, and the `Bead`/index that was just prayed, captured before the session
-  moves its index on.
-- Resume-from-bookmark UX in `client/screen/PrayerScreen`: a Start Over button (offered only
-  alongside a resumable bookmark) that discards the bookmark and prays the set from its first
-  bead, and a client-side staleness check that mirrors the server's own rule so Continue is
-  offered only for a bookmark whose bead count still matches the set.
-- New `faith/rosary/MysteryOfTheDay` and config option `mystery_of_the_day`
-  (`GAME_DAY` / `REAL_DAY` / `OFF`, default `GAME_DAY`): the traditional weekday cycle (Monday
-  and Saturday → Joyful, Tuesday and Friday → Sorrowful, Wednesday and Sunday → Glorious,
-  Thursday → Luminous). `GAME_DAY` pins world day 0 to Monday. The suggestion is shown only as a
-  line in the detail pane of `PrayerScreen`; it never reorders the set list, is never
-  preselected, and changes no button.
-- New `faith/effect/DecadeCueProfile`, registered as `EffectProfiles.DECADE_CUE_ID`
-  (`holycraft:decade_cue`) and dispatched from `RosarySessionManager.advance` whenever the bead
-  just prayed ends a decade. It goes through the same `EffectProfiles.dispatch` gate as every
-  other symbolic effect, so it inherits the enable switch (`enable_optional_prayer_effects`) —
-  but, as of the anti-stacking change below, it no longer inherits the global anti-stacking
-  interval; it declares its own. The client plays `SoundEvents.BELL_RESONATE` at volume 0.25
-  plus a few particles; no new sound asset or `sounds.json` entry was added.
-- Four new advancements, `data/holycraft/advancements/{joyful,sorrowful,glorious,luminous}_mysteries.json`,
-  parented to `holycraft:first_rosary`, each firing on criterion `prayed_rosary` with a
-  `mystery_set` condition. `RosaryCompletedTrigger` already carried a nullable `mysterySet` filter
-  and `RosarySessionManager` already passed the completed set's id when triggering it, so no Java
-  changed for this: only the four JSON files were added.
-- Per-bead dwell time needed no new code either: it has worked since the set's `pause_ticks`
-  fields were wired to `PrayerStep.minimumTicks`, and `RosarySession.nextActionGameTime` already
-  takes the larger of the per-bead value and the global `min_step_interval_ticks`, so a bead's
-  own dwell time is a floor that the global minimum cannot shorten, only raise.
-- **Security: packet decode hardening.** Vanilla `FriendlyByteBuf.readEnum(Class<T>)` indexes
-  `getEnumConstants()[readVarInt()]` with no bounds check, so an out-of-range varint threw
-  `ArrayIndexOutOfBoundsException` straight into the Netty pipeline; `HolyCraftNetwork` wires
-  every packet's `.decoder(X::decode)` with no try/catch, so nothing caught it. Three of the eight
-  affected reads were client-to-server (`C2SRiteAction`, `C2SMassAction`,
-  `C2SBlessingRiteStart`), meaning any connected client could disrupt the server this way; the
-  rest were server-to-client. New `network/HolyCraftByteBufs.readEnumChecked(FriendlyByteBuf,
-  Class<T>)` reads the identical one varint, bounds-checks it, and throws
-  `io.netty.handler.codec.DecoderException` — the exception vanilla's own `FriendlyByteBuf`
-  already throws for other malformed input. All eight call sites were converted; no raw
-  `buf.readEnum` remains. The wire format is unchanged, so protocol stays 9.
-- Phase C cross-item work: `medal` and `hand_crucifix` now open the prayer book at `devotional`
-  on use, behind `DistExecutor.unsafeRunWhenOn(Dist.CLIENT, ...)`. New
-  `data/holycraft/holycraft/prayer/miraculous_medal.json` quotes the Miraculous Medal invocation
-  under a new lang key `prayer.holycraft.text.miraculous_medal`, recorded in `ASSET_RIGHTS.yml`
-  under rule 8's no-known-claimant basis. New `data/holycraft/holycraft/prayer/sign_and_creed.json`
-  reuses the existing `prayer.holycraft.text.sign_of_cross` and `prayer.holycraft.text.apostles_creed`
-  keys, with no duplicated text. `incense`/`thurible` needed no change: the thurible already routes
-  ambience through `S2CDevotionCue` and the incense tooltip already explains it is thurible fuel.
-- Phase C candles: `prayer_candle` and `votive_candle` gained a shared block entity,
-  `faith/sacramental/DevotionalCandleBlockEntity`, and `DevotionalCandleBlock` now implements
-  `EntityBlock`. Lighting a candle records the player's current intention (active rosary
-  session, else active prayer session, else saved bookmark); extinguishing, and a votive candle
-  reaching its spent stage, both clear it. Starting a rosary within 4 blocks of a lit candle
-  adopts its intention if none was already chosen, re-validated against the closed intention
-  registry since block-entity NBT is hand-editable. This is recording only: it grants no bead
-  count, pacing, effect, advancement, or counter benefit — it feeds only the bookmark and the
-  intention-history counter already recorded at rosary completion. Candles placed before this
-  change have no block entity; every read tolerates that and such candles simply carry no
-  intention.
+- The **Holy Bible** item (uncommon, unstackable): crafted from a book, two leather, a gold nugget and paper. Using it opens the reading screen at its ribbon or the table of contents; sneak-using a blessed Bible focuses Ward. It is blessable, a devotional focus, shows the enchantment glint when blessed, and has closed and open-book sprites.
+- The full text of the World English Bible (public domain, eBible.org edition engwebp, 2020 stable text): 66 books, 1,189 chapters and 31,103 verses, plus its glossary as an appendix. The verse wording is unchanged; footnotes, cross references, Strong's numbers and front matter are omitted. The text ships as client assets that a resource pack can replace.
+- `tools/scripture/usfm_to_scripture.py`, a deterministic converter from the USFM in `bible/` that writes the text, the registry, an index with source SHA-256 hashes, and unpackaged footnote/cross-reference files, failing on any conversion rule violation. Balance lives in `tools/scripture/effects.json`.
+- Ninth synced datapack registry `holycraft:scripture_book`: book order, testament, title and abbreviation keys, search aliases, per-verse character counts and each book's reading effect. Server start logs duplicate orders or aliases and unregistered effects.
+- Reading screens: a table of contents with Old and New Testament columns, a chapter grid with read chapters marked, a search box that opens a reference (`John 3:16`, `1cor13:4`, `Jude 3`) or lists word matches in the current book, the glossary, and an about page; and a reading view with one or two pages, poetry indents, psalm titles and headings, gold verse numbers, page arrows, keyboard navigation across pages, chapters and books, a placeable ribbon, narration of each page, and a focus outline. Client option `red_letter_words` prints words of Jesus in dark red.
+- Server-authoritative reading sessions: the client only reports which verses are on the page. Credit is the time actually spent, never more than the text could take at the configured pace plus one page's slack. Moving, being hurt, darkness, putting the Bible away, idling, death, logout, dimension change, reload and shutdown end a reading; the ribbon keeps the last page credited whenever the Bible is still in hand. Reading cannot start during a prayer, rosary, rite or Mass, and none of those, nor a power, can start during reading.
+- Seven self-only reading effects, deliberately weaker than the powers and vanilla effects they resemble: Steadfastness, Consolation, Zeal, Abundant Life, Fellowship, Temperance and Vigilance, with vanilla Luck for Ezra, the wisdom books and James. Today's reading of a book earns full, half, then a sixth of the rate; durations are capped, at most two reading effects run at once, and reading inside a valid church adds a bonus. Fellowship adds 15 percent experience from orbs and takes 2 Grace off Mend and Ward.
+- Reading a chapter through for the first time in a game day adds effect time and 4 Grace through the shared reward gate, and posts `ScriptureChapterReadEvent`.
+- Advancement trigger `holycraft:scripture_read` and four advancements: A Lamp to My Feet, Good News, The Psalter, and Cover to Cover.
+- `[scripture]` server config for effects, their scale, reading pace, heartbeat interval, timeout, slack, daily full-rate time, caps, concurrency, church bonus, light requirement, chapter Grace and chapter bonus. Effects default on, mirroring mana.
+- Commands `/holycraft scripture status` (owner-only) and `/holycraft scripture clear <player>` (gamemaster, logged); `/holycraft profile` includes the reading summary.
+- Unit tests for the canon, the credit rules and the reference parser; packet bounds for the new packets; 18 GameTests on a real server player covering refusals, credit bounds, interruptions, darkness, completion, caps, concurrency, day reset, death, ribbon, migration, disabled effects, FakePlayer, timeout, logout, reload and the Fellowship discount.
+
+### Privacy and compatibility
+- Profile schema is 9 and network protocol is 11; clients and servers must use the same version. Schema 8 profiles load with an empty scripture journal.
+- The scripture journal stores, per book, only which chapters have been read through (in total and today), reading-time totals, and the game day and time of the last reading. It keeps no verses, places or ranking; only the reader, and operators through `/holycraft profile`, can see it.
+- Reading effects are fictional game tokens of time spent reading. `enable_scripture_effects` switches them off without changing reading, ribbons, progress or advancements.
+
+## 0.6.1 — Stabilization and devotional gameplay — Unreleased
 
 ### Fixed
-- `RosaryBeadPrayedEvent` now fires for the last bead of a set. Previously the final bead took
-  an early return into `complete(...)` before the event was posted, so listeners only ever saw
-  79 of 80 beads. `RosarySessionManager.advance` now captures the just-prayed bead/index and
-  whether it is the last bead first, advances the session only when it is not the last bead, and
-  posts `RosaryBeadPrayedEvent` from one single site for every bead, last one included; on the
-  last bead the event fires immediately before `complete(...)` posts `RosaryCompletedEvent`. The
-  decade cue is still correctly not dispatched for the final bead, since it is a closing sign of
-  the cross, not a decade end.
-- The decade cue can no longer be silently swallowed by the global anti-stacking window. A new
-  `EffectProfile.minIntervalTicks()` (default empty, meaning "use the global") lets a profile
-  declare a shorter window; `DecadeCueProfile` declares 350 ticks. One decade's shipped
-  `pause_ticks` sum to 700 (announcement 80, Our Father 100, ten Hail Marys at 40 each, Glory Be
-  60, Fatima 60), so 350 is half that floor: every decade boundary inside a rosary can now cue,
-  and nothing inside one decade can cue twice. `enable_optional_prayer_effects` (default false)
-  is still checked before any interval, and the global `effect_min_interval_ticks` (default
-  1200) is unchanged for every profile that does not declare its own, including `ambient_cue`.
-  This is a partial fix, not a full one: the decade cue is no longer suppressed by the global
-  window, but it is still off entirely by default.
+- Require fresh server-side participant identity, affirmative consent, ministry authority, prerequisites, loaded fixtures, proximity, and final eligibility checks for represented rites. Validate both Matrimony candidates and every named witness/sponsor; enforce the Holy Orders role chain.
+- Reject stale prayer/rosary/rite/Mass step confirmations. Completion is one-shot, and canceled sessions cannot leave duplicate records or rewards.
+- Validate rite handler/record identity, required consent, permanent versus repeatable sacraments, supported schemas, bounded steps/radii, and canonical prerequisite fields. Bound packet collections and enum/index values before allocation or use.
+- Restore held-item altar and ambo interaction paths, including gifts and oils. Mass confirmation buttons now match the current server action. Revalidate participants and church eligibility before gifts, Communion, and completion.
+- Make Mass gifts, wine/water preparation, baptismal font changes, paired Matrimony records, and vestment transfers recover safely on refusal. Return a garment to the minister when the recipient has no space.
+- Clear altar celebration state on cancellation/shutdown, remove absent participants from synchronization, and prevent duplicate Communion or attendance.
+- Repair stale church/altar mirrors on load, revalidate changed structures, and defer scans of unloaded chunks without loading them.
+- Validate complete blessing metadata and the exact held stack; ordinary blessed objects cannot impersonate holy-water vessels. Clamp malformed holy-water, incense, vestment, profile, and record data.
+- Preserve unknown or mismatched permanent sacrament records and block repetition until an operator explicitly corrects them; unreadable records cannot satisfy another rite or Communion prerequisite.
+- Save rosary progress before shutdown; cancel or suspend participation on death, logout, dimension changes, timeout, and reload. Reject bookmarks whose content fingerprint no longer matches, including same-length edits.
+- Record food sharing only after recipient consent and a successful inventory transaction. Confirm zombie-villager conversion before recording aid. Separate operator reports from observed deeds and their advancements.
+- Correct NPC role-name synchronization, remove obsolete role garments, prevent supplied uniform drops, and stop disabled or changed roles from leading devotions.
 
-### Known limitations
-- The decade cue is off by default (`enable_optional_prayer_effects` defaults to `false`). Its
-  anti-stacking window is now its own 350 ticks rather than the global 1200 (see Fixed above),
-  so once a server enables optional effects, decade boundaries are no longer suppressed by the
-  same interval every other symbolic effect shares.
-- `EffectProfiles.LAST_EFFECT_GAME_TIME` is keyed by player UUID only, shared across every
-  profile: anti-stacking is per-player, not per-profile-and-player. A completion cue and the
-  decade cue therefore still share one timestamp per player and can suppress each other. Making
-  the tracking per-profile was deliberately not done here, because it would also change
-  `ambient_cue`'s existing behaviour, which was out of scope for this change.
-- `RosaryBookmark.intentionId` is not sent to the client: `S2CFaithProfileSync` encodes only
-  `mysterySet`, `beadIndex`, `totalBeads`, and `savedGameTime` for the bookmark. Resume and Start
-  Over both send whatever intention is currently selected in the prayer book; on an actual resume
-  the server still overrides it with the bookmark's own stored intention, so what the rosary was
-  offered for does not change, but the client has no way to display it before that happens.
+### Added
+- Configurable Grace and Sin gameplay mana, stored as balances and cooldowns rather than moral assessments. Grace comes from completed devotions and represented sacraments through a shared persistent reward gate; voluntary Kindle exchanges food for Sin.
+- A synced power registry with four complete self-directed abilities: Mend, Ward, Shelter, and Surge. Server checks costs, cooldowns, current effects, health, focus items, and active participation.
+- Useful blessed devotional focuses and holy water: sneak-use a medal or hand crucifix for Ward, or a blessed relic memorial for Shelter. Sprinkling can grant configured short fire protection.
+- A craftable fictional relic memorial, three original prayers/meditations, three predefined intentions, and three corresponding devotion advancements.
+- Focused unit and GameTest regressions for resource transactions, consent, authority, replay, malformed definitions/packets, migrations/privacy, bookmarks, church validation, unloaded chunks, and interruption.
+- Build-integrated resource/rights validation and documentation for all eight definition registries, lifecycle behavior, configuration, rights, and verification. The rights ledger accompanies the packaged jar.
 
-### Upgrade notes
-- Existing player rosary bookmarks are invalidated on upgrade: the built-in mystery sets now
-  flatten to 80 beads (7 opening + 5 x 14 decade beads + 3 closing) instead of their previous
-  count, and `RosarySessionManager` rejects a saved bookmark whose `totalBeads` no longer matches
-  the freshly flattened sequence. This is designed behaviour, not a bug: the player sees the
-  existing `holycraft.rosary.bookmark_stale` message and begins the rosary again rather than
-  resuming into the wrong bead.
+### Refined
+- Responsive journal and ceremony reading panes, keyboard scrolling, narration, intention selection, owner-only mana guidance, clearer unavailable-action messages, and recovery of active screens.
+- Typed rosary prayer identity, ordinals, mystery fruits, and per-bead original meditations; all four built-in sets use the schema-2 80-bead sequence. Legacy schema-1 definitions remain supported.
+- Explicit Start Over versus compatible Continue, mystery-of-the-day suggestions, per-bead dwell time, and optional decade cues.
+- Original coordinated Minecraft pixel art for devotional objects, wedding decor, processional assets, vestments, and clergy; provenance and generated-art involvement documented in the asset ledger.
+- Standardized every item/block sprite to 16×16, including lit variants and block sprites used by inventory models. Added build regressions preventing oversized inherited or overridden inventory textures.
+- Replaced the mitre's full-head helmet cube with a forehead band, two tapered crown panels, and trailing ribbons. Added raised collars, flared hems, articulated sleeves/cuffs, and layered chasuble panels; player and clergy rendering share the models and refresh correctly after resource reload. Worn sheets retain vanilla 64×32 armor UV density.
+- Replaced the unverified English Fatima prayer text and historical medal inscription with clearly identified original guidance. Traditional text retained only with its documented public-domain source basis.
 
-### Design notes
-- The ten Hail Marys of a decade are the same prayer repeated — that repetition is what the
-  devotion is. Each bead is made individually meaningful by its ordinal, its mystery, that
-  mystery's fruit, and a per-bead meditation, never by fabricating ten different prayer texts.
-  See `THEOLOGICAL_DESIGN.md` rule 30.
-- The Fatima Prayer is said only at the end of a decade (after the Glory Be), never after the
-  three introductory Hail Marys, and only where a mystery set's `structure` includes it; a
-  datapack's `structure` can omit it entirely.
+### Privacy and compatibility
+- Profile schema is 8 and network protocol is 10; clients and servers must use the same version. Old profiles start with empty mana pools.
+- No free-text confession/reflection, private-location history, or personal participation logging. Legacy Penance/Anointing location records migrate to aggregate completion history.
+- Prayer, charity, and rite metadata logging switches remain compatibility no-ops. Administrative correction logs remain.
+- Curios remains optional data-only integration; no mandatory dependency or client class loading on a dedicated server.
+- See [verification notes](docs/VERIFICATION.md) for executed checks and remaining manual verification. Older release entries below describe their historical behavior.
+
 
 ## 0.6.0 — Matrimony and Holy Orders — 2026-09-04
 

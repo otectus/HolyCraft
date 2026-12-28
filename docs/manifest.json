@@ -1,0 +1,122 @@
+{
+  "project_slug": "holy-craft",
+  "project_title": "Holy Craft",
+  "mod_id": "holycraft",
+  "publish_to_site": true,
+  "versions": [
+    "1.20.1"
+  ],
+  "loaders": [
+    "Forge"
+  ],
+  "guides": [
+    {
+      "file": "GETTING_STARTED.md",
+      "slug": "holy-craft-getting-started",
+      "title": "Holy Craft: Getting Started",
+      "nav_title": "Getting Started",
+      "section": "players",
+      "order": 1,
+      "summary": "Install Holy Craft on Minecraft 1.20.1 Forge, craft the Holy Bible and Prayer Candle, learn keybinds, and follow a first 10 minutes walkthrough."
+    },
+    {
+      "file": "HOLY_BIBLE_AND_SCRIPTURE.md",
+      "slug": "holy-craft-holy-bible-and-scripture",
+      "title": "Holy Craft: Holy Bible & Scripture",
+      "nav_title": "Holy Bible & Scripture",
+      "section": "players",
+      "order": 2,
+      "summary": "Guide to the World English Bible reader, controls, ribbons, search, daily reading tiers, all 8 Scripture reading effects, and advancements."
+    },
+    {
+      "file": "PRAYER_DEVOTIONS_AND_CHARITY.md",
+      "slug": "holy-craft-prayer-devotions-and-charity",
+      "title": "Holy Craft: Prayer, Rosary & Devotions",
+      "nav_title": "Prayer, Rosary & Devotions",
+      "section": "players",
+      "order": 3,
+      "summary": "Covers the Prayer Book, predefined intentions, 4 Rosary Mystery sets, devotional candles, thurible, holy water blessings, and charity deeds."
+    },
+    {
+      "file": "GRACE_SIN_AND_POWERS.md",
+      "slug": "holy-craft-grace-sin-and-powers",
+      "title": "Holy Craft: Grace, Sin & Powers",
+      "nav_title": "Grace, Sin & Powers",
+      "section": "players",
+      "order": 4,
+      "summary": "Explains fictional Grace and Sin mana rewards, Kindling, shared cooldowns, Mend, Ward, Shelter, Surge, Fellowship discounts, and Holy Water."
+    },
+    {
+      "file": "CHURCHES_AND_MASS.md",
+      "slug": "holy-craft-churches-and-mass",
+      "title": "Holy Craft: Churches & Mass",
+      "nav_title": "Churches & Mass",
+      "section": "players",
+      "order": 5,
+      "summary": "Step-by-step guide to church enclosure flood-fill checks, dedication, liturgical vessels, wedding decor, and all 6 phases of celebrating Mass."
+    },
+    {
+      "file": "SACRAMENTS_AND_CLERGY.md",
+      "slug": "holy-craft-sacraments-and-clergy",
+      "title": "Holy Craft: Sacraments, Clergy & Privacy",
+      "nav_title": "Sacraments, Clergy & Privacy",
+      "section": "players",
+      "order": 6,
+      "summary": "Reference for all 7 represented sacraments, authority policies, clergy roles, vestments, Cleric NPCs, and built-in privacy guarantees."
+    },
+    {
+      "file": "COMMANDS.md",
+      "slug": "holy-craft-commands",
+      "title": "Holy Craft: Commands",
+      "nav_title": "Commands",
+      "section": "pack-makers",
+      "order": 7,
+      "summary": "Complete player and operator /holycraft command reference covering powers, prayers, churches, sacraments, Mass, clergy roles, and Scripture."
+    },
+    {
+      "file": "CONFIGURATION.md",
+      "slug": "holy-craft-configuration",
+      "title": "Holy Craft: Configuration",
+      "nav_title": "Configuration",
+      "section": "pack-makers",
+      "order": 8,
+      "summary": "File locations, reload behavior, and complete tables for all 8 holycraft-client.toml and 62 holycraft-server.toml options and ranges."
+    },
+    {
+      "file": "COMPATIBILITY.md",
+      "slug": "holy-craft-compatibility",
+      "title": "Holy Craft: Compatibility",
+      "nav_title": "Compatibility",
+      "section": "pack-makers",
+      "order": 9,
+      "summary": "Minecraft 1.20.1 Forge requirements, protocol and schema versions, optional Curios slots, server sync, and vanilla interaction nuances."
+    },
+    {
+      "file": "PACK_AUTHORS.md",
+      "slug": "holy-craft-pack-authors",
+      "title": "Holy Craft: Pack Authors",
+      "nav_title": "Pack Authors",
+      "section": "pack-makers",
+      "order": 10,
+      "summary": "Inline JSON schemas and limits for all 9 datapack registries, tags, triggers, Curios slots, custom Scripture translations, and world upgrades."
+    },
+    {
+      "file": "THEOLOGY.md",
+      "slug": "holy-craft-theology",
+      "title": "Holy Craft: Theological Clarifications",
+      "nav_title": "Theological Clarifications",
+      "section": "reference",
+      "order": 11,
+      "summary": "Design boundary clarifications covering devotions, represented sacraments, fictional Grace and Sin, reading effects, and World English Bible PD."
+    },
+    {
+      "file": "FAQ.md",
+      "slug": "holy-craft-faq",
+      "title": "Holy Craft: FAQ & Troubleshooting",
+      "nav_title": "FAQ & Troubleshooting",
+      "section": "players",
+      "order": 12,
+      "summary": "Troubleshooting answers for Holy Bible light and pace limits, blessings, Grace gates, church recognition, bishop setup, and bug reports."
+    }
+  ]
+}

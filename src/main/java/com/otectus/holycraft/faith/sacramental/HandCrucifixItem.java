@@ -17,8 +17,8 @@ import java.util.List;
 
 /**
  * A small crucifix meant to be carried and held. Used, it opens the prayer book at the
- * Sign of the Cross and the Creed; it is a sacramental to be kept in hand, never a weapon
- * and never a ward against anything.
+ * Sign of the Cross and the Creed. A blessed held crucifix can focus the separately
+ * configured Ward gameplay ability when deliberately sneak-used.
  */
 public class HandCrucifixItem extends Item {
 
@@ -29,6 +29,11 @@ public class HandCrucifixItem extends Item {
     /** Opens the prayer book at the devotions: the Sign of the Cross and the Creed. */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (player.isShiftKeyDown()) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                com.otectus.holycraft.faith.power.PowerManager.use(serverPlayer, new net.minecraft.resources.ResourceLocation("holycraft", "ward"));
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+        }
         if (level.isClientSide) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                     () -> () -> com.otectus.holycraft.client.ClientHooks.openPrayerScreen("devotional"));

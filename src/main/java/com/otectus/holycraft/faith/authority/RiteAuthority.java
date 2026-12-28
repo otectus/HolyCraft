@@ -10,11 +10,10 @@ import java.util.Optional;
  * Who may perform a rite in a given scope, and under what authority the resulting record
  * is written.
  *
- * <p>This is a seam, not an answer. Who may baptise or dedicate is a question of canon law
- * that Holy Craft does not attempt to settle in code; 0.3.0 ships configurable stand-ins and
- * 0.6.0 is expected to replace them with something role-aware without touching the rite
- * engine. An empty result means "not permitted"; the string is written verbatim into the
- * record.</p>
+ * <p>The installed resolver combines server policies and the current clergy role registry.
+ * These are explicit gameplay delegation rules, not a claim to judge real sacramental
+ * validity. An empty result means "not permitted"; authority is rechecked at each action
+ * and completion, and the returned value is written into public records.</p>
  */
 @FunctionalInterface
 public interface RiteAuthority {

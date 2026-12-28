@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "code": "1JN",
+  "testament": "new",
+  "order": 62,
+  "title_key": "scripture.holycraft.book.1jn",
+  "abbreviation_key": "scripture.holycraft.book.1jn.abbr",
+  "aliases": ["1jn", "1 john", "1john", "1 jn", "1 jo", "1jo", "1 joh"],
+  "text": "holycraft:scripture/engwebp/1jn",
+  "chapters": [
+    {"verse_chars": [169, 157, 170, 64, 122, 101, 151, 80, 119, 80]},
+    {"verse_chars": [154, 98, 66, 101, 115, 77, 169, 145, 87, 93, 154, 88, 199, 208, 116, 135, 85, 171, 194, 68, 120, 121, 93, 192, 59, 78, 248, 124, 106]},
+    {"verse_chars": [160, 170, 75, 63, 74, 86, 109, 166, 120, 164, 92, 139, 56, 131, 105, 112, 147, 96, 80, 86, 69, 123, 129, 131]},
+    {"verse_chars": [141, 113, 203, 121, 83, 151, 111, 54, 121, 117, 72, 114, 90, 85, 82, 136, 143, 129, 39, 161, 86]},
+    {"verse_chars": [129, 93, 89, 109, 84, 177, 32, 65, 135, 195, 85, 85, 191, 111, 117, 233, 66, 126, 82, 196, 44]}
+  ],
+  "reading_effect": {"effect": "holycraft:abundant_life", "rate": 3.0, "max_ticks": 24000}
+}

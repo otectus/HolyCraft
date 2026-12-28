@@ -12,6 +12,9 @@ import com.otectus.holycraft.faith.prayer.PrayerSessionManager;
 import com.otectus.holycraft.faith.rite.RiteCancelReason;
 import com.otectus.holycraft.faith.rite.RiteSessionManager;
 import com.otectus.holycraft.faith.rosary.RosarySessionManager;
+import com.otectus.holycraft.faith.scripture.ScriptureCanon;
+import com.otectus.holycraft.faith.scripture.ScriptureEndReason;
+import com.otectus.holycraft.faith.scripture.ScriptureSessionManager;
 import com.otectus.holycraft.liturgy.mass.MassCancelReason;
 import com.otectus.holycraft.liturgy.mass.MassSessionManager;
 import com.otectus.holycraft.network.HolyCraftNetwork;
@@ -28,12 +31,14 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 @Mod.EventBusSubscriber(modid = HolyCraft.MOD_ID)
 public final class CommonEvents {
@@ -54,9 +59,20 @@ public final class CommonEvents {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            PrayerSessionManager.cancel(player);
             RosarySessionManager.suspend(player);
             RiteSessionManager.cancelFor(player.getUUID(), RiteCancelReason.PARTICIPANT_DIED);
             MassSessionManager.leaveOrCancelFor(player.getUUID(), MassCancelReason.CELEBRANT_DIED);
+            ScriptureSessionManager.end(player, ScriptureEndReason.DIED);
+        }
+    }
+
+    /** A blow interrupts reading; the ribbon keeps the place. */
+    @SubscribeEvent
+    public static void onLivingHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getAmount() > 0.0F
+                && ScriptureSessionManager.hasSession(player.getUUID())) {
+            ScriptureSessionManager.end(player, ScriptureEndReason.HURT);
         }
     }
 
@@ -87,6 +103,11 @@ public final class CommonEvents {
 
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PrayerSessionManager.cancel(player);
+            RosarySessionManager.suspend(player);
+            ScriptureSessionManager.end(player, ScriptureEndReason.DIMENSION);
+        }
         RiteSessionManager.cancelFor(event.getEntity().getUUID(), RiteCancelReason.DIMENSION_CHANGED);
         MassSessionManager.leaveOrCancelFor(event.getEntity().getUUID(), MassCancelReason.CELEBRANT_LEFT);
         syncProfile(event.getEntity());
@@ -103,6 +124,7 @@ public final class CommonEvents {
         MassSessionManager.leaveOrCancelFor(event.getEntity().getUUID(), MassCancelReason.CELEBRANT_LEFT);
         if (event.getEntity() instanceof ServerPlayer player) {
             RosarySessionManager.suspend(player);
+            ScriptureSessionManager.end(player, ScriptureEndReason.LEFT);
         }
         EffectProfiles.clearPlayer(event.getEntity().getUUID());
         CharityActions.clearPlayer(event.getEntity().getUUID());
@@ -153,6 +175,7 @@ public final class CommonEvents {
             RiteSessionManager.sweepIdleSessions(now);
             MassSessionManager.sweep(now);
             RosarySessionManager.suspendIdleSessions(now, event.getServer().getPlayerList().getPlayers());
+            ScriptureSessionManager.sweepIdle(now, event.getServer().getPlayerList().getPlayers());
             // Church geometry is never scanned per tick: at most one flagged site is measured here.
             ChurchRegistry.sweepOne(event.getServer());
         }
@@ -177,16 +200,51 @@ public final class CommonEvents {
                 HolyCraft.LOGGER.info("Loaded {} mystery set(s): {}", registry.size(),
                         registry.keySet().stream().map(Object::toString).sorted().toList()),
                 () -> HolyCraft.LOGGER.error("Rosary datapack registry is missing entirely; data loading failed."));
+
+        // A book whose effect is not registered still records reading progress; it just earns no effect.
+        ScriptureCanon canon = ScriptureCanon.of(event.getServer().registryAccess());
+        HolyCraft.LOGGER.info("Loaded {} book(s) of Scripture.", canon.books().size());
+        canon.problems().forEach(problem -> HolyCraft.LOGGER.warn("Scripture registry: {}", problem));
+        canon.readingEffectIds().stream().filter(id -> !ForgeRegistries.MOB_EFFECTS.containsKey(id)).sorted()
+                .forEach(id -> HolyCraft.LOGGER.warn("Scripture reading effect {} is not a registered mob effect; "
+                        + "books naming it record progress but grant no effect.", id));
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         RosarySessionManager.suspendAll(event.getServer().getPlayerList().getPlayers());
         RosarySessionManager.clearAll();
+        ScriptureSessionManager.clearAll();
         PrayerSessionManager.clearAll();
         RiteSessionManager.clearAll();
+        MassSessionManager.clearAll();
         EffectProfiles.clearAll();
         CharityActions.clearAll();
+    }
+
+    /** Save rosary bookmarks before the server saves player data, not after shutdown. */
+    @SubscribeEvent
+    public static void onServerStopping(net.minecraftforge.event.server.ServerStoppingEvent event) {
+        RosarySessionManager.suspendAll(event.getServer().getPlayerList().getPlayers());
+        ScriptureSessionManager.endAll(event.getServer().getPlayerList().getPlayers(), ScriptureEndReason.UNAVAILABLE);
+    }
+
+    /** Tags can change eligibility during /reload; pending participation must be renewed. */
+    @SubscribeEvent
+    public static void onDatapackSync(net.minecraftforge.event.OnDatapackSyncEvent event) {
+        if (event.getPlayer() != null) return;
+        endParticipationForReload(event.getPlayerList().getPlayers());
+    }
+
+    /** What a global reload interrupts, for each of these players. */
+    public static void endParticipationForReload(Iterable<ServerPlayer> players) {
+        for (ServerPlayer player : players) {
+            PrayerSessionManager.cancel(player);
+            RosarySessionManager.suspend(player);
+            ScriptureSessionManager.end(player, ScriptureEndReason.RELOAD);
+            RiteSessionManager.cancelFor(player.getUUID(), RiteCancelReason.CANCELLED_BY_PARTICIPANT);
+            MassSessionManager.leaveOrCancelFor(player.getUUID(), MassCancelReason.CELEBRANT_LEFT);
+        }
     }
 
     private static void syncProfile(Player player) {

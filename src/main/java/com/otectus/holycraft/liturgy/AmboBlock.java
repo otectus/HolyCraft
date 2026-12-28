@@ -67,7 +67,7 @@ public class AmboBlock extends HorizontalDirectionalBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty()) {
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         // An ordinary use is only ever the fixture step of a Mass; the client cannot know

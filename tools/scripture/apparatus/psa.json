@@ -1,0 +1,624 @@
+{
+ "book": "holycraft:psa",
+ "source": "20-PSAengwebp.usfm",
+ "notes": {
+  "1:2": [
+   {
+    "kind": "footnote",
+    "text": "1:2 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "2:2": [
+   {
+    "kind": "footnote",
+    "text": "2:2 The word “Anointed” is the same as the word for “Messiah” or “Christ”"
+   }
+  ],
+  "2:4": [
+   {
+    "kind": "footnote",
+    "text": "2:4 The word translated “Lord” is “Adonai.”"
+   }
+  ],
+  "2:12": [
+   {
+    "kind": "footnote",
+    "text": "2:12 or, Kiss the son"
+   }
+  ],
+  "3:2": [
+   {
+    "kind": "footnote",
+    "text": "3:2 The Hebrew word rendered “God” is “אֱלֹהִ֑ים” (Elohim)."
+   }
+  ],
+  "6:5": [
+   {
+    "kind": "footnote",
+    "text": "6:5 Sheol is the place of the dead."
+   }
+  ],
+  "7:14": [
+   {
+    "kind": "footnote",
+    "text": "7:14 “Behold”, from “הִנֵּה”, means look at, take notice, observe, see, or gaze at. It is often used as an interjection."
+   }
+  ],
+  "8:5": [
+   {
+    "kind": "footnote",
+    "text": "8:5 Hebrew: Elohim. The word Elohim, used here, usually means “God”, but can also mean “gods”, “princes”, or “angels”. The Septuagint reads “angels” here. See also the quote from the Septuagint in Hebrews 2:7."
+   }
+  ],
+  "9:17": [
+   {
+    "kind": "footnote",
+    "text": "9:17 Sheol is the place of the dead."
+   }
+  ],
+  "16:10": [
+   {
+    "kind": "footnote",
+    "text": "16:10 Sheol is the place of the dead."
+   }
+  ],
+  "18:5": [
+   {
+    "kind": "footnote",
+    "text": "18:5 Sheol is the place of the dead."
+   }
+  ],
+  "18:50": [
+   {
+    "kind": "footnote",
+    "text": "18:50 or, seed"
+   }
+  ],
+  "22:16": [
+   {
+    "kind": "footnote",
+    "text": "22:16 So Dead Sea Scrolls. Masoretic Text reads, “Like a lion, they pin my hands and feet.”"
+   }
+  ],
+  "30:3": [
+   {
+    "kind": "footnote",
+    "text": "30:3 Sheol is the place of the dead."
+   }
+  ],
+  "31:17": [
+   {
+    "kind": "footnote",
+    "text": "31:17 Sheol is the place of the dead."
+   }
+  ],
+  "34:1": [
+   {
+    "kind": "footnote",
+    "text": "34:1 Psalm 34 is an acrostic poem, with each verse starting with a letter of the alphabet (ordered from Alef to Tav)."
+   }
+  ],
+  "42:1": [
+   {
+    "kind": "footnote",
+    "text": "42:1 The Hebrew word rendered “God” is “אֱלֹהִ֑ים” (Elohim)."
+   }
+  ],
+  "42:8": [
+   {
+    "kind": "footnote",
+    "text": "42:8 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "44:23": [
+   {
+    "kind": "footnote",
+    "text": "44:23 The word translated “Lord” is “Adonai.”"
+   }
+  ],
+  "46:0": [
+   {
+    "kind": "footnote",
+    "text": "46:0 Alamoth is a musical term."
+   }
+  ],
+  "49:14": [
+   {
+    "kind": "footnote",
+    "text": "49:14 Sheol is the place of the dead."
+   },
+   {
+    "kind": "footnote",
+    "text": "49:14 Sheol is the place of the dead."
+   }
+  ],
+  "49:15": [
+   {
+    "kind": "footnote",
+    "text": "49:15 Sheol is the place of the dead."
+   }
+  ],
+  "55:15": [
+   {
+    "kind": "footnote",
+    "text": "55:15 Sheol is the place of the dead."
+   }
+  ],
+  "68:4": [
+   {
+    "kind": "footnote",
+    "text": "68:4 Hebrew: יה Yah"
+   }
+  ],
+  "68:16": [
+   {
+    "kind": "footnote",
+    "text": "68:16 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "68:18": [
+   {
+    "kind": "footnote",
+    "text": "68:18 Hebrew: יה Yah"
+   }
+  ],
+  "68:20": [
+   {
+    "kind": "footnote",
+    "text": "68:20 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "73:1": [
+   {
+    "kind": "footnote",
+    "text": "73:1 The Hebrew word rendered “God” is “אֱלֹהִ֑ים” (Elohim)."
+   }
+  ],
+  "73:20": [
+   {
+    "kind": "footnote",
+    "text": "73:20 The word translated “Lord” is “Adonai.”"
+   }
+  ],
+  "73:28": [
+   {
+    "kind": "footnote",
+    "text": "73:28 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "83:18": [
+   {
+    "kind": "footnote",
+    "text": "83:18 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "86:13": [
+   {
+    "kind": "footnote",
+    "text": "86:13 Sheol is the place of the dead."
+   }
+  ],
+  "87:4": [
+   {
+    "kind": "footnote",
+    "text": "87:4 Rahab is a reference to Egypt."
+   }
+  ],
+  "88:3": [
+   {
+    "kind": "footnote",
+    "text": "88:3 Sheol is the place of the dead."
+   }
+  ],
+  "89:8": [
+   {
+    "kind": "footnote",
+    "text": "89:8 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   },
+   {
+    "kind": "footnote",
+    "text": "89:8 Hebrew: יה Yah"
+   }
+  ],
+  "89:48": [
+   {
+    "kind": "footnote",
+    "text": "89:48 Sheol is the place of the dead."
+   }
+  ],
+  "90:0": [
+   {
+    "kind": "footnote",
+    "text": "90:0 The Hebrew word rendered “God” is “אֱלֹהִ֑ים” (Elohim)."
+   }
+  ],
+  "90:1": [
+   {
+    "kind": "footnote",
+    "text": "90:1 The word translated “Lord” is “Adonai.”"
+   }
+  ],
+  "90:13": [
+   {
+    "kind": "footnote",
+    "text": "90:13 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "94:1": [
+   {
+    "kind": "footnote",
+    "text": "94:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "94:7": [
+   {
+    "kind": "footnote",
+    "text": "94:7 Hebrew: יה Yah"
+   }
+  ],
+  "94:12": [
+   {
+    "kind": "footnote",
+    "text": "94:12 Hebrew: יה Yah"
+   }
+  ],
+  "97:7": [
+   {
+    "kind": "footnote",
+    "text": "97:7 LXX reads “angels” instead of “gods”."
+   }
+  ],
+  "102:1": [
+   {
+    "kind": "footnote",
+    "text": "102:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "102:18": [
+   {
+    "kind": "footnote",
+    "text": "102:18 Hebrew: יה Yah"
+   }
+  ],
+  "104:1": [
+   {
+    "kind": "footnote",
+    "text": "104:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "104:4": [
+   {
+    "kind": "footnote",
+    "text": "104:4 or, angels"
+   }
+  ],
+  "104:35": [
+   {
+    "kind": "footnote",
+    "text": "104:35 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   },
+   {
+    "kind": "footnote",
+    "text": "104:35 Hebrew: יה Yah"
+   }
+  ],
+  "105:1": [
+   {
+    "kind": "footnote",
+    "text": "105:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "105:45": [
+   {
+    "kind": "footnote",
+    "text": "105:45 Hebrew: יה Yah"
+   }
+  ],
+  "106:1": [
+   {
+    "kind": "footnote",
+    "text": "106:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "106:48": [
+   {
+    "kind": "footnote",
+    "text": "106:48 Hebrew: יה Yah"
+   }
+  ],
+  "107:1": [
+   {
+    "kind": "footnote",
+    "text": "107:1 When rendered in ALL CAPITAL LETTERS, “LORD” or “GOD” is the translation of God’s Proper Name (Hebrew “יהוה”, usually pronounced Yahweh)."
+   }
+  ],
+  "107:11": [
+   {
+    "kind": "footnote",
+    "text": "107:11 The Hebrew word rendered “God” is “אֱלֹהִ֑ים” (Elohim)."
+   }
+  ],
+  "109:21": [
+   {
+    "kind": "footnote",
+    "text": "109:21 The word translated “Lord” is “Adonai.”"
+   }
+  ],
+  "111:1": [
+   {
+    "kind": "footnote",
+    "text": "111:1 Hebrew: יה Yah. Psalm 111 is an acrostic poem, with each verse after the initial “Praise the LORD!” starting with a letter of the alphabet (ordered from Alef to Tav)."
+   },
+   {
+    "kind": "footnote",
+    "text": "111:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "112:1": [
+   {
+    "kind": "footnote",
+    "text": "112:1 Hebrew: יה Yah. Psalm 112 is an acrostic poem, with each verse after the initial “Praise the LORD!” starting with a letter of the alphabet (ordered from Alef to Tav)."
+   },
+   {
+    "kind": "footnote",
+    "text": "112:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "113:1": [
+   {
+    "kind": "footnote",
+    "text": "113:1 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "113:1 LORD or GOD in all caps is from the Hebrew יהוה‎ Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "113:9": [
+   {
+    "kind": "footnote",
+    "text": "113:9 Hebrew: יה Yah"
+   }
+  ],
+  "115:1": [
+   {
+    "kind": "footnote",
+    "text": "115:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "115:17": [
+   {
+    "kind": "footnote",
+    "text": "115:17 Hebrew: יה Yah"
+   }
+  ],
+  "115:18": [
+   {
+    "kind": "footnote",
+    "text": "115:18 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "115:18 Hebrew: יה Yah"
+   }
+  ],
+  "116:1": [
+   {
+    "kind": "footnote",
+    "text": "116:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "116:3": [
+   {
+    "kind": "footnote",
+    "text": "116:3 Sheol is the place of the dead."
+   }
+  ],
+  "116:19": [
+   {
+    "kind": "footnote",
+    "text": "116:19 Hebrew: יה Yah"
+   }
+  ],
+  "117:1": [
+   {
+    "kind": "footnote",
+    "text": "117:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "117:2": [
+   {
+    "kind": "footnote",
+    "text": "117:2 Hebrew: יה Yah"
+   }
+  ],
+  "118:1": [
+   {
+    "kind": "footnote",
+    "text": "118:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "118:5": [
+   {
+    "kind": "footnote",
+    "text": "118:5 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "118:5 Hebrew: יה Yah"
+   }
+  ],
+  "118:14": [
+   {
+    "kind": "footnote",
+    "text": "118:14 Hebrew: יה Yah"
+   }
+  ],
+  "118:18": [
+   {
+    "kind": "footnote",
+    "text": "118:18 Hebrew: יה Yah"
+   }
+  ],
+  "118:19": [
+   {
+    "kind": "footnote",
+    "text": "118:19 Hebrew: יה Yah"
+   }
+  ],
+  "118:22": [
+   {
+    "kind": "footnote",
+    "text": "118:22 Literally, head of the corner"
+   }
+  ],
+  "130:1": [
+   {
+    "kind": "footnote",
+    "text": "130:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "130:3": [
+   {
+    "kind": "footnote",
+    "text": "130:3 Hebrew: יה Yah"
+   }
+  ],
+  "135:1": [
+   {
+    "kind": "footnote",
+    "text": "135:1 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "135:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "135:3": [
+   {
+    "kind": "footnote",
+    "text": "135:3 Hebrew: יה Yah"
+   }
+  ],
+  "135:4": [
+   {
+    "kind": "footnote",
+    "text": "135:4 Hebrew: יה Yah"
+   }
+  ],
+  "135:21": [
+   {
+    "kind": "footnote",
+    "text": "135:21 Hebrew: יה Yah"
+   }
+  ],
+  "138:1": [
+   {
+    "kind": "footnote",
+    "text": "138:1 The word elohim, used here, usually means “God” but can also mean “gods”, “princes”, or “angels”."
+   }
+  ],
+  "139:8": [
+   {
+    "kind": "footnote",
+    "text": "139:8 Sheol is the place of the dead."
+   }
+  ],
+  "141:7": [
+   {
+    "kind": "footnote",
+    "text": "141:7 Sheol is the place of the dead."
+   }
+  ],
+  "145:0": [
+   {
+    "kind": "footnote",
+    "text": "145:0 This is an acrostic psalm, with every verse (including the second half of verse 13) starting with a consecutive letter of the Hebrew alphabet."
+   }
+  ],
+  "145:13": [
+   {
+    "kind": "footnote",
+    "text": "145:13 Some manuscripts omit these last two lines."
+   }
+  ],
+  "146:1": [
+   {
+    "kind": "footnote",
+    "text": "146:1 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "146:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "146:10": [
+   {
+    "kind": "footnote",
+    "text": "146:10 Hebrew: יה Yah"
+   }
+  ],
+  "147:1": [
+   {
+    "kind": "footnote",
+    "text": "147:1 Hebrew: יה Yah"
+   }
+  ],
+  "147:2": [
+   {
+    "kind": "footnote",
+    "text": "147:2 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "147:20": [
+   {
+    "kind": "footnote",
+    "text": "147:20 Hebrew: יה Yah"
+   }
+  ],
+  "148:1": [
+   {
+    "kind": "footnote",
+    "text": "148:1 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "148:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "148:14": [
+   {
+    "kind": "footnote",
+    "text": "148:14 Hebrew: יה Yah"
+   }
+  ],
+  "149:1": [
+   {
+    "kind": "footnote",
+    "text": "149:1 LORD or GOD in all caps is from the Hebrew יהוה Yahweh except when otherwise noted as being from the short form יה Yah."
+   }
+  ],
+  "149:9": [
+   {
+    "kind": "footnote",
+    "text": "149:9 Hebrew: יה Yah"
+   }
+  ],
+  "150:1": [
+   {
+    "kind": "footnote",
+    "text": "150:1 Hebrew: יה Yah"
+   }
+  ],
+  "150:6": [
+   {
+    "kind": "footnote",
+    "text": "150:6 Hebrew: יה Yah"
+   },
+   {
+    "kind": "footnote",
+    "text": "150:6 Hebrew: יה Yah"
+   }
+  ]
+ }
+}

@@ -1,0 +1,864 @@
+{
+ "book": "holycraft:mat",
+ "source": "70-MATengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 Messiah (Hebrew) and Christ (Greek) both mean “Anointed One”"
+   }
+  ],
+  "1:6": [
+   {
+    "kind": "footnote",
+    "text": "1:6 NU omits “the king”."
+   }
+  ],
+  "1:16": [
+   {
+    "kind": "footnote",
+    "text": "1:16 “Jesus” means “Salvation”."
+   }
+  ],
+  "1:20": [
+   {
+    "kind": "footnote",
+    "text": "1:20 “Behold”, from “ἰδοὺ”, means look at, take notice, observe, see, or gaze at. It is often used as an interjection."
+   }
+  ],
+  "1:21": [
+   {
+    "kind": "footnote",
+    "text": "1:21 “Jesus” means “Salvation”."
+   }
+  ],
+  "1:23": [
+   {
+    "kind": "cross_reference",
+    "text": "1:23 Isaiah 7:14"
+   }
+  ],
+  "2:1": [
+   {
+    "kind": "footnote",
+    "text": "2:1 The word for “wise men” (magoi) can also mean teachers, scientists, physicians, astrologers, seers, interpreters of dreams, or sorcerers."
+   }
+  ],
+  "2:6": [
+   {
+    "kind": "cross_reference",
+    "text": "2:6 Micah 5:2"
+   }
+  ],
+  "2:15": [
+   {
+    "kind": "cross_reference",
+    "text": "2:15 Hosea 11:1"
+   }
+  ],
+  "2:18": [
+   {
+    "kind": "cross_reference",
+    "text": "2:18 Jeremiah 31:15"
+   }
+  ],
+  "3:3": [
+   {
+    "kind": "cross_reference",
+    "text": "3:3 Isaiah 40:3"
+   }
+  ],
+  "3:11": [
+   {
+    "kind": "footnote",
+    "text": "3:11 TR and NU add “and with fire”"
+   }
+  ],
+  "3:13": [
+   {
+    "kind": "footnote",
+    "text": "3:13 i.e., the Jordan River"
+   }
+  ],
+  "4:4": [
+   {
+    "kind": "cross_reference",
+    "text": "4:4 Deuteronomy 8:3"
+   }
+  ],
+  "4:6": [
+   {
+    "kind": "cross_reference",
+    "text": "4:6 Psalms 91:11-12"
+   }
+  ],
+  "4:7": [
+   {
+    "kind": "cross_reference",
+    "text": "4:7 Deuteronomy 6:16"
+   }
+  ],
+  "4:10": [
+   {
+    "kind": "footnote",
+    "text": "4:10 TR and NU read “Go away” instead of “Get behind me”"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "4:10 Deuteronomy 6:13"
+   }
+  ],
+  "4:16": [
+   {
+    "kind": "cross_reference",
+    "text": "4:16 Isaiah 9:1-2"
+   }
+  ],
+  "4:18": [
+   {
+    "kind": "footnote",
+    "text": "4:18 TR reads “Jesus” instead of “he”"
+   }
+  ],
+  "5:3": [
+   {
+    "kind": "cross_reference",
+    "text": "5:3 Isaiah 57:15; 66:2"
+   }
+  ],
+  "5:4": [
+   {
+    "kind": "cross_reference",
+    "text": "5:4 Isaiah 61:2; 66:10,13"
+   }
+  ],
+  "5:5": [
+   {
+    "kind": "footnote",
+    "text": "5:5 or, land."
+   },
+   {
+    "kind": "cross_reference",
+    "text": "5:5 Psalms 37:11"
+   }
+  ],
+  "5:18": [
+   {
+    "kind": "footnote",
+    "text": "5:18 literally, iota"
+   },
+   {
+    "kind": "footnote",
+    "text": "5:18 or, serif"
+   }
+  ],
+  "5:21": [
+   {
+    "kind": "cross_reference",
+    "text": "5:21 Exodus 20:13"
+   }
+  ],
+  "5:22": [
+   {
+    "kind": "footnote",
+    "text": "5:22 NU omits “without a cause”."
+   },
+   {
+    "kind": "footnote",
+    "text": "5:22 “Raca” is an Aramaic insult, related to the word for “empty” and conveying the idea of empty-headedness."
+   },
+   {
+    "kind": "footnote",
+    "text": "5:22 or, Hell"
+   }
+  ],
+  "5:26": [
+   {
+    "kind": "footnote",
+    "text": "5:26 literally, kodrantes. A kodrantes was a small copper coin worth about 2 lepta (widow’s mites)—not enough to buy very much of anything."
+   }
+  ],
+  "5:27": [
+   {
+    "kind": "footnote",
+    "text": "5:27 TR adds “to the ancients”."
+   },
+   {
+    "kind": "cross_reference",
+    "text": "5:27 Exodus 20:14"
+   }
+  ],
+  "5:29": [
+   {
+    "kind": "footnote",
+    "text": "5:29 or, Hell"
+   }
+  ],
+  "5:30": [
+   {
+    "kind": "footnote",
+    "text": "5:30 or, Hell"
+   }
+  ],
+  "5:31": [
+   {
+    "kind": "cross_reference",
+    "text": "5:31 Deuteronomy 24:1"
+   }
+  ],
+  "5:33": [
+   {
+    "kind": "cross_reference",
+    "text": "5:33 Numbers 30:2; Deuteronomy 23:21; Ecclesiastes 5:4"
+   }
+  ],
+  "5:38": [
+   {
+    "kind": "cross_reference",
+    "text": "5:38 Exodus 21:24; Leviticus 24:20; Deuteronomy 19:21"
+   }
+  ],
+  "5:43": [
+   {
+    "kind": "cross_reference",
+    "text": "5:43 Leviticus 19:18"
+   },
+   {
+    "kind": "footnote",
+    "text": "5:43 not in the Bible, but see Qumran Manual of Discipline Ix, 21-26"
+   }
+  ],
+  "5:47": [
+   {
+    "kind": "footnote",
+    "text": "5:47 NU reads “Gentiles” instead of “tax collectors”."
+   }
+  ],
+  "6:1": [
+   {
+    "kind": "footnote",
+    "text": "6:1 NU reads “acts of righteousness” instead of “charitable giving”"
+   }
+  ],
+  "6:13": [
+   {
+    "kind": "footnote",
+    "text": "6:13 NU omits “For yours is the Kingdom, the power, and the glory forever. Amen.”"
+   }
+  ],
+  "6:27": [
+   {
+    "kind": "footnote",
+    "text": "6:27 literally, cubit"
+   }
+  ],
+  "7:14": [
+   {
+    "kind": "footnote",
+    "text": "7:14 TR reads “Because” instead of “How”"
+   }
+  ],
+  "8:15": [
+   {
+    "kind": "footnote",
+    "text": "8:15 TR reads “them” instead of “him”"
+   }
+  ],
+  "8:17": [
+   {
+    "kind": "cross_reference",
+    "text": "8:17 Isaiah 53:4"
+   }
+  ],
+  "8:28": [
+   {
+    "kind": "footnote",
+    "text": "8:28 NU reads “Gadarenes”"
+   }
+  ],
+  "9:13": [
+   {
+    "kind": "cross_reference",
+    "text": "9:13 Hosea 6:6"
+   },
+   {
+    "kind": "footnote",
+    "text": "9:13 NU omits “to repentance”."
+   }
+  ],
+  "9:20": [
+   {
+    "kind": "footnote",
+    "text": "9:20 or, tassel"
+   }
+  ],
+  "9:36": [
+   {
+    "kind": "footnote",
+    "text": "9:36 TR reads “weary” instead of “harassed”"
+   }
+  ],
+  "10:3": [
+   {
+    "kind": "footnote",
+    "text": "10:3 NU omits “Lebbaeus, who was also called”"
+   }
+  ],
+  "10:8": [
+   {
+    "kind": "footnote",
+    "text": "10:8 TR adds “raise the dead,”"
+   }
+  ],
+  "10:25": [
+   {
+    "kind": "footnote",
+    "text": "10:25 Literally, Lord of the Flies, or the devil"
+   }
+  ],
+  "10:28": [
+   {
+    "kind": "footnote",
+    "text": "10:28 or, Hell."
+   }
+  ],
+  "10:29": [
+   {
+    "kind": "footnote",
+    "text": "10:29 An assarion is a small coin worth one tenth of a drachma or a sixteenth of a denarius. An assarion is approximately the wages of one half hour of agricultural labor."
+   }
+  ],
+  "10:36": [
+   {
+    "kind": "cross_reference",
+    "text": "10:36 Micah 7:6"
+   }
+  ],
+  "11:5": [
+   {
+    "kind": "cross_reference",
+    "text": "11:5 Isaiah 35:5"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "11:5 Isaiah 61:1-4"
+   }
+  ],
+  "11:10": [
+   {
+    "kind": "cross_reference",
+    "text": "11:10 Malachi 3:1"
+   }
+  ],
+  "11:12": [
+   {
+    "kind": "footnote",
+    "text": "11:12 or, plunder it."
+   }
+  ],
+  "11:19": [
+   {
+    "kind": "footnote",
+    "text": "11:19 NU reads “actions” instead of “children”"
+   }
+  ],
+  "11:23": [
+   {
+    "kind": "footnote",
+    "text": "11:23 or, Hell"
+   }
+  ],
+  "12:4": [
+   {
+    "kind": "cross_reference",
+    "text": "12:4 1 Samuel 21:3-6"
+   }
+  ],
+  "12:7": [
+   {
+    "kind": "cross_reference",
+    "text": "12:7 Hosea 6:6"
+   }
+  ],
+  "12:21": [
+   {
+    "kind": "cross_reference",
+    "text": "12:21 Isaiah 42:1-4"
+   }
+  ],
+  "12:35": [
+   {
+    "kind": "footnote",
+    "text": "12:35 TR adds “of the heart”"
+   }
+  ],
+  "13:15": [
+   {
+    "kind": "cross_reference",
+    "text": "13:15 Isaiah 6:9-10"
+   }
+  ],
+  "13:25": [
+   {
+    "kind": "footnote",
+    "text": "13:25 darnel is a weed grass (probably bearded darnel or lolium temulentum) that looks very much like wheat until it is mature, when the difference becomes very apparent."
+   }
+  ],
+  "13:33": [
+   {
+    "kind": "footnote",
+    "text": "13:33 literally, three sata. Three sata is about 39 liters or a bit more than a bushel"
+   }
+  ],
+  "13:35": [
+   {
+    "kind": "cross_reference",
+    "text": "13:35 Psalms 78:2"
+   }
+  ],
+  "13:49": [
+   {
+    "kind": "footnote",
+    "text": "13:49 or, end of the age."
+   }
+  ],
+  "13:55": [
+   {
+    "kind": "footnote",
+    "text": "13:55 or, Judah"
+   }
+  ],
+  "14:25": [
+   {
+    "kind": "footnote",
+    "text": "14:25 The night was equally divided into four watches, so the fourth watch is approximately 3:00 a.m. to sunrise."
+   },
+   {
+    "kind": "cross_reference",
+    "text": "14:25 See Job 9:8"
+   }
+  ],
+  "14:27": [
+   {
+    "kind": "footnote",
+    "text": "14:27 or, I AM!"
+   }
+  ],
+  "14:36": [
+   {
+    "kind": "footnote",
+    "text": "14:36 or, tassel"
+   }
+  ],
+  "15:4": [
+   {
+    "kind": "cross_reference",
+    "text": "15:4 Exodus 20:12; Deuteronomy 5:16"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "15:4 Exodus 21:17; Leviticus 20:9"
+   }
+  ],
+  "15:9": [
+   {
+    "kind": "cross_reference",
+    "text": "15:9 Isaiah 29:13"
+   }
+  ],
+  "16:18": [
+   {
+    "kind": "footnote",
+    "text": "16:18 Peter’s name, Petros in Greek, is the word for a specific rock or stone."
+   },
+   {
+    "kind": "footnote",
+    "text": "16:18 Greek, petra, a rock mass or bedrock."
+   },
+   {
+    "kind": "footnote",
+    "text": "16:18 or, Hell"
+   }
+  ],
+  "17:2": [
+   {
+    "kind": "footnote",
+    "text": "17:2 or, transfigured"
+   }
+  ],
+  "17:21": [
+   {
+    "kind": "footnote",
+    "text": "17:21 NU omits verse 21."
+   }
+  ],
+  "17:24": [
+   {
+    "kind": "footnote",
+    "text": "17:24 A didrachma is a Greek silver coin worth 2 drachmas, about as much as 2 Roman denarii, or about 2 days’ wages. It was commonly used to pay the half-shekel temple tax, because 2 drachmas were worth one half shekel of silver. A shekel is about 10 grams or about 0.35 ounces."
+   }
+  ],
+  "17:27": [
+   {
+    "kind": "footnote",
+    "text": "17:27 A stater is a silver coin equivalent to four Attic or two Alexandrian drachmas, or a Jewish shekel: just exactly enough to cover the half-shekel temple tax for two people. A shekel is about 10 grams or about 0.35 ounces, usually in the form of a silver coin."
+   }
+  ],
+  "18:9": [
+   {
+    "kind": "footnote",
+    "text": "18:9 or, Hell"
+   }
+  ],
+  "18:11": [
+   {
+    "kind": "footnote",
+    "text": "18:11 NU omits verse 11."
+   }
+  ],
+  "18:16": [
+   {
+    "kind": "cross_reference",
+    "text": "18:16 Deuteronomy 19:15"
+   }
+  ],
+  "18:24": [
+   {
+    "kind": "footnote",
+    "text": "18:24 Ten thousand talents (about 300 metric tons of silver) represents an extremely large sum of money, equivalent to about 60,000,000 denarii, where one denarius was typical of one day’s wages for agricultural labor."
+   }
+  ],
+  "18:28": [
+   {
+    "kind": "footnote",
+    "text": "18:28 100 denarii was about one sixtieth of a talent, or about 500 grams (1.1 pounds) of silver."
+   }
+  ],
+  "19:4": [
+   {
+    "kind": "cross_reference",
+    "text": "19:4 Genesis 1:27"
+   }
+  ],
+  "19:5": [
+   {
+    "kind": "cross_reference",
+    "text": "19:5 Genesis 2:24"
+   }
+  ],
+  "19:17": [
+   {
+    "kind": "footnote",
+    "text": "19:17 So MT and TR. NU reads “Why do you ask me about what is good?”"
+   }
+  ],
+  "19:19": [
+   {
+    "kind": "cross_reference",
+    "text": "19:19 Exodus 20:12-16; Deuteronomy 5:16-20"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "19:19 Leviticus 19:18"
+   }
+  ],
+  "20:2": [
+   {
+    "kind": "footnote",
+    "text": "20:2 A denarius is a silver Roman coin worth 1/25th of a Roman aureus. This was a common wage for a day of farm labor."
+   }
+  ],
+  "20:3": [
+   {
+    "kind": "footnote",
+    "text": "20:3 Time was measured from sunrise to sunset, so the third hour would be about 9:00 a.m."
+   }
+  ],
+  "20:5": [
+   {
+    "kind": "footnote",
+    "text": "20:5 noon and 3:00 p.m."
+   }
+  ],
+  "20:6": [
+   {
+    "kind": "footnote",
+    "text": "20:6 5:00 p.m."
+   }
+  ],
+  "20:26": [
+   {
+    "kind": "footnote",
+    "text": "20:26 TR reads “let him be” instead of “shall be”"
+   }
+  ],
+  "21:1": [
+   {
+    "kind": "footnote",
+    "text": "21:1 TR & NU read “Bethphage” instead of “Bethsphage”"
+   }
+  ],
+  "21:5": [
+   {
+    "kind": "cross_reference",
+    "text": "21:5 Zechariah 9:9"
+   }
+  ],
+  "21:9": [
+   {
+    "kind": "footnote",
+    "text": "21:9 “Hosanna” means “save us” or “help us, we pray”."
+   },
+   {
+    "kind": "cross_reference",
+    "text": "21:9 Psalms 118:26"
+   }
+  ],
+  "21:13": [
+   {
+    "kind": "cross_reference",
+    "text": "21:13 Isaiah 56:7"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "21:13 Jeremiah 7:11"
+   }
+  ],
+  "21:16": [
+   {
+    "kind": "cross_reference",
+    "text": "21:16 Psalms 8:2"
+   }
+  ],
+  "21:42": [
+   {
+    "kind": "cross_reference",
+    "text": "21:42 Psalms 118:22-23"
+   }
+  ],
+  "22:24": [
+   {
+    "kind": "footnote",
+    "text": "22:24 or, seed"
+   }
+  ],
+  "22:32": [
+   {
+    "kind": "cross_reference",
+    "text": "22:32 Exodus 3:6"
+   }
+  ],
+  "22:37": [
+   {
+    "kind": "cross_reference",
+    "text": "22:37 Deuteronomy 6:5"
+   }
+  ],
+  "22:39": [
+   {
+    "kind": "cross_reference",
+    "text": "22:39 Leviticus 19:18"
+   }
+  ],
+  "22:44": [
+   {
+    "kind": "cross_reference",
+    "text": "22:44 Psalms 110:1"
+   }
+  ],
+  "23:5": [
+   {
+    "kind": "footnote",
+    "text": "23:5 phylacteries (tefillin in Hebrew) are small leather pouches that some Jewish men wear on their forehead and arm in prayer. They are used to carry a small scroll with some Scripture in it. See Deuteronomy 6:8."
+   },
+   {
+    "kind": "footnote",
+    "text": "23:5 or, tassels"
+   }
+  ],
+  "23:7": [
+   {
+    "kind": "footnote",
+    "text": "23:7 NU omits the second “Rabbi”."
+   }
+  ],
+  "23:14": [
+   {
+    "kind": "footnote",
+    "text": "23:14 Some Greek texts reverse the order of verses 13 and 14, and some omit verse 13, numbering verse 14 as 13. NU omits verse 14."
+   }
+  ],
+  "23:15": [
+   {
+    "kind": "footnote",
+    "text": "23:15 or, Hell"
+   }
+  ],
+  "23:21": [
+   {
+    "kind": "footnote",
+    "text": "23:21 NU reads “lives”"
+   }
+  ],
+  "23:23": [
+   {
+    "kind": "footnote",
+    "text": "23:23 cumin is an aromatic seed from Cuminum cyminum, resembling caraway in flavor and appearance. It is used as a spice."
+   }
+  ],
+  "23:25": [
+   {
+    "kind": "footnote",
+    "text": "23:25 TR reads “self-indulgence” instead of “unrighteousness”"
+   }
+  ],
+  "23:33": [
+   {
+    "kind": "footnote",
+    "text": "23:33 or, Hell"
+   }
+  ],
+  "23:39": [
+   {
+    "kind": "cross_reference",
+    "text": "23:39 Psalms 118:26"
+   }
+  ],
+  "24:15": [
+   {
+    "kind": "cross_reference",
+    "text": "24:15 Daniel 9:27; 11:31; 12:11"
+   }
+  ],
+  "24:21": [
+   {
+    "kind": "footnote",
+    "text": "24:21 or, oppression"
+   }
+  ],
+  "24:28": [
+   {
+    "kind": "footnote",
+    "text": "24:28 or, eagles"
+   }
+  ],
+  "24:29": [
+   {
+    "kind": "footnote",
+    "text": "24:29 or, oppression"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "24:29 Isaiah 13:10; 34:4"
+   }
+  ],
+  "24:34": [
+   {
+    "kind": "footnote",
+    "text": "24:34 The word for “generation” (genea) can also be translated as “race.”"
+   }
+  ],
+  "24:36": [
+   {
+    "kind": "footnote",
+    "text": "24:36 NU adds “nor the son”"
+   }
+  ],
+  "25:7": [
+   {
+    "kind": "footnote",
+    "text": "25:7 The end of the wick of an oil lamp needs to be cut off periodically to avoid having it become clogged with carbon deposits. The wick height is also adjusted so that the flame burns evenly and gives good light without producing a lot of smoke."
+   }
+  ],
+  "25:15": [
+   {
+    "kind": "footnote",
+    "text": "25:15 A talent is about 30 kilograms or 66 pounds (usually used to weigh silver unless otherwise specified)"
+   }
+  ],
+  "25:40": [
+   {
+    "kind": "footnote",
+    "text": "25:40 The word for “brothers” here may be also correctly translated “brothers and sisters” or “siblings.”"
+   }
+  ],
+  "26:26": [
+   {
+    "kind": "footnote",
+    "text": "26:26 TR reads “blessed” instead of “gave thanks for”"
+   }
+  ],
+  "26:31": [
+   {
+    "kind": "cross_reference",
+    "text": "26:31 Zechariah 13:7"
+   }
+  ],
+  "27:9": [
+   {
+    "kind": "footnote",
+    "text": "27:9 some manuscripts omit “Jeremiah”"
+   }
+  ],
+  "27:10": [
+   {
+    "kind": "cross_reference",
+    "text": "27:10 Zechariah 11:12-13; Jeremiah 19:1-13; 32:6-9"
+   }
+  ],
+  "27:34": [
+   {
+    "kind": "footnote",
+    "text": "27:34 or, vinegar"
+   },
+   {
+    "kind": "footnote",
+    "text": "27:34 Gall is a bitter-tasting, dark green oil from a wormwood plant that is alcoholic in its effect."
+   }
+  ],
+  "27:35": [
+   {
+    "kind": "footnote",
+    "text": "27:35 TR adds “that it might be fulfilled which was spoken by the prophet: ‘They divided my garments among them, and for my clothing they cast lots;’” [see Psalms 22:18 and John 19:24]"
+   }
+  ],
+  "27:41": [
+   {
+    "kind": "footnote",
+    "text": "27:41 TR omits “the Pharisees”"
+   }
+  ],
+  "27:45": [
+   {
+    "kind": "footnote",
+    "text": "27:45 noon"
+   },
+   {
+    "kind": "footnote",
+    "text": "27:45 3:00 p.m."
+   }
+  ],
+  "27:46": [
+   {
+    "kind": "footnote",
+    "text": "27:46 TR reads “lama” instead of “lima”"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "27:46 Psalms 22:1"
+   }
+  ],
+  "28:10": [
+   {
+    "kind": "footnote",
+    "text": "28:10 The word for “brothers” here may be also correctly translated “brothers and sisters” or “siblings.”"
+   }
+  ],
+  "28:19": [
+   {
+    "kind": "footnote",
+    "text": "28:19 TR and NU add “therefore”"
+   }
+  ]
+ }
+}

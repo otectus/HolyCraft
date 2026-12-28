@@ -41,11 +41,13 @@ public record S2CMassSessionSync(
     public static S2CMassSessionSync of(MassSession session, ServerPlayer recipient) {
         MassStep step = session.currentStep();
         boolean isCelebrant = session.isCelebrant(recipient.getUUID());
-        // A step belongs to whoever is standing in that part: the celebrant to his own, and
-        // everybody else to the assembly's words and to communion taken in turn.
+        // This flag enables the screen's Confirm action. The celebrant advances even
+        // assembly responses and closes communion; gifts/readings require real fixtures.
         boolean myStep = isCelebrant
-                ? step.actor() == MassActor.CELEBRANT
-                : step.actor() == MassActor.CONGREGATION || step.actor() == MassActor.COMMUNICANT;
+                ? step.action() == MassAction.CONFIRM || step.action() == MassAction.RECEIVE_COMMUNION
+                : step.action() == MassAction.CONFIRM && step.actor() == MassActor.CONGREGATION
+                        && session.congregant(recipient.getUUID()) != null
+                        && !session.congregant(recipient.getUUID()).respondedThisStep();
 
         AltarBlockEntity altar = altarOf(session, recipient);
         boolean consecrated = altar != null && altar.isConsecrated();
@@ -107,18 +109,19 @@ public record S2CMassSessionSync(
         if (buf.readBoolean()) {
             return ended(sessionId);
         }
+        String title = buf.readUtf(256);
+        MassPhase phase = HolyCraftByteBufs.readEnumChecked(buf, MassPhase.class);
+        int index = buf.readVarInt();
+        int count = buf.readVarInt();
+        HolyCraftByteBufs.checkPosition(index, count);
         return new S2CMassSessionSync(
-                sessionId,
-                buf.readUtf(),
-                HolyCraftByteBufs.readEnumChecked(buf, MassPhase.class),
-                buf.readVarInt(),
-                buf.readVarInt(),
-                buf.readUtf(),
+                sessionId, title, phase, index, count,
+                buf.readUtf(256),
                 buf.readBoolean(),
                 buf.readBoolean(),
-                buf.readVarInt(),
+                HolyCraftByteBufs.readIntRange(buf, 0, 10000),
                 buf.readBoolean(),
-                buf.readVarInt(),
+                HolyCraftByteBufs.readIntRange(buf, 0, 64),
                 buf.readBoolean(),
                 false);
     }

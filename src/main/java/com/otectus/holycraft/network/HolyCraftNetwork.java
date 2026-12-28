@@ -13,6 +13,9 @@ import com.otectus.holycraft.network.c2s.C2SRosaryAbandon;
 import com.otectus.holycraft.network.c2s.C2SRosaryAdvance;
 import com.otectus.holycraft.network.c2s.C2SRosaryPause;
 import com.otectus.holycraft.network.c2s.C2SRosaryStart;
+import com.otectus.holycraft.network.c2s.C2SScriptureClose;
+import com.otectus.holycraft.network.c2s.C2SScriptureHeartbeat;
+import com.otectus.holycraft.network.c2s.C2SScriptureOpen;
 import com.otectus.holycraft.network.s2c.S2CDevotionCue;
 import com.otectus.holycraft.network.s2c.S2CFaithProfileSync;
 import com.otectus.holycraft.network.s2c.S2CMassSessionSync;
@@ -21,6 +24,7 @@ import com.otectus.holycraft.network.s2c.S2CPrayerSessionSync;
 import com.otectus.holycraft.network.s2c.S2CRiteCandidates;
 import com.otectus.holycraft.network.s2c.S2CRiteSessionSync;
 import com.otectus.holycraft.network.s2c.S2CRosarySessionSync;
+import com.otectus.holycraft.network.s2c.S2CScriptureSessionSync;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -35,7 +39,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  * outcomes. Server → client packets are narrow state snapshots for UI.
  */
 public final class HolyCraftNetwork {
-    public static final String PROTOCOL_VERSION = "9";
+    public static final String PROTOCOL_VERSION = "11";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(HolyCraft.MOD_ID, "main"),
@@ -151,6 +155,26 @@ public final class HolyCraftNetwork {
                 .encoder(S2CMassSessionSync::encode)
                 .decoder(S2CMassSessionSync::decode)
                 .consumerMainThread(S2CMassSessionSync::handle)
+                .add();
+        CHANNEL.messageBuilder(C2SScriptureOpen.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(C2SScriptureOpen::encode)
+                .decoder(C2SScriptureOpen::decode)
+                .consumerMainThread(C2SScriptureOpen::handle)
+                .add();
+        CHANNEL.messageBuilder(C2SScriptureHeartbeat.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(C2SScriptureHeartbeat::encode)
+                .decoder(C2SScriptureHeartbeat::decode)
+                .consumerMainThread(C2SScriptureHeartbeat::handle)
+                .add();
+        CHANNEL.messageBuilder(C2SScriptureClose.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(C2SScriptureClose::encode)
+                .decoder(C2SScriptureClose::decode)
+                .consumerMainThread(C2SScriptureClose::handle)
+                .add();
+        CHANNEL.messageBuilder(S2CScriptureSessionSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(S2CScriptureSessionSync::encode)
+                .decoder(S2CScriptureSessionSync::decode)
+                .consumerMainThread(S2CScriptureSessionSync::handle)
                 .add();
     }
 

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "code": "1TI",
+  "testament": "new",
+  "order": 54,
+  "title_key": "scripture.holycraft.book.1ti",
+  "abbreviation_key": "scripture.holycraft.book.1ti.abbr",
+  "aliases": ["1ti", "1 timothy", "1timothy", "1 ti", "1 tim", "1tim", "1 tm"],
+  "text": "holycraft:scripture/engwebp/1ti",
+  "chapters": [
+    {"verse_chars": [115, 106, 133, 129, 93, 81, 117, 62, 224, 143, 92, 108, 130, 88, 127, 178, 114, 155, 105, 106]},
+    {"verse_chars": [116, 116, 63, 75, 80, 71, 140, 102, 157, 73, 52, 98, 36, 82, 108]},
+    {"verse_chars": [83, 132, 92, 83, 95, 88, 123, 113, 54, 73, 100, 86, 124, 59, 165, 201]},
+    {"verse_chars": [147, 96, 148, 101, 56, 175, 77, 148, 53, 162, 31, 145, 72, 120, 101, 143]},
+    {"verse_chars": [83, 66, 35, 178, 121, 62, 61, 133, 89, 225, 96, 67, 153, 137, 46, 158, 119, 126, 90, 78, 162, 95, 114, 84, 105]},
+    {"verse_chars": [148, 217, 163, 148, 148, 45, 81, 59, 151, 165, 125, 156, 135, 99, 109, 135, 198, 103, 117, 135, 82]}
+  ],
+  "reading_effect": {"effect": "holycraft:temperance", "rate": 3.0, "max_ticks": 24000}
+}

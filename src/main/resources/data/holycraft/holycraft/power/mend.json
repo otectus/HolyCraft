@@ -1,0 +1,8 @@
+{
+  "title_key": "holycraft.power.mend",
+  "action": "mend",
+  "source": "grace",
+  "cost": 12,
+  "duration_ticks": 20,
+  "cooldown_ticks": 100
+}

@@ -8,6 +8,7 @@ public final class PrayerCriteria {
     public static final ObjectBlessedTrigger OBJECT_BLESSED = new ObjectBlessedTrigger();
     public static final CharitableActionTrigger CHARITABLE_ACTION = new CharitableActionTrigger();
     public static final SacramentRecordedTrigger SACRAMENT_RECORDED = new SacramentRecordedTrigger();
+    public static final ScriptureReadTrigger SCRIPTURE_READ = new ScriptureReadTrigger();
 
     public static void register() {
         CriteriaTriggers.register(PRAYER_COMPLETED);
@@ -15,6 +16,7 @@ public final class PrayerCriteria {
         CriteriaTriggers.register(OBJECT_BLESSED);
         CriteriaTriggers.register(CHARITABLE_ACTION);
         CriteriaTriggers.register(SACRAMENT_RECORDED);
+        CriteriaTriggers.register(SCRIPTURE_READ);
     }
 
     private PrayerCriteria() {

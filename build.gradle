@@ -123,6 +123,7 @@ repositories {
 }
 
 dependencies {
+    testImplementation 'junit:junit:4.13.2'
     // Specify the version of Minecraft to use.
     // Any artifact can be supplied so long as it has a "userdev" classifier artifact and is a compatible patcher artifact.
     // The "userdev" classifier will be requested and setup by ForgeGradle.
@@ -167,6 +168,7 @@ tasks.named('processResources', ProcessResources).configure {
 
 // Example for how to get properties into the manifest for reading at runtime.
 tasks.named('jar', Jar).configure {
+    from('ASSET_RIGHTS.yml') { into 'META-INF/holycraft' }
     manifest {
         attributes([
                 'Specification-Title'     : mod_id,
@@ -205,3 +207,314 @@ publishing {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
 }
+
+// Inventory sprites are native 16px pixel art. Wearable armor UV atlases (64x32)
+// and entity skins (64x64) are not inventory sprites and are intentionally outside
+// this rule, unless incorrectly assigned to a generated item's layer texture.
+def validateItemSpriteTextures = { Collection<File> resourceRoots ->
+    def failures = []
+    def parser = new groovy.json.JsonSlurper()
+    def models = [:]
+    def itemModels = new LinkedHashSet<String>()
+    def checkedTextures = new LinkedHashSet<String>()
+    def checkSprite = { File texture, String context ->
+        if (checkedTextures.add(texture.canonicalPath)) {
+            try {
+                def image = javax.imageio.ImageIO.read(texture)
+                if (image == null || image.width != 16 || image.height != 16)
+                    failures << "${context}: inventory sprite ${texture.name} must be 16x16 pixels"
+            } catch (Exception error) {
+                failures << "${context}: unreadable inventory sprite ${texture.name}: ${error.message}"
+            }
+        }
+    }
+    resourceRoots.findAll { it.isDirectory() }.each { resourceRoot ->
+        fileTree(new File(resourceRoot, 'assets')).matching { include '*/textures/item/**/*.png' }.each { texture ->
+            checkSprite(texture, 'textures/item')
+        }
+        def modelsRoot = new File(resourceRoot, 'assets/holycraft/models')
+        fileTree(modelsRoot).matching { include '**/*.json' }.each { source ->
+            def path = modelsRoot.toPath().relativize(source.toPath()).toString().replace('\\', '/')
+            def id = 'holycraft:' + path.substring(0, path.length() - 5)
+            try {
+                models[id] = parser.parse(source)
+                if (path.startsWith('item/')) itemModels.add(id)
+            } catch (Exception error) {
+                failures << "${source.name}: invalid item model JSON: ${error.message}"
+            }
+        }
+    }
+    def generatedParents = ['minecraft:item/generated', 'minecraft:item/handheld',
+                            'minecraft:item/handheld_rod', 'minecraft:builtin/generated'] as Set
+    def normalizeId = { String id -> id.contains(':') ? id : 'minecraft:' + id }
+    def resolvedModels = [:]
+    def resolveModel
+    resolveModel = { String id, Set<String> ancestors ->
+        if (generatedParents.contains(id)) return [generated: true, textures: [:], overrides: []]
+        if (!id.startsWith('holycraft:')) return [generated: false, textures: [:], overrides: []]
+        if (ancestors.contains(id)) {
+            failures << "${id}: cyclic item model parent chain"
+            return [generated: false, textures: [:], overrides: []]
+        }
+        if (resolvedModels.containsKey(id)) return resolvedModels[id]
+        def model = models[id]
+        if (!(model instanceof Map)) {
+            failures << "${id}: missing or invalid referenced item model"
+            return [generated: false, textures: [:], overrides: []]
+        }
+        def nextAncestors = new LinkedHashSet<String>(ancestors)
+        nextAncestors.add(id)
+        def parent = model.parent instanceof String
+                ? resolveModel(normalizeId(model.parent), nextAncestors)
+                : [generated: false, textures: [:], overrides: []]
+        def textures = new LinkedHashMap(parent.textures)
+        if (model.textures instanceof Map) textures.putAll(model.textures)
+        def overrides = new ArrayList(parent.overrides)
+        if (model.overrides instanceof List) model.overrides.each { override ->
+            if (override instanceof Map && override.model instanceof String)
+                overrides.add(normalizeId(override.model))
+        }
+        def resolved = [generated: parent.generated, textures: textures, overrides: overrides]
+        resolvedModels[id] = resolved
+        return resolved
+    }
+    def visited = new LinkedHashSet<String>()
+    def inspectModel
+    inspectModel = { String id ->
+        if (!id.startsWith('holycraft:') || !visited.add(id)) return
+        def model = resolveModel(id, new LinkedHashSet<String>())
+        if (model.generated) model.textures.each { layer, originalTexture ->
+            if (layer ==~ /layer\d+/) {
+                def texture = originalTexture
+                def aliases = new LinkedHashSet<String>()
+                while (texture instanceof String && texture.startsWith('#')) {
+                    def alias = texture.substring(1)
+                    if (!aliases.add(alias)) { texture = null; break }
+                    texture = model.textures[alias]
+                }
+                if (!(texture instanceof String)) {
+                    failures << "${id}: unresolved or cyclic texture alias for ${layer}"
+                } else if (texture.startsWith('holycraft:')) {
+                    def relative = 'assets/holycraft/textures/' + texture.substring(10) + '.png'
+                    def files = resourceRoots.collect { new File(it, relative) }.findAll { it.isFile() }
+                    if (files.empty) failures << "${id}: missing ${layer} texture ${texture}"
+                    files.each { checkSprite(it, "${id} ${layer}") }
+                }
+            }
+        }
+        model.overrides.each { inspectModel(it) }
+    }
+    itemModels.each { inspectModel(it) }
+    return failures.unique()
+}
+
+// Validate hand-authored content as part of every build; runData also runs this task.
+tasks.register('validateResources') {
+    group = 'verification'
+    description = 'Validates JSON, localizations, and model/texture references in shipped resources.'
+    inputs.dir('src/main/resources')
+    inputs.files(fileTree('src/generated/resources'))
+    doLast {
+        def root = file('src/main/resources')
+        def parser = new groovy.json.JsonSlurper()
+        def language = parser.parse(new File(root, 'assets/holycraft/lang/en_us.json'))
+        def failures = []
+        def inspect
+        inspect = { value, File source ->
+            if (value instanceof Map) {
+                value.each { key, entry ->
+                    if ((key.endsWith('_key') || key == 'translate') && entry instanceof String && !entry.isBlank()
+                            && !language.containsKey(entry)) failures << "${source.name}: missing localization ${entry}"
+                    if ((key == 'model' || (key == 'parent' && source.path.contains('models')))
+                            && entry instanceof String && entry.startsWith('holycraft:')
+                            && !new File(root, 'assets/holycraft/models/' + entry.substring(10) + '.json').exists())
+                        failures << "${source.name}: missing model ${entry}"
+                    if (key == 'textures' && entry instanceof Map) entry.values().each { texture ->
+                        if (texture instanceof String && texture.startsWith('holycraft:')
+                                && !new File(root, 'assets/holycraft/textures/' + texture.substring(10) + '.png').exists())
+                            failures << "${source.name}: missing texture ${texture}"
+                    }
+                    inspect(entry, source)
+                }
+            } else if (value instanceof List) value.each { inspect(it, source) }
+        }
+        fileTree(root).matching { include '**/*.json' }.each { source ->
+            try { inspect(parser.parse(source), source) }
+            catch (Exception error) { failures << "${source.name}: ${error.message}" }
+        }
+        fileTree('src/main/java/com/otectus/holycraft').matching { include '**/*.java'; exclude 'gametest/**' }.each { source ->
+            def keys = source.getText('UTF-8') =~ /Component\.translatable\(\s*"([^"]+)"\s*[,)]/
+            keys.each { match ->
+                def key = match[1]
+                if (key.contains('.holycraft.') || key.startsWith('holycraft.')) {
+                    if (!language.containsKey(key)) failures << "${source.name}: missing localization ${key}"
+                }
+            }
+        }
+        fileTree(new File(root, 'assets/holycraft/textures')).matching { include '**/*.png' }.each { source ->
+            def decoded = javax.imageio.ImageIO.read(source)
+            if (decoded == null || decoded.width < 1 || decoded.height < 1
+                    || (decoded.width & (decoded.width - 1)) != 0 || (decoded.height & (decoded.height - 1)) != 0)
+                failures << "${source.name}: texture must be a readable PNG with power-of-two dimensions"
+        }
+        // Scripture: every book's text resolves, registry and text agree on chapters and verses,
+        // no USFM backslash survives conversion, and every text file stays under 1 MB.
+        def scriptureBooks = new File(root, 'data/holycraft/holycraft/scripture_book')
+        def scriptureVerses = 0
+        if (scriptureBooks.isDirectory()) scriptureBooks.eachFileMatch(~/.*\.json/) { source ->
+            def book
+            try { book = parser.parse(source, 'UTF-8') }
+            catch (Exception error) { failures << "${source.name}: ${error.message}"; return }
+            def id = book.text instanceof String && book.text.contains(':') ? book.text.split(':', 2) : null
+            def textFile = id == null ? null : new File(root, "assets/${id[0]}/${id[1]}.json")
+            if (textFile == null || !textFile.isFile()) {
+                failures << "${source.name}: scripture text ${book.text} does not resolve to a file"
+                return
+            }
+            if (textFile.length() >= 1024 * 1024) failures << "${textFile.name}: scripture text must stay under 1 MB"
+            def chapters = parser.parse(textFile, 'UTF-8').chapters
+            def expected = book.chapters instanceof List ? book.chapters : []
+            if (!(chapters instanceof List) || chapters.size() != expected.size()) {
+                failures << "${source.name}: ${expected.size()} registry chapters but ${chapters instanceof List ? chapters.size() : 0} in ${textFile.name}"
+                return
+            }
+            chapters.eachWithIndex { chapter, index ->
+                def verses = 0
+                (chapter.blocks ?: []).each { block ->
+                    if (block.t instanceof String && block.t.contains('\\'))
+                        failures << "${textFile.name} ${index + 1}: backslash in ${block.type} text"
+                    (block.runs ?: []).each { run ->
+                        if (run.v != null) verses++
+                        if (!(run.t instanceof String) || run.t.contains('\\'))
+                            failures << "${textFile.name} ${index + 1}: missing text or backslash in verse ${run.v}"
+                    }
+                }
+                def registered = expected[index].verse_chars instanceof List ? expected[index].verse_chars.size() : -1
+                if (verses != registered)
+                    failures << "${source.name} ${index + 1}: ${registered} registry verses but ${verses} in ${textFile.name}"
+                scriptureVerses += verses
+            }
+        }
+        failures.addAll(validateItemSpriteTextures([root, file('src/generated/resources')]))
+        if (!failures.empty) throw new GradleException(failures.unique().join('\n'))
+        logger.lifecycle("Validated JSON, localization keys, model/texture references, PNG dimensions, 16x16 inventory sprites, and ${scriptureVerses} scripture verses.")
+    }
+}
+tasks.named('check').configure { dependsOn 'validateResources' }
+tasks.matching { it.name == 'runData' }.configureEach { dependsOn 'validateResources' }
+
+// Negative fixtures exercise the actual build validator, so an accidentally relaxed
+// size check or skipped inherited/override layer cannot silently pass a future build.
+tasks.register('testTextureValidation') {
+    group = 'verification'
+    description = 'Regression-tests the 16x16 item-sprite policy and armor/entity atlas exemptions.'
+    doLast {
+        def fixtureParent = new File(temporaryDir, 'resources')
+        fixtureParent.mkdirs()
+        def fixture = { String name ->
+            java.nio.file.Files.createTempDirectory(fixtureParent.toPath(), name + '-').toFile()
+        }
+        def png = { File root, String texture, int width, int height, String namespace = 'holycraft' ->
+            def output = new File(root, 'assets/' + namespace + '/textures/' + texture + '.png')
+            output.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(width, height,
+                    java.awt.image.BufferedImage.TYPE_INT_ARGB), 'png', output)
+        }
+        def model = { File root, String path, Map data ->
+            def output = new File(root, 'assets/holycraft/models/' + path + '.json')
+            output.parentFile.mkdirs()
+            output.setText(groovy.json.JsonOutput.toJson(data), 'UTF-8')
+        }
+        def expect = { String name, List<File> roots, boolean shouldPass ->
+            def errors = validateItemSpriteTextures(roots)
+            if (shouldPass != errors.empty)
+                throw new GradleException("Texture-policy regression ${name}: ${errors ?: 'invalid fixture was accepted'}")
+        }
+
+        def valid = fixture('native-sprites-and-atlases')
+        png(valid, 'item/medal', 16, 16)
+        png(valid, 'models/armor/chasuble_white_layer_1', 64, 32)
+        png(valid, 'entity/clergy_npc', 64, 64)
+        model(valid, 'item/medal', [parent: 'minecraft:item/generated', textures: [layer0: 'holycraft:item/medal']])
+        expect('native sprites and UV atlases', [valid], true)
+
+        def loose = fixture('unreferenced-oversized-sprite')
+        png(loose, 'item/unreferenced', 32, 32)
+        expect('unreferenced 32px icon', [loose], false)
+
+        def rectangular = fixture('rectangular-sprite')
+        png(rectangular, 'item/strip', 16, 32)
+        expect('rectangular sprite', [rectangular], false)
+
+        def foreign = fixture('other-namespace-sprite')
+        png(foreign, 'item/overridden', 32, 32, 'minecraft')
+        expect('distributed sprite in another namespace', [foreign], false)
+
+        def indirect = fixture('inherited-layer')
+        png(indirect, 'gui/sprite', 16, 16)
+        model(indirect, 'shared/held_base', [parent: 'minecraft:item/handheld', textures: [layer0: '#sprite']])
+        model(indirect, 'item/held', [parent: 'holycraft:shared/held_base', textures: [sprite: 'holycraft:gui/sprite']])
+        expect('inherited layer and alias at native size', [indirect], true)
+        png(indirect, 'gui/sprite', 32, 32)
+        expect('oversized inherited layer outside textures/item', [indirect], false)
+
+        def overridden = fixture('outside-item-override')
+        png(overridden, 'item/base', 16, 16)
+        png(overridden, 'gui/variant', 64, 64)
+        model(overridden, 'item/base', [parent: 'minecraft:item/generated', textures: [layer0: 'holycraft:item/base'],
+                overrides: [[predicate: ['holycraft:contents': 1], model: 'holycraft:variants/filled']]])
+        model(overridden, 'variants/filled', [parent: 'minecraft:item/handheld', textures: [layer0: 'holycraft:gui/variant']])
+        expect('override target outside models/item', [overridden], false)
+
+        def generated = fixture('generated-resource-root')
+        png(generated, 'item/generated', 32, 32)
+        expect('generated-resource oversized sprite', [valid, generated], false)
+
+        def incorrectAtlas = fixture('atlas-used-as-item')
+        png(incorrectAtlas, 'models/armor/mitre_white_layer_1', 64, 32)
+        model(incorrectAtlas, 'item/mitre', [parent: 'minecraft:item/generated',
+                textures: [layer0: 'holycraft:models/armor/mitre_white_layer_1']])
+        expect('armor atlas incorrectly assigned as inventory layer', [incorrectAtlas], false)
+        logger.lifecycle('Passed 9 texture-policy regressions, including inherited layers, overrides, generated resources, and atlas exemptions.')
+    }
+}
+tasks.named('check').configure { dependsOn 'testTextureValidation' }
+// Keep the dedicated development console usable for reload, save-all, and stop.
+tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
+
+// The ledger intentionally uses a portable YAML subset: flat entries with quoted strings.
+tasks.register('validateAssetRights') {
+    group = 'verification'
+    description = 'Validates rights-ledger syntax, provenance fields, and public-domain evidence.'
+    inputs.file('ASSET_RIGHTS.yml')
+    doLast {
+        def parser = new groovy.json.JsonSlurper()
+        def entries = []
+        def entry = null
+        file('ASSET_RIGHTS.yml').readLines('UTF-8').eachWithIndex { original, index ->
+            def line = original.replace('\uFEFF', '')
+            if (!line.trim().empty && !line.trim().startsWith('#')) {
+                def match = line =~ /^(?:- |  )([a-z_]+): ("(?:[^"\\]|\\.)*")\s*$/
+                if (!match.matches()) throw new GradleException("ASSET_RIGHTS.yml:${index + 1}: use a flat field with a double-quoted string")
+                if (line.startsWith('- ')) { entry = [:]; entries << entry }
+                if (entry == null) throw new GradleException("ASSET_RIGHTS.yml:${index + 1}: field outside an entry")
+                def key = match[0][1]
+                if (entry.containsKey(key)) throw new GradleException("ASSET_RIGHTS.yml:${index + 1}: duplicate field ${key}")
+                entry[key] = parser.parseText(match[0][2])
+            }
+        }
+        entries.eachWithIndex { item, index ->
+            if (!(item.asset || item.text) || !item.source_type)
+                throw new GradleException("Rights entry ${index + 1}: subject and source_type required")
+            if (item.source_type.startsWith('public-domain')) {
+                ['source', 'edition_section', 'verified', 'rights_basis'].each { field ->
+                    if (!item[field]) throw new GradleException("Rights entry ${index + 1}: missing ${field}")
+                }
+            }
+        }
+        if (entries.empty) throw new GradleException('The asset ledger is empty')
+        logger.lifecycle("Validated ${entries.size()} asset/text rights entries.")
+    }
+}
+tasks.named('check').configure { dependsOn 'validateAssetRights' }
+tasks.matching { it.name == 'runData' }.configureEach { dependsOn 'validateAssetRights' }

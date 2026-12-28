@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "code": "SNG",
+  "testament": "old",
+  "order": 22,
+  "title_key": "scripture.holycraft.book.sng",
+  "abbreviation_key": "scripture.holycraft.book.sng.abbr",
+  "aliases": ["sng", "song of songs", "songofsongs", "song of solomon", "songofsolomon", "song", "sos", "canticles", "cant"],
+  "text": "holycraft:scripture/engwebp/sng",
+  "chapters": [
+    {"verse_chars": [38, 79, 95, 175, 92, 172, 164, 128, 62, 73, 55, 64, 67, 77, 86, 78, 55]},
+    {"verse_chars": [44, 57, 157, 61, 75, 58, 137, 88, 133, 84, 57, 118, 138, 167, 100, 61, 127]},
+    {"verse_chars": [87, 146, 83, 190, 136, 136, 92, 115, 59, 140, 172]},
+    {"verse_chars": [167, 138, 119, 119, 87, 112, 55, 173, 125, 143, 138, 80, 93, 118, 75, 153]},
+    {"verse_chars": [212, 208, 99, 81, 117, 169, 125, 104, 145, 58, 69, 86, 108, 100, 120, 117]},
+    {"verse_chars": [114, 119, 70, 90, 123, 132, 64, 69, 219, 115, 141, 70, 139]},
+    {"verse_chars": [138, 115, 60, 166, 106, 58, 68, 158, 121, 42, 74, 158, 134]},
+    {"verse_chars": [148, 147, 69, 95, 172, 168, 143, 114, 115, 88, 136, 104, 80, 83]}
+  ],
+  "reading_effect": {"effect": "minecraft:luck", "rate": 3.0, "max_ticks": 12000}
+}

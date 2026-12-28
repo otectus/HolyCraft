@@ -40,8 +40,7 @@ public record BlessingRecord(
     private static final String KEY_DIMENSION = "Dimension";
 
     public static boolean isBlessed(ItemStack stack) {
-        CompoundTag tag = stack.getTagElement(TAG);
-        return tag != null && tag.contains(KEY_RITE);
+        return read(stack).isPresent();
     }
 
     public static Optional<BlessingRecord> read(ItemStack stack) {
@@ -50,7 +49,9 @@ public record BlessingRecord(
             return Optional.empty();
         }
         ResourceLocation rite = ResourceLocation.tryParse(tag.getString(KEY_RITE));
-        if (rite == null) {
+        if (rite == null || tag.getInt(KEY_SCHEMA_VERSION) != CURRENT_SCHEMA_VERSION
+                || tag.getString(KEY_AUTHORITY).isBlank()
+                || ResourceLocation.tryParse(tag.getString(KEY_DIMENSION)) == null) {
             return Optional.empty();
         }
         return Optional.of(new BlessingRecord(

@@ -62,6 +62,10 @@ public class BaptismCandidateScreen extends Screen {
     private final Set<UUID> sponsorIds = new LinkedHashSet<>();
 
     private int selected;
+    private int firstVisible;
+    private int rowTop = 92;
+    private int rowHeight;
+    private int visibleRows;
     private Button beginButton;
 
     public BaptismCandidateScreen() {
@@ -77,20 +81,31 @@ public class BaptismCandidateScreen extends Screen {
                         b -> this.begin())
                 .bounds(this.width / 2 - 100, this.height - 28, 200, 20)
                 .build();
-        this.beginButton.active = !this.candidates.isEmpty();
+        this.refreshBegin();
         this.addRenderableWidget(this.beginButton);
         this.setInitialFocus(this.beginButton);
     }
 
+    private void refreshBegin() {
+        this.beginButton.active = !this.candidates.isEmpty()
+                && (!this.needsCoCandidate || this.candidates.size() >= 2)
+                && (this.firstChosen == null || !this.firstChosen.equals(this.candidates.get(this.selected).id()));
+        this.beginButton.setMessage(Component.translatable(this.needsCoCandidate
+                ? (this.firstChosen == null ? "holycraft.screen.candidates.choose_first" : "holycraft.screen.candidates.choose_second")
+                : "holycraft.screen.candidates.begin"));
+    }
+
     private void begin() {
         S2CRiteCandidates offered = ClientRiteState.lastCandidates();
-        if (offered == null || this.candidates.isEmpty()) {
+        if (offered == null || this.candidates.isEmpty() || !this.beginButton.active) {
             return;
         }
         UUID chosen = this.candidates.get(this.selected).id();
         if (this.needsCoCandidate) {
             if (this.firstChosen == null) {
                 this.firstChosen = chosen;
+                this.selected = (this.selected + 1) % this.candidates.size();
+                this.refreshBegin();
                 return;
             }
             if (this.firstChosen.equals(chosen)) {
@@ -115,18 +130,25 @@ public class BaptismCandidateScreen extends Screen {
         if (!this.candidates.isEmpty()) {
             if (keyCode == 265) {
                 this.selected = (this.selected - 1 + this.candidates.size()) % this.candidates.size();
+                this.refreshBegin();
                 return true;
             }
             if (keyCode == 264) {
                 this.selected = (this.selected + 1) % this.candidates.size();
+                this.refreshBegin();
                 return true;
             }
             // Space marks the highlighted player as a sponsor, and marks them off again.
             if (keyCode == 32) {
                 UUID marked = this.candidates.get(this.selected).id();
-                if (!this.sponsorIds.remove(marked)) {
+                if (!this.sponsorIds.remove(marked) && this.sponsorIds.size() < 8) {
                     this.sponsorIds.add(marked);
                 }
+                return true;
+            }
+            if (keyCode == 259 && this.firstChosen != null) {
+                this.firstChosen = null;
+                this.refreshBegin();
                 return true;
             }
             if (keyCode == 257 || keyCode == 335) {
@@ -160,11 +182,18 @@ public class BaptismCandidateScreen extends Screen {
 
         int paneX = 20;
         int y = 36;
-        guiGraphics.drawString(this.font,
+        guiGraphics.drawWordWrap(this.font,
                 Component.translatable("holycraft.screen.candidates.instructions")
                         .copy().withStyle(ChatFormatting.GRAY),
-                paneX, y, 0xAAAAAA);
-        y += 18;
+                paneX, y, this.width - 40, 0xAAAAAA);
+        y += 24;
+        if (this.firstChosen != null) {
+            String name = this.candidates.stream().filter(candidate -> candidate.id().equals(this.firstChosen))
+                    .map(S2CRiteCandidates.Candidate::name).findFirst().orElse("");
+            guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.screen.candidates.first", name),
+                    paneX, y, this.width - 40, 0xFFD700);
+        }
+        y = this.rowTop;
 
         if (this.candidates.isEmpty()) {
             guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.candidates.none"),
@@ -173,8 +202,11 @@ public class BaptismCandidateScreen extends Screen {
         }
 
         boolean large = HolyCraftClientConfig.LARGE_TEXT_MODE.get();
-        int rowHeight = large ? this.font.lineHeight * 2 : this.font.lineHeight + 4;
-        for (int index = 0; index < this.candidates.size(); index++) {
+        this.rowHeight = large ? this.font.lineHeight * 2 : this.font.lineHeight + 4;
+        this.visibleRows = Math.max(1, (this.height - 40 - this.rowTop) / this.rowHeight);
+        if (this.selected < this.firstVisible) this.firstVisible = this.selected;
+        if (this.selected >= this.firstVisible + this.visibleRows) this.firstVisible = this.selected - this.visibleRows + 1;
+        for (int index = this.firstVisible; index < Math.min(this.candidates.size(), this.firstVisible + this.visibleRows); index++) {
             boolean isSelected = index == this.selected;
             S2CRiteCandidates.Candidate candidate = this.candidates.get(index);
             Component row = Component.literal((isSelected ? SELECTED_MARKER : "  ")
@@ -192,6 +224,21 @@ public class BaptismCandidateScreen extends Screen {
             }
             y += rowHeight;
         }
+    }
+
+    @Override public boolean mouseClicked(double x, double y, int button) {
+        if (button == 0 && x >= 20 && x < this.width - 20 && y >= this.rowTop && y < this.height - 40 && this.rowHeight > 0) {
+            int row = this.firstVisible + (int) (y - this.rowTop) / this.rowHeight;
+            if (row < this.candidates.size()) { this.selected = row; this.refreshBegin(); return true; }
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override public boolean mouseScrolled(double x, double y, double delta) {
+        if (this.candidates.isEmpty()) return false;
+        this.selected = Math.max(0, Math.min(this.candidates.size() - 1, this.selected - (int) Math.signum(delta)));
+        this.refreshBegin();
+        return true;
     }
 
     /**

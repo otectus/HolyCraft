@@ -1,0 +1,66 @@
+{
+ "book": "holycraft:eph",
+ "source": "79-EPHengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:18": [
+   {
+    "kind": "footnote",
+    "text": "1:18 TR reads “understanding” instead of “hearts”"
+   }
+  ],
+  "3:9": [
+   {
+    "kind": "footnote",
+    "text": "3:9 TR reads “fellowship” instead of “administration”"
+   }
+  ],
+  "4:8": [
+   {
+    "kind": "cross_reference",
+    "text": "4:8 Psalms 68:18"
+   }
+  ],
+  "4:11": [
+   {
+    "kind": "footnote",
+    "text": "4:11 or, pastors"
+   }
+  ],
+  "4:26": [
+   {
+    "kind": "cross_reference",
+    "text": "4:26 Psalms 4:4"
+   }
+  ],
+  "4:27": [
+   {
+    "kind": "footnote",
+    "text": "4:27 or, opportunity"
+   }
+  ],
+  "5:31": [
+   {
+    "kind": "cross_reference",
+    "text": "5:31 Genesis 2:24"
+   }
+  ],
+  "6:3": [
+   {
+    "kind": "cross_reference",
+    "text": "6:3 Deuteronomy 5:16"
+   }
+  ],
+  "6:17": [
+   {
+    "kind": "footnote",
+    "text": "6:17 from the Greek “ῥῆμα” (rhema), which means “spoken word”"
+   }
+  ]
+ }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "holycraft:first_chapter",
+  "display": {
+    "icon": {
+      "item": "holycraft:holy_bible"
+    },
+    "title": {
+      "translate": "advancements.holycraft.psalter_complete.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.psalter_complete.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "read_the_psalms": {
+      "trigger": "holycraft:scripture_read",
+      "conditions": {
+        "book": "holycraft:psa",
+        "book_complete": true
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "code": "ZEP",
+  "testament": "old",
+  "order": 36,
+  "title_key": "scripture.holycraft.book.zep",
+  "abbreviation_key": "scripture.holycraft.book.zep.abbr",
+  "aliases": ["zep", "zephaniah", "zeph", "zp"],
+  "text": "holycraft:scripture/engwebp/zep",
+  "chapters": [
+    {"verse_chars": [175, 82, 200, 183, 121, 113, 148, 151, 121, 152, 125, 205, 174, 137, 145, 93, 179, 243]},
+    {"verse_chars": [79, 158, 173, 121, 189, 81, 201, 164, 295, 132, 161, 50, 126, 245, 239]},
+    {"verse_chars": [63, 120, 111, 126, 149, 199, 189, 285, 125, 112, 230, 102, 183, 102, 154, 97, 165, 108, 212, 203]}
+  ],
+  "reading_effect": {"effect": "holycraft:zeal", "rate": 3.0, "max_ticks": 24000}
+}

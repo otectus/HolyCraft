@@ -16,8 +16,8 @@ public final class HolyCraftCodecs {
     /** A string codec that rejects blank values with a useful error message. */
     public static Codec<String> nonBlankString(String fieldDescription) {
         return Codec.STRING.comapFlatMap(
-                value -> value.isBlank()
-                        ? DataResult.error(() -> fieldDescription + " must not be blank")
+                value -> value.isBlank() || value.length() > 256
+                        ? DataResult.error(() -> fieldDescription + " must contain 1 to 256 characters")
                         : DataResult.success(value),
                 Function.identity());
     }

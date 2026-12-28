@@ -1,4 +1,5 @@
 package com.otectus.holycraft.network.s2c;
+import com.otectus.holycraft.network.HolyCraftByteBufs;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,7 +38,10 @@ public record S2CRiteCandidates(ResourceLocation riteId, BlockPos fixturePos, Li
     public static S2CRiteCandidates decode(FriendlyByteBuf buf) {
         ResourceLocation riteId = buf.readResourceLocation();
         BlockPos fixturePos = buf.readBlockPos();
-        List<Candidate> candidates = buf.readList(data -> new Candidate(data.readUUID(), data.readUtf()));
+        List<Candidate> candidates = HolyCraftByteBufs.readListBounded(buf, 256,
+                data -> new Candidate(data.readUUID(), data.readUtf(16)));
+        if (candidates.stream().map(Candidate::id).distinct().count() != candidates.size())
+            throw new io.netty.handler.codec.DecoderException("Duplicate candidate");
         boolean needsCoCandidate = buf.readBoolean();
         return new S2CRiteCandidates(riteId, fixturePos, candidates, needsCoCandidate);
     }

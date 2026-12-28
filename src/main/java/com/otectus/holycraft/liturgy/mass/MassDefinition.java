@@ -56,10 +56,16 @@ public record MassDefinition(
             HolyCraftCodecs.validate(RAW_CODEC, MassDefinition::check);
 
     private static DataResult<MassDefinition> check(MassDefinition definition) {
+        if (definition.schemaVersion() != CURRENT_SCHEMA_VERSION) {
+            return DataResult.error(() -> "unsupported liturgy schema_version");
+        }
         List<MassPhase> present = definition.phases().stream().map(MassPhaseSpec::phase).toList();
         if (!present.equals(REQUIRED_PHASES)) {
             return DataResult.error(() -> "a celebration must describe every phase but the gathering, "
                     + "exactly once each and in their canonical order");
+        }
+        if (definition.totalSteps() > 256) {
+            return DataResult.error(() -> "a celebration may contain at most 256 steps");
         }
 
         Set<String> seenIds = new HashSet<>();
@@ -113,8 +119,8 @@ public record MassDefinition(
             return concludeOnce;
         }
 
-        if (definition.maximumDistance() <= 0) {
-            return DataResult.error(() -> "maximum_distance must be greater than 0");
+        if (definition.maximumDistance() <= 0 || definition.maximumDistance() > 64) {
+            return DataResult.error(() -> "maximum_distance must be between 1 and 64 blocks");
         }
 
         return DataResult.success(definition);

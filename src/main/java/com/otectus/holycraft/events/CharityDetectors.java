@@ -23,11 +23,13 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = HolyCraft.MOD_ID)
 public final class CharityDetectors {
+    private static final java.util.Map<java.util.UUID, CureObservation> PENDING_CURES = new java.util.HashMap<>();
+    private record CureObservation(ZombieVillager target, java.util.Map<java.util.UUID, ServerPlayer> actors) {}
 
     /** Sneak-using an edible item on another player hands one of it over. */
     @SubscribeEvent
     public static void onShareFood(PlayerInteractEvent.EntityInteract event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND || event.getLevel().isClientSide) {
+        if (event.isCanceled() || event.getHand() != InteractionHand.MAIN_HAND || event.getLevel().isClientSide) {
             return;
         }
         if (!(event.getEntity() instanceof ServerPlayer actor)
@@ -38,15 +40,25 @@ public final class CharityDetectors {
         if (!actor.isShiftKeyDown()) {
             return;
         }
+        if (!actor.isAlive() || actor.isSpectator() || !recipient.isAlive() || recipient.isSpectator()
+                || actor.level() != recipient.level() || actor.distanceToSqr(recipient) > 36) return;
         ItemStack held = event.getItemStack();
         if (held.isEmpty() || !held.isEdible()) {
+            return;
+        }
+        if (!recipient.isShiftKeyDown()) {
+            actor.displayClientMessage(net.minecraft.network.chat.Component.translatable("holycraft.charity.consent"), true);
             return;
         }
 
         ItemStack given = held.split(1);
         if (!recipient.getInventory().add(given)) {
-            // A full inventory does not cancel the gift; it lands at the recipient's feet.
-            recipient.drop(given, false);
+            // One item either fits or remains in given. Return the remainder before recording anything.
+            held.grow(given.getCount());
+            actor.displayClientMessage(net.minecraft.network.chat.Component.translatable("holycraft.charity.full"), true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+            return;
         }
         recipient.level().playSound(null, recipient.getX(), recipient.getY(), recipient.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6F, 1.0F);
@@ -62,11 +74,15 @@ public final class CharityDetectors {
      */
     @SubscribeEvent
     public static void onTendTheAfflicted(PlayerInteractEvent.EntityInteract event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND || event.getLevel().isClientSide) {
+        if (event.isCanceled() || event.getHand() != InteractionHand.MAIN_HAND || event.getLevel().isClientSide) {
             return;
         }
         if (!(event.getEntity() instanceof ServerPlayer actor)
                 || !(event.getTarget() instanceof ZombieVillager afflicted)) {
+            return;
+        }
+        if (!actor.isAlive() || actor.isSpectator() || actor.hasDisconnected()
+                || actor.level() != afflicted.level() || actor.distanceToSqr(afflicted) > 36) {
             return;
         }
         if (!afflicted.hasEffect(MobEffects.WEAKNESS) || afflicted.isConverting()) {
@@ -76,8 +92,37 @@ public final class CharityDetectors {
             return;
         }
 
-        CharityActions.record(actor, CharityActionIds.TEND_THE_AFFLICTED, afflicted);
+        // More than one intent can arrive before vanilla starts converting. Keep each
+        // potential actor until vanilla's own conversion attribution settles the result.
+        PENDING_CURES.computeIfAbsent(afflicted.getUUID(),
+                id -> new CureObservation(afflicted, new java.util.HashMap<>()))
+                .actors().put(actor.getUUID(), actor);
     }
+
+    /** Observe vanilla's completed interaction, not the pre-interaction intent event. */
+    @SubscribeEvent
+    public static void verifyCures(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        var observations = java.util.List.copyOf(PENDING_CURES.values());
+        PENDING_CURES.clear();
+        for (var observation : observations) {
+            if (!observation.target().isAlive() || !observation.target().isConverting()) continue;
+            // Minecraft 1.20.1 keeps conversionStarter private and exposes it in the
+            // entity's additional save data as ConversionPlayer. This temporary tag is
+            // discarded immediately; it is never persisted or logged by HolyCraft.
+            net.minecraft.nbt.CompoundTag conversion = new net.minecraft.nbt.CompoundTag();
+            observation.target().addAdditionalSaveData(conversion);
+            if (!conversion.hasUUID("ConversionPlayer")) continue;
+            ServerPlayer actor = observation.actors().get(conversion.getUUID("ConversionPlayer"));
+            if (actor != null && actor.isAlive() && !actor.isSpectator() && !actor.hasDisconnected()
+                    && actor.level() == observation.target().level()) {
+                CharityActions.record(actor, CharityActionIds.TEND_THE_AFFLICTED, observation.target());
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void clearPending(net.minecraftforge.event.server.ServerStoppedEvent event) { PENDING_CURES.clear(); }
 
     private CharityDetectors() {
     }

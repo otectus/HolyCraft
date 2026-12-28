@@ -3,6 +3,7 @@ package com.otectus.holycraft.registry;
 import com.otectus.holycraft.HolyCraft;
 import com.otectus.holycraft.faith.sacramental.EmptyVesselItem;
 import com.otectus.holycraft.faith.sacramental.HandCrucifixItem;
+import com.otectus.holycraft.faith.sacramental.HolyBibleItem;
 import com.otectus.holycraft.faith.sacramental.MedalItem;
 import com.otectus.holycraft.faith.sacramental.IncenseItem;
 import com.otectus.holycraft.faith.sacramental.RosaryItem;
@@ -19,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
@@ -31,6 +33,10 @@ public final class ModItems {
     public static final RegistryObject<Item> ROSARY = ITEMS.register("rosary",
             () -> new RosaryItem(new Item.Properties().stacksTo(1)));
 
+    /** The World English Bible, read through its own screens; the ribbon lives in its NBT. */
+    public static final RegistryObject<Item> HOLY_BIBLE = ITEMS.register("holy_bible",
+            () -> new HolyBibleItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
     /** One item id for both crucifix blocks: a wall gets the hanging one, the floor the standing one. */
     public static final RegistryObject<Item> CRUCIFIX = ITEMS.register("crucifix",
             () -> new StandingAndWallBlockItem(ModBlocks.CRUCIFIX.get(), ModBlocks.WALL_CRUCIFIX.get(),
@@ -41,6 +47,9 @@ public final class ModItems {
 
     public static final RegistryObject<Item> MEDAL = ITEMS.register("medal",
             () -> new MedalItem(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> RELIC_MEMORIAL = ITEMS.register("relic_fragment",
+            () -> new com.otectus.holycraft.faith.sacramental.RelicMemorialItem(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Item> PRAYER_CANDLE = ITEMS.register("prayer_candle",
             () -> new BlockItem(ModBlocks.PRAYER_CANDLE.get(), new Item.Properties()));

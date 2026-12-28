@@ -67,6 +67,7 @@ public class HolyCraftWorldData extends SavedData {
     }
 
     public static HolyCraftWorldData load(CompoundTag tag) {
+        tag = tag.copy();
         HolyCraftWorldData data = new HolyCraftWorldData();
         int stored = tag.contains(KEY_SCHEMA_VERSION, Tag.TAG_INT) ? tag.getInt(KEY_SCHEMA_VERSION) : 0;
 
@@ -87,6 +88,7 @@ public class HolyCraftWorldData extends SavedData {
                 HolyCraft.LOGGER.warn("Dropped an unreadable church site entry from {}.", NAME);
                 continue;
             }
+            site.get().setStructureStatus(ChurchStructureStatus.NEEDS_REVALIDATION);
             data.index(site.get());
         }
 
@@ -109,7 +111,7 @@ public class HolyCraftWorldData extends SavedData {
      * the version below it; the switch falls through so a very old file walks every step.
      */
     private static void migrate(CompoundTag tag, int from) {
-        for (int version = from; version < CURRENT_SCHEMA_VERSION; version++) {
+        for (int version = Math.max(0, from); version < CURRENT_SCHEMA_VERSION; version++) {
             switch (version) {
                 // Schema 1 is the first shape there is; nothing precedes it to migrate from.
                 default -> {
@@ -119,7 +121,7 @@ public class HolyCraftWorldData extends SavedData {
     }
 
     public Collection<ChurchSite> sites() {
-        return this.sites.values();
+        return List.copyOf(this.sites.values());
     }
 
     public Optional<ChurchSite> site(UUID id) {
@@ -195,6 +197,14 @@ public class HolyCraftWorldData extends SavedData {
     }
 
     private void index(ChurchSite site) {
+        ChurchSite previous = this.sites.get(site.id());
+        if (previous != null) {
+            List<UUID> previousIds = this.byDimension.get(previous.dimension());
+            if (previousIds != null) {
+                previousIds.removeIf(site.id()::equals);
+                if (previousIds.isEmpty()) this.byDimension.remove(previous.dimension());
+            }
+        }
         this.sites.put(site.id(), site);
         this.byDimension.computeIfAbsent(site.dimension(), key -> new ArrayList<>()).add(site.id());
     }

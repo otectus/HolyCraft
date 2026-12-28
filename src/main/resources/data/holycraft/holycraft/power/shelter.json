@@ -1,0 +1,9 @@
+{
+  "title_key": "holycraft.power.shelter",
+  "action": "shelter",
+  "source": "grace",
+  "cost": 20,
+  "duration_ticks": 600,
+  "cooldown_ticks": 600,
+  "focus_tag": "holycraft:relic_focus"
+}

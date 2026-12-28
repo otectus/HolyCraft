@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "holycraft:hand_crucifix",
+    "holycraft:medal",
+    "holycraft:rosary",
+    "holycraft:holy_bible",
+    "holycraft:relic_fragment"
+  ]
+}

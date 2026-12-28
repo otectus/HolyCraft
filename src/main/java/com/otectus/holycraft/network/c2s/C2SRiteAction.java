@@ -12,15 +12,22 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /** Intent packet: "about the rite I am in, I confirm / I decline / I withdraw." */
-public record C2SRiteAction(UUID sessionId, RiteClientAction action) {
+public record C2SRiteAction(UUID sessionId, RiteClientAction action, int expectedStepIndex) {
 
     public static void encode(C2SRiteAction message, FriendlyByteBuf buf) {
         buf.writeUUID(message.sessionId());
         buf.writeEnum(message.action());
+        buf.writeVarInt(message.expectedStepIndex());
     }
 
     public static C2SRiteAction decode(FriendlyByteBuf buf) {
-        return new C2SRiteAction(buf.readUUID(), HolyCraftByteBufs.readEnumChecked(buf, RiteClientAction.class));
+        UUID id = buf.readUUID();
+        RiteClientAction action = HolyCraftByteBufs.readEnumChecked(buf, RiteClientAction.class);
+        int step = buf.readVarInt();
+        if (step < 0 || step >= com.otectus.holycraft.faith.rite.RiteDefinition.MAXIMUM_STEPS) {
+            throw new io.netty.handler.codec.DecoderException("Invalid rite step index");
+        }
+        return new C2SRiteAction(id, action, step);
     }
 
     public static void handle(C2SRiteAction message, Supplier<NetworkEvent.Context> context) {
@@ -33,7 +40,7 @@ public record C2SRiteAction(UUID sessionId, RiteClientAction action) {
             // The session id is a claim, not a fact: the manager checks it against the
             // session the sender is actually in before anything happens.
             RiteSessionManager.ActResult result =
-                    RiteSessionManager.act(sender, message.sessionId(), message.action());
+                    RiteSessionManager.act(sender, message.sessionId(), message.action(), message.expectedStepIndex());
             if (!result.accepted() && !result.messageKey().isEmpty()) {
                 sender.displayClientMessage(Component.translatable(result.messageKey()), true);
             }

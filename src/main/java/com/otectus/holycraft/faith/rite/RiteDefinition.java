@@ -19,8 +19,8 @@ import java.util.Set;
  * ({@code data/<pack>/holycraft/rite/<name>.json} → {@code <pack>:<name>}).
  *
  * <p>A definition describes an order of steps and the conditions under which they may be taken.
- * It confers nothing: the only things a rite can leave behind are the record named by
- * {@code completion.record_type} and, for a dedication, the state of a church site. The
+ * Its completion handler owns the record named by {@code completion.record_type} and, for
+ * a dedication, the state of a church site. Optional gameplay rewards run after commit. The
  * validation below is what keeps a datapack from describing a rite the engine could not
  * honestly carry out — a sacrament with no candidate, or a rite that never commits.</p>
  */
@@ -44,6 +44,13 @@ public record RiteDefinition(
         Repeatability repeatability) {
 
     public static final int CURRENT_SCHEMA_VERSION = 1;
+    public static final int MAXIMUM_STEPS = 64;
+    public static final double MAXIMUM_DISTANCE = 32.0D;
+
+    public RiteDefinition {
+        allowedRoles = List.copyOf(allowedRoles);
+        steps = List.copyOf(steps);
+    }
 
     /** The sacraments this engine represents, each with the authority question it asks. */
     private static final Map<ResourceLocation, AuthorityScope> SACRAMENT_SCOPES = Map.of(
@@ -149,9 +156,15 @@ public record RiteDefinition(
             HolyCraftCodecs.validate(RAW_CODEC, RiteDefinition::check);
 
     private static DataResult<RiteDefinition> check(RiteDefinition definition) {
+        if (definition.schemaVersion() != CURRENT_SCHEMA_VERSION) {
+            return DataResult.error(() -> "unsupported rite schema_version: " + definition.schemaVersion());
+        }
         List<RiteStep> steps = definition.steps();
-        if (steps.isEmpty()) {
-            return DataResult.error(() -> "a rite must have at least one step");
+        if (steps.size() < 2 || steps.size() > MAXIMUM_STEPS) {
+            return DataResult.error(() -> "a rite must have between 2 and " + MAXIMUM_STEPS + " steps");
+        }
+        if (new HashSet<>(definition.allowedRoles()).size() != definition.allowedRoles().size()) {
+            return DataResult.error(() -> "minister.allowed_roles must not contain duplicates");
         }
 
         Set<String> seen = new HashSet<>();
@@ -171,6 +184,10 @@ public record RiteDefinition(
         }
 
         boolean sacramentRite = definition.riteType() == RiteType.SACRAMENT_REPRESENTATION;
+        if (steps.get(0).actor() != (sacramentRite ? RiteActor.CANDIDATE : RiteActor.MINISTER)
+                || steps.get(0).action() != RiteAction.CONFIRM) {
+            return DataResult.error(() -> "a rite must begin by asking its candidate (or dedication minister) for affirmative consent");
+        }
         RiteAction expected = sacramentRite ? RiteAction.CREATE_SACRAMENT_RECORD : RiteAction.UPDATE_SITE_STATE;
         if (last.action() != expected) {
             return DataResult.error(() -> "a rite of type '" + definition.riteType().getSerializedName()
@@ -184,12 +201,28 @@ public record RiteDefinition(
         }
 
         if (sacramentRite) {
-            if (steps.stream().noneMatch(step -> step.actor() == RiteActor.CANDIDATE)) {
-                return DataResult.error(() -> "a sacrament representation must have a candidate step");
+            if (steps.stream().noneMatch(step -> step.actor() == RiteActor.CANDIDATE
+                    && step.action() == RiteAction.CONFIRM)) {
+                return DataResult.error(() -> "a sacrament representation must explicitly ask the candidate to confirm");
             }
             if (!SACRAMENT_SCOPES.containsKey(definition.sacrament().orElseThrow())) {
                 return DataResult.error(() -> "unknown sacrament '"
                         + definition.sacrament().orElseThrow() + "'");
+            }
+            if (!definition.recordType().equals(definition.sacrament().orElseThrow())) {
+                return DataResult.error(() -> "completion.record_type must match the represented sacrament");
+            }
+            if (definition.authorityScope() != AuthorityScope.BAPTISM
+                    && !definition.requireExistingRecord().filter(new ResourceLocation("holycraft", "baptism")::equals).isPresent()) {
+                return DataResult.error(() -> "this sacrament representation must require an existing Baptism record");
+            }
+            boolean permanent = definition.authorityScope() != AuthorityScope.PENANCE
+                    && definition.authorityScope() != AuthorityScope.ANOINTING;
+            if (permanent != (definition.repeatability() == Repeatability.NEVER_IN_NORMAL_PLAY)) {
+                return DataResult.error(() -> "completion.repeatability does not match the represented sacrament");
+            }
+            if (permanent && !definition.forbidExistingRecord().equals(definition.sacrament())) {
+                return DataResult.error(() -> "a permanent sacrament must forbid its own existing record");
             }
             // A sacrament that is written once must say what record forbids writing it again;
             // one that may be celebrated again must not forbid the record it leaves behind.
@@ -207,6 +240,19 @@ public record RiteDefinition(
         } else if (steps.stream().anyMatch(step ->
                 step.actor() == RiteActor.CANDIDATE || step.actor() == RiteActor.SPONSOR)) {
             return DataResult.error(() -> "a dedication has no candidate and no sponsors");
+        }
+        if (!sacramentRite && (!definition.recordType().equals(new ResourceLocation("holycraft", "dedication"))
+                || definition.forbidExistingRecord().isPresent() || definition.requireExistingRecord().isPresent()
+                || definition.requireRole().isPresent() || definition.eligibility() != CandidateEligibility.ANY
+                || definition.requiresDedicatedSite())) {
+            return DataResult.error(() -> "a dedication must use its own completion and cannot set candidate prerequisites or require prior dedication");
+        }
+        if (steps.stream().noneMatch(step -> step.actor() == RiteActor.MINISTER)) {
+            return DataResult.error(() -> "a rite requires an affirmative minister action");
+        }
+        boolean matrimony = definition.sacrament().filter(new ResourceLocation("holycraft", "matrimony")::equals).isPresent();
+        if (matrimony != definition.hasCoCandidate()) {
+            return DataResult.error(() -> "only Matrimony requires exactly two candidates");
         }
 
         // A rite celebrated for two people has to ask both of them, in their own words and
@@ -232,6 +278,23 @@ public record RiteDefinition(
                     ? "an ordination must name the role it confers in 'confers_role'"
                     : "only an ordination may name a 'confers_role'");
         }
+        if (ordination) {
+            String order = definition.sacrament().orElseThrow().getPath();
+            ResourceLocation expectedRole = new ResourceLocation("holycraft", switch (order) {
+                case "holy_orders/diaconate" -> "deacon";
+                case "holy_orders/presbyterate" -> "priest";
+                default -> "bishop";
+            });
+            Optional<ResourceLocation> prerequisite = switch (order) {
+                case "holy_orders/presbyterate" -> Optional.of(new ResourceLocation("holycraft", "deacon"));
+                case "holy_orders/episcopate" -> Optional.of(new ResourceLocation("holycraft", "priest"));
+                default -> Optional.empty();
+            };
+            if (!definition.confersRole().filter(expectedRole::equals).isPresent()
+                    || !definition.requireRole().equals(prerequisite)) {
+                return DataResult.error(() -> "Holy Orders must confer the office and require the preceding office of the represented order");
+            }
+        }
 
         // An office is asked of one man. A rite celebrated for two would be asking both of
         // them to hold it, which no rite of this engine means, so the data may not say it.
@@ -246,8 +309,9 @@ public record RiteDefinition(
                     + "'candidate.forbid_existing_record' name the same record");
         }
 
-        if (!(definition.maximumDistance() > 0.0D)) {
-            return DataResult.error(() -> "'location.maximum_distance' must be greater than 0");
+        if (!Double.isFinite(definition.maximumDistance()) || !(definition.maximumDistance() > 0.0D)
+                || definition.maximumDistance() > MAXIMUM_DISTANCE) {
+            return DataResult.error(() -> "'location.maximum_distance' must be finite, greater than 0 and at most " + MAXIMUM_DISTANCE);
         }
 
         return DataResult.success(definition);

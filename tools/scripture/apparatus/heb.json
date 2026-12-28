@@ -1,0 +1,356 @@
+{
+ "book": "holycraft:heb",
+ "source": "88-HEBengwebp.usfm",
+ "notes": {
+  "1:5": [
+   {
+    "kind": "cross_reference",
+    "text": "1:5 Psalms 2:7"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "1:5 2 Samuel 7:14; 1 Chronicles 17:13"
+   }
+  ],
+  "1:6": [
+   {
+    "kind": "cross_reference",
+    "text": "1:6 Deuteronomy 32:43 LXX"
+   }
+  ],
+  "1:7": [
+   {
+    "kind": "cross_reference",
+    "text": "1:7 Psalms 104:4"
+   }
+  ],
+  "1:9": [
+   {
+    "kind": "cross_reference",
+    "text": "1:9 Psalms 45:6-7"
+   }
+  ],
+  "1:12": [
+   {
+    "kind": "cross_reference",
+    "text": "1:12 Psalms 102:25-27"
+   }
+  ],
+  "1:13": [
+   {
+    "kind": "cross_reference",
+    "text": "1:13 Psalms 110:1"
+   }
+  ],
+  "2:7": [
+   {
+    "kind": "footnote",
+    "text": "2:7 TR adds “and set him over the works of your hands”"
+   }
+  ],
+  "2:8": [
+   {
+    "kind": "cross_reference",
+    "text": "2:8 Psalms 8:4-6"
+   }
+  ],
+  "2:11": [
+   {
+    "kind": "footnote",
+    "text": "2:11 The word for “brothers” here and where context allows may also be correctly translated “brothers and sisters” or “siblings.”"
+   }
+  ],
+  "2:12": [
+   {
+    "kind": "cross_reference",
+    "text": "2:12 Psalms 22:22"
+   }
+  ],
+  "2:13": [
+   {
+    "kind": "cross_reference",
+    "text": "2:13 Isaiah 8:18"
+   }
+  ],
+  "2:16": [
+   {
+    "kind": "footnote",
+    "text": "2:16 or, seed"
+   }
+  ],
+  "3:6": [
+   {
+    "kind": "footnote",
+    "text": "3:6 “Christ” means “Anointed One”."
+   }
+  ],
+  "3:11": [
+   {
+    "kind": "cross_reference",
+    "text": "3:11 Psalms 95:7-11"
+   }
+  ],
+  "3:15": [
+   {
+    "kind": "cross_reference",
+    "text": "3:15 Psalms 95:7-8"
+   }
+  ],
+  "4:3": [
+   {
+    "kind": "cross_reference",
+    "text": "4:3 Psalms 95:11"
+   }
+  ],
+  "4:4": [
+   {
+    "kind": "cross_reference",
+    "text": "4:4 Genesis 2:2"
+   }
+  ],
+  "4:5": [
+   {
+    "kind": "cross_reference",
+    "text": "4:5 Psalms 95:11"
+   }
+  ],
+  "4:7": [
+   {
+    "kind": "cross_reference",
+    "text": "4:7 Psalms 95:7-8"
+   }
+  ],
+  "5:5": [
+   {
+    "kind": "cross_reference",
+    "text": "5:5 Psalms 2:7"
+   }
+  ],
+  "5:6": [
+   {
+    "kind": "cross_reference",
+    "text": "5:6 Psalms 110:4"
+   }
+  ],
+  "6:14": [
+   {
+    "kind": "cross_reference",
+    "text": "6:14 Genesis 22:17"
+   }
+  ],
+  "7:17": [
+   {
+    "kind": "cross_reference",
+    "text": "7:17 Psalms 110:4"
+   }
+  ],
+  "7:21": [
+   {
+    "kind": "cross_reference",
+    "text": "7:21 Psalms 110:4"
+   }
+  ],
+  "8:5": [
+   {
+    "kind": "cross_reference",
+    "text": "8:5 Exodus 25:40"
+   }
+  ],
+  "8:8": [
+   {
+    "kind": "footnote",
+    "text": "8:8 “Behold”, from “ἰδοὺ”, means look at, take notice, observe, see, or gaze at. It is often used as an interjection."
+   }
+  ],
+  "8:11": [
+   {
+    "kind": "footnote",
+    "text": "8:11 TR reads “neighbor” instead of “fellow citizen”"
+   }
+  ],
+  "8:12": [
+   {
+    "kind": "cross_reference",
+    "text": "8:12 Jeremiah 31:31-34"
+   }
+  ],
+  "9:1": [
+   {
+    "kind": "footnote",
+    "text": "9:1 TR adds “tabernacle”"
+   }
+  ],
+  "9:20": [
+   {
+    "kind": "cross_reference",
+    "text": "9:20 Exodus 24:8"
+   }
+  ],
+  "10:7": [
+   {
+    "kind": "cross_reference",
+    "text": "10:7 Psalms 40:6-8"
+   }
+  ],
+  "10:16": [
+   {
+    "kind": "cross_reference",
+    "text": "10:16 Jeremiah 31:33"
+   }
+  ],
+  "10:17": [
+   {
+    "kind": "cross_reference",
+    "text": "10:17 Jeremiah 31:34"
+   }
+  ],
+  "10:30": [
+   {
+    "kind": "cross_reference",
+    "text": "10:30 Deuteronomy 32:35"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "10:30 Deuteronomy 32:36; Psalms 135:14"
+   }
+  ],
+  "10:38": [
+   {
+    "kind": "cross_reference",
+    "text": "10:38 Habakkuk 2:3-4"
+   }
+  ],
+  "11:7": [
+   {
+    "kind": "footnote",
+    "text": "11:7 or, reverence"
+   }
+  ],
+  "11:13": [
+   {
+    "kind": "footnote",
+    "text": "11:13 TR adds “and being convinced of”"
+   }
+  ],
+  "11:17": [
+   {
+    "kind": "footnote",
+    "text": "11:17 The phrase “only born” is from the Greek word “μονογενη”, which is sometimes translated “only begotten” or “one and only”."
+   }
+  ],
+  "11:18": [
+   {
+    "kind": "cross_reference",
+    "text": "11:18 Genesis 21:12"
+   }
+  ],
+  "11:33": [
+   {
+    "kind": "cross_reference",
+    "text": "11:33 Daniel 6:22-23"
+   }
+  ],
+  "11:34": [
+   {
+    "kind": "cross_reference",
+    "text": "11:34 Daniel 3:1-30"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "11:34 1 Kings 19:1-3; 2 Kings 6:31—7:20"
+   }
+  ],
+  "11:35": [
+   {
+    "kind": "cross_reference",
+    "text": "11:35 1 Kings 17:17-23; 2 Kings 4:32-37"
+   }
+  ],
+  "11:37": [
+   {
+    "kind": "cross_reference",
+    "text": "11:37 2 Chronicles 24:20-21"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "11:37 Jeremiah 26:20-23; 1 Kings 19:10"
+   }
+  ],
+  "12:6": [
+   {
+    "kind": "cross_reference",
+    "text": "12:6 Proverbs 3:11-12"
+   }
+  ],
+  "12:12": [
+   {
+    "kind": "cross_reference",
+    "text": "12:12 Isaiah 35:3"
+   }
+  ],
+  "12:13": [
+   {
+    "kind": "cross_reference",
+    "text": "12:13 Proverbs 4:26"
+   }
+  ],
+  "12:20": [
+   {
+    "kind": "footnote",
+    "text": "12:20 TR adds “or shot with an arrow”"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "12:20 Exodus 19:12-13"
+   }
+  ],
+  "12:21": [
+   {
+    "kind": "cross_reference",
+    "text": "12:21 Deuteronomy 9:19"
+   }
+  ],
+  "12:24": [
+   {
+    "kind": "cross_reference",
+    "text": "12:24 Jeremiah 31:31"
+   }
+  ],
+  "12:26": [
+   {
+    "kind": "cross_reference",
+    "text": "12:26 Haggai 2:6"
+   }
+  ],
+  "12:29": [
+   {
+    "kind": "cross_reference",
+    "text": "12:29 Deuteronomy 4:24"
+   }
+  ],
+  "13:5": [
+   {
+    "kind": "cross_reference",
+    "text": "13:5 Deuteronomy 31:6"
+   }
+  ],
+  "13:6": [
+   {
+    "kind": "cross_reference",
+    "text": "13:6 Psalms 118:6-7"
+   }
+  ],
+  "13:11": [
+   {
+    "kind": "cross_reference",
+    "text": "13:11 Leviticus 16:27"
+   }
+  ],
+  "13:15": [
+   {
+    "kind": "cross_reference",
+    "text": "13:15 Psalms 50:23"
+   }
+  ]
+ }
+}

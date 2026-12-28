@@ -1,7 +1,6 @@
 package com.otectus.holycraft.faith.sacrament;
 
 import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.advancement.PrayerCriteria;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
 import com.otectus.holycraft.faith.clergy.ClergyRoleDefinition;
@@ -49,7 +48,7 @@ public final class HolyOrdersCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -114,20 +113,14 @@ public final class HolyOrdersCompletion implements RiteCompletionHandler {
 
         vest(minister, candidate, role);
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} ordained {} to {} at church site {}",
-                    minister.getGameProfile().getName(), candidate.getGameProfile().getName(),
-                    role, session.churchSiteId() == null ? "none" : session.churchSiteId());
-        }
 
         return Optional.empty();
     }
 
     /**
      * Puts the garment of the office on the man ordained, taken from the minister's own
-     * inventory and from nowhere else: nothing is conjured here. What will not fit is laid at
-     * the ordinand's feet rather than lost, and a minister who brought no vestment is only
-     * noted in the log.
+     * inventory and from nowhere else. A full recipient inventory rolls the transfer back
+     * to the minister; a missing garment is explained without logging the ceremony.
      */
     private static void vest(ServerPlayer minister, ServerPlayer candidate, ResourceLocation role) {
         ResourceLocation vestmentId = ClergyRoles.lookup(minister.server, role)
@@ -143,19 +136,26 @@ public final class HolyOrdersCompletion implements RiteCompletionHandler {
                     }
                     ItemStack one = stack.split(1);
                     if (!candidate.getInventory().add(one)) {
-                        candidate.drop(one, false);
+                        // A full inventory or a rejected transfer returns the exact remainder
+                        // to its source; no world drop can be cancelled or stolen mid-vesting.
+                        stack.grow(one.getCount());
+                        one.setCount(0);
+                    } else {
+                        vested = true;
                     }
-                    vested = true;
+                    minister.getInventory().setChanged();
+                    candidate.getInventory().setChanged();
+                    minister.containerMenu.broadcastChanges();
+                    candidate.containerMenu.broadcastChanges();
                     break;
                 }
             }
         }
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} was vested with {} at his ordination to {}: {}",
-                    candidate.getGameProfile().getName(),
-                    vestmentId == null ? "no garment named by the role" : vestmentId,
-                    role, vested ? "vested" : "the minister carried none");
+        if (!vested) {
+            minister.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "holycraft.rite.vestment_not_transferred"), false);
         }
+
     }
 }

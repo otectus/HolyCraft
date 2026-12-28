@@ -14,10 +14,9 @@ import java.util.List;
  * A data-driven prayer definition loaded from a datapack
  * ({@code data/<pack>/holycraft/prayer/<name>.json} → {@code <pack>:<name>}).
  *
- * <p>Design note (see THEOLOGICAL_DESIGN.md): completing a prayer records observable
- * participation only. The optional {@code effect_profile} is an independently
- * configurable, symbolic hook — the game never reports that a prayer "worked" or
- * "failed", and there is no grace/holiness/sin value anywhere in the data model.</p>
+ * <p>Completing a prayer records participation. Optional cosmetic profiles and fictional
+ * mana rewards are configured independently; neither assesses real spiritual efficacy.
+ * See docs/THEOLOGY.md for the distinction.</p>
  */
 public record PrayerDefinition(
         int schemaVersion,
@@ -68,7 +67,7 @@ public record PrayerDefinition(
                             + "'; categories must match [a-z0-9_]+"),
             java.util.function.Function.identity());
 
-    public static final Codec<PrayerDefinition> DIRECT_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    private static final Codec<PrayerDefinition> RAW_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ExtraCodecs.POSITIVE_INT.fieldOf("schema_version").forGetter(PrayerDefinition::schemaVersion),
             CATEGORY_CODEC.fieldOf("category").forGetter(PrayerDefinition::category),
             HolyCraftCodecs.strictOptionalField(CATEGORY_CODEC, "tradition", "catholic").forGetter(PrayerDefinition::tradition),
@@ -79,6 +78,18 @@ public record PrayerDefinition(
             ExtraCodecs.nonEmptyList(PrayerStep.CODEC.listOf()).fieldOf("steps").forGetter(PrayerDefinition::steps),
             HolyCraftCodecs.strictOptionalField(Completion.CODEC, "completion", Completion.DEFAULT).forGetter(PrayerDefinition::completion)
     ).apply(instance, PrayerDefinition::new));
+
+    public static final Codec<PrayerDefinition> DIRECT_CODEC = HolyCraftCodecs.validate(RAW_CODEC, definition -> {
+        if (definition.schemaVersion() != CURRENT_SCHEMA_VERSION)
+            return DataResult.error(() -> "Unsupported prayer schema_version");
+        if (definition.steps().size() > 128 || definition.steps().stream().anyMatch(s -> s.minimumTicks() > 72000))
+            return DataResult.error(() -> "Prayers support up to 128 steps and pauses up to 72000 ticks");
+        if (!definition.availability().calendarTags().isEmpty())
+            return DataResult.error(() -> "calendar_tags are not implemented; leave empty");
+        if (!definition.completion().event().equals(Completion.DEFAULT_EVENT))
+            return DataResult.error(() -> "Only holycraft:prayer_completed is supported as completion.event");
+        return DataResult.success(definition);
+    });
 
     public int stepCount() {
         return this.steps.size();

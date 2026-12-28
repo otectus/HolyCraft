@@ -14,7 +14,7 @@ public final class PrayerCategories {
 
     /** Built-in categories in presentation order. */
     public static final List<String> BUILT_IN = List.of(
-            "daily", "rosary", "intercession", "thanksgiving", "psalms", "blessings");
+            "daily", "rosary", "devotional", "intercession", "thanksgiving", "psalms", "blessings");
 
     /** Translation key for a category's display name. */
     public static String titleKey(String category) {

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "code": "TIT",
+  "testament": "new",
+  "order": 56,
+  "title_key": "scripture.holycraft.book.tit",
+  "abbreviation_key": "scripture.holycraft.book.tit.abbr",
+  "aliases": ["tit", "titus", "ti"],
+  "text": "holycraft:scripture/engwebp/tit",
+  "chapters": [
+    {"verse_chars": [162, 78, 127, 134, 146, 126, 155, 85, 158, 101, 126, 102, 98, 91, 150, 126]},
+    {"verse_chars": [44, 105, 128, 83, 132, 52, 118, 126, 114, 112, 65, 140, 98, 146, 83]},
+    {"verse_chars": [110, 98, 150, 77, 162, 64, 96, 210, 115, 54, 70, 119, 98, 106, 92]}
+  ],
+  "reading_effect": {"effect": "holycraft:temperance", "rate": 3.0, "max_ticks": 24000}
+}

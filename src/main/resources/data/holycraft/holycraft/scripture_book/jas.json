@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "code": "JAS",
+  "testament": "new",
+  "order": 59,
+  "title_key": "scripture.holycraft.book.jas",
+  "abbreviation_key": "scripture.holycraft.book.jas.abbr",
+  "aliases": ["jas", "james", "jm", "jam"],
+  "text": "holycraft:scripture/engwebp/jas",
+  "chapters": [
+    {"verse_chars": [114, 70, 58, 94, 129, 123, 73, 52, 67, 97, 189, 155, 121, 74, 96, 39, 142, 116, 96, 62, 145, 73, 111, 84, 160, 144, 162]},
+    {"verse_chars": [84, 124, 168, 84, 165, 107, 64, 122, 88, 92, 169, 69, 90, 95, 62, 132, 53, 132, 78, 71, 95, 75, 149, 69, 132, 86]},
+    {"verse_chars": [92, 126, 100, 145, 114, 180, 105, 77, 95, 95, 68, 113, 122, 112, 90, 84, 157, 72]},
+    {"verse_chars": [110, 128, 107, 186, 95, 99, 73, 119, 87, 66, 210, 95, 116, 154, 82, 62, 74]},
+    {"verse_chars": [75, 59, 179, 184, 120, 82, 189, 82, 112, 112, 172, 189, 80, 143, 129, 150, 153, 73, 77, 129]}
+  ],
+  "reading_effect": {"effect": "minecraft:luck", "rate": 3.0, "max_ticks": 12000}
+}

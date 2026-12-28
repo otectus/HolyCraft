@@ -1,7 +1,6 @@
 package com.otectus.holycraft.faith.sacrament;
 
 import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
 import com.otectus.holycraft.faith.player.FaithCapabilities;
 import com.otectus.holycraft.faith.player.FaithProfile;
@@ -24,8 +23,8 @@ import java.util.Optional;
  * game announces advancements to everybody. Nobody but the penitent is told that this
  * happened, and even they are told only how often.
  *
- * <p>The log line names the penitent and the sacrament. It deliberately does not name the
- * minister: what is written down must not be able to reconstruct who heard whom.</p>
+ * <p>No completion metadata is logged, even when server metadata logging is enabled.
+ * No confession text, minister identity or private location is persisted.</p>
  */
 public final class PenanceCompletion implements RiteCompletionHandler {
     public static final PenanceCompletion INSTANCE = new PenanceCompletion();
@@ -37,7 +36,7 @@ public final class PenanceCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -54,7 +53,7 @@ public final class PenanceCompletion implements RiteCompletionHandler {
             return Optional.of(RiteCancelReason.INTERNAL);
         }
 
-        if (RiteAuthority.current().authorityFor(minister, session.definition().authorityScope()).isEmpty()) {
+        if (RiteAuthority.current().authorityFor(minister, session.definition().authorityScope(), session.definition().allowedRoles()).isEmpty()) {
             return Optional.of(RiteCancelReason.NOT_PERMITTED);
         }
 
@@ -64,10 +63,6 @@ public final class PenanceCompletion implements RiteCompletionHandler {
         // The sync goes to the penitent alone; nobody else's client learns anything.
         HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), candidate);
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} completed {}",
-                    candidate.getGameProfile().getName(), sacramentId);
-        }
 
         return Optional.empty();
     }

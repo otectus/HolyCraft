@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "holycraft:item/holy_bible"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "holycraft:open": 1
+      },
+      "model": "holycraft:item/holy_bible_open"
+    }
+  ]
+}

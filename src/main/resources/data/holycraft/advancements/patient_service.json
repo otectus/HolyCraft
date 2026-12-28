@@ -1,0 +1,25 @@
+{
+  "parent": "holycraft:first_prayer",
+  "display": {
+    "icon": {
+      "item": "holycraft:rosary"
+    },
+    "title": {
+      "translate": "advancements.holycraft.patient_service.title"
+    },
+    "description": {
+      "translate": "advancements.holycraft.patient_service.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "prayed": {
+      "trigger": "holycraft:prayer_completed",
+      "conditions": {
+        "prayer": "holycraft:patient_service"
+      }
+    }
+  }
+}

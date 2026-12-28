@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A standing crucifix: a devotional and architectural object (a sacramental
- * representation — not a weapon and not an anti-undead device; see THEOLOGICAL_DESIGN.md).
+ * representation — not a weapon and not an anti-undead device; see docs/THEOLOGY.md).
  */
 public class CrucifixBlock extends HorizontalDirectionalBlock {
     private static final VoxelShape SHAPE_NS = Shapes.or(

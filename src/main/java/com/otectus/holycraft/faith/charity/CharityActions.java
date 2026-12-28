@@ -38,6 +38,15 @@ public final class CharityActions {
 
     private static final Map<UUID, Map<RepeatKey, Long>> RECENT = new HashMap<>();
 
+    public static RecordResult report(ServerPlayer player, ResourceLocation actionId) {
+        var reportedId = new ResourceLocation(HolyCraft.MOD_ID, "reported/" + actionId.getPath());
+        return player.getCapability(FaithCapabilities.FAITH_PROFILE).map(profile -> {
+            profile.charityJournal().record(reportedId, player.server.overworld().getGameTime());
+            HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), player);
+            return RecordResult.RECORDED;
+        }).orElse(RecordResult.CANCELLED);
+    }
+
     public static RecordResult record(ServerPlayer player, ResourceLocation actionId, @Nullable Entity target) {
         long now = player.serverLevel().getGameTime();
 
@@ -47,17 +56,19 @@ public final class CharityActions {
         if (targetId != null) {
             int interval = HolyCraftServerConfig.CHARITY_REPEAT_INTERVAL_TICKS.get();
             Map<RepeatKey, Long> seen = RECENT.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
+            seen.entrySet().removeIf(entry -> now - entry.getValue() >= interval);
             RepeatKey key = new RepeatKey(actionId, targetId);
             Long last = seen.get(key);
             if (last != null && now - last < interval) {
                 return RecordResult.REPEAT_IGNORED;
             }
-            seen.put(key, now);
         }
 
         if (MinecraftForge.EVENT_BUS.post(new CharitableActionEvent(player, actionId, target))) {
             return RecordResult.CANCELLED;
         }
+        if (targetId != null) RECENT.computeIfAbsent(player.getUUID(), id -> new HashMap<>())
+                .put(new RepeatKey(actionId, targetId), now);
 
         player.getCapability(FaithCapabilities.FAITH_PROFILE).ifPresent(profile -> {
             profile.charityJournal().record(actionId, now);
@@ -65,11 +76,6 @@ public final class CharityActions {
         });
         PrayerCriteria.CHARITABLE_ACTION.trigger(player, actionId);
 
-        if (HolyCraftServerConfig.LOG_CHARITY_METADATA.get()) {
-            // Metadata only: who acted and what the action was. The recipient is never named.
-            HolyCraft.LOGGER.info("{} performed charitable action {}",
-                    player.getGameProfile().getName(), actionId);
-        }
         return RecordResult.RECORDED;
     }
 

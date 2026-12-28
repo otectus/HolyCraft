@@ -64,7 +64,7 @@ public class DevotionalCandleBlockEntity extends BlockEntity {
 
     /** Sets what this candle is burning for; null is a candle lit for no stated intention. */
     public void setIntention(@Nullable ResourceLocation intentionId) {
-        this.intentionId = intentionId;
+        this.intentionId = com.otectus.holycraft.config.HolyCraftServerConfig.STORE_INTENTIONS.get() ? intentionId : null;
         setChanged();
     }
 
@@ -99,6 +99,7 @@ public class DevotionalCandleBlockEntity extends BlockEntity {
         double nearest = Double.MAX_VALUE;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-SEARCH_RADIUS, -SEARCH_RADIUS, -SEARCH_RADIUS),
                 center.offset(SEARCH_RADIUS, SEARCH_RADIUS, SEARCH_RADIUS))) {
+            if (!level.hasChunkAt(pos)) continue;
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof DevotionalCandleBlock) || !state.getValue(DevotionalCandleBlock.LIT)) {
                 continue;

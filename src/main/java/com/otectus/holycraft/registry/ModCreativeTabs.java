@@ -17,9 +17,11 @@ public final class ModCreativeTabs {
                     .icon(() -> new ItemStack(ModItems.ROSARY.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.ROSARY.get());
+                        output.accept(ModItems.HOLY_BIBLE.get());
                         output.accept(ModItems.CRUCIFIX.get());
                         output.accept(ModItems.HAND_CRUCIFIX.get());
                         output.accept(ModItems.MEDAL.get());
+                        output.accept(ModItems.RELIC_MEMORIAL.get());
                         output.accept(ModItems.PRAYER_CANDLE.get());
                         output.accept(ModItems.VOTIVE_CANDLE.get());
                         output.accept(ModItems.INCENSE.get());

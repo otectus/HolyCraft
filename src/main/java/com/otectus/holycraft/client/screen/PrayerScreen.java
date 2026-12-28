@@ -53,11 +53,13 @@ import java.util.Optional;
 public class PrayerScreen extends Screen {
     private static final int CATEGORY_X = 12;
     private static final int CATEGORY_WIDTH = 90;
-    private static final int LIST_X = CATEGORY_X + CATEGORY_WIDTH + 10;
+    private int LIST_X = CATEGORY_X + CATEGORY_WIDTH + 10;
     private static final int LIST_WIDTH = 120;
-    private static final int LIST_TOP = 40;
+    private int LIST_TOP = 40;
     private static final int LIST_ROW_HEIGHT = 22;
-    private static final int VISIBLE_ROWS = 6;
+    private int VISIBLE_ROWS = 6;
+    private boolean compact;
+    private final ReadingPane readingPane = new ReadingPane();
     /** Colour of the box drawn around the focused widget; focus is never colour-only. */
     private static final int FOCUS_OUTLINE = 0xFFFFD700;
     /** Arrow key codes, written out the way the sibling rosary screen writes them. */
@@ -111,6 +113,7 @@ public class PrayerScreen extends Screen {
     private int scrollOffset = 0;
     private boolean showCompletedBanner = false;
 
+    private Button intentionButton;
     private Button primaryButton;
     private Button startOverButton;
     private Button setAsideButton;
@@ -130,8 +133,19 @@ public class PrayerScreen extends Screen {
 
     @Override
     protected void init() {
+        String previousCategory = this.selectedCategory();
+        int previousIndex = this.selectedIndex;
+        ResourceLocation previousIntention = this.selectedIntention().orElse(null);
+        this.compact = this.width < 520 || this.height < 310;
+        this.LIST_X = this.compact ? 12 : CATEGORY_X + CATEGORY_WIDTH + 10;
+        this.LIST_TOP = this.compact ? 64 : 40;
+        this.VISIBLE_ROWS = Math.max(1, Math.min(6, (this.height - this.LIST_TOP - 104) / LIST_ROW_HEIGHT));
         this.loadPrayers();
         this.loadIntentions();
+        if (previousIntention != null) {
+            for (int i = 0; i < this.intentions.size(); i++)
+                if (previousIntention.equals(this.intentions.get(i).id())) this.intentionIndex = i;
+        }
 
         // If a session is already active (book reopened mid-prayer), select that prayer
         // and its category, so reopening never moves the reader somewhere else.
@@ -139,11 +153,12 @@ public class PrayerScreen extends Screen {
         if (ClientPrayerState.sessionActive() && sessionId != null) {
             this.selectPrayerById(sessionId);
         } else {
+            if (this.requestedCategory == null) this.requestedCategory = previousCategory;
             int categoryIndex = this.requestedCategory != null
                     ? this.categories.indexOf(this.requestedCategory)
                     : -1;
             this.selectedCategoryIndex = categoryIndex >= 0 ? categoryIndex : (this.categories.isEmpty() ? -1 : 0);
-            this.selectedIndex = this.rowCount() == 0 ? -1 : 0;
+            this.selectedIndex = this.rowCount() == 0 ? -1 : Math.max(0, Math.min(previousIndex, this.rowCount() - 1));
         }
         this.requestedCategory = null;
 
@@ -160,7 +175,8 @@ public class PrayerScreen extends Screen {
         if (this.minecraft == null || this.minecraft.level == null) {
             return;
         }
-        var registry = this.minecraft.level.registryAccess().registryOrThrow(ModDataRegistries.INTENTIONS);
+        var registry = this.minecraft.level.registryAccess().registry(ModDataRegistries.INTENTIONS).orElse(null);
+        if (registry == null) return;
         List<ResourceLocation> ids = new ArrayList<>(registry.keySet());
         ids.sort(ResourceLocation::compareTo);
         for (ResourceLocation id : ids) {
@@ -183,6 +199,7 @@ public class PrayerScreen extends Screen {
         int size = this.intentions.size() + 1;
         int position = Math.floorMod(this.intentionIndex + 1 + delta, size);
         this.intentionIndex = position - 1;
+        this.refreshWidgetState();
     }
 
     private void loadPrayers() {
@@ -219,6 +236,14 @@ public class PrayerScreen extends Screen {
         }
 
         List<String> sorted = new ArrayList<>(gathered.keySet());
+        if (!this.mysterySets.isEmpty() && !gathered.containsKey(ROSARY_CATEGORY)) {
+            gathered.put(ROSARY_CATEGORY, new ArrayList<>());
+            sorted.add(ROSARY_CATEGORY);
+        }
+        if (!this.rites.isEmpty() && !gathered.containsKey(BLESSING_CATEGORY)) {
+            gathered.put(BLESSING_CATEGORY, new ArrayList<>());
+            sorted.add(BLESSING_CATEGORY);
+        }
         sorted.sort(PrayerCategories.comparator(PrayerScreen::categoryLabel));
         for (String category : sorted) {
             List<PrayerEntry> entries = gathered.get(category);
@@ -309,7 +334,7 @@ public class PrayerScreen extends Screen {
 
         // Everything is a real widget, so Tab traversal reaches every control in order:
         // categories, then the prayers of the selected category, then the actions.
-        for (int index = 0; index < this.categories.size(); index++) {
+        for (int index = 0; !this.compact && index < this.categories.size(); index++) {
             final int categoryIndex = index;
             Button button = Button.builder(Component.empty(), b -> this.selectCategory(categoryIndex))
                     .bounds(CATEGORY_X, LIST_TOP + index * LIST_ROW_HEIGHT, CATEGORY_WIDTH, 20)
@@ -318,7 +343,16 @@ public class PrayerScreen extends Screen {
             this.addRenderableWidget(button);
         }
 
-        int visible = Math.min(VISIBLE_ROWS, Math.max(1, this.rowCount()));
+        if (this.compact && !this.categories.isEmpty()) {
+            this.addRenderableWidget(Button.builder(Component.translatable("holycraft.screen.prayer.category_cycle",
+                            Component.translatable(PrayerCategories.titleKey(this.selectedCategory()))),
+                    b -> {
+                        this.selectCategory(Math.floorMod(this.selectedCategoryIndex + (hasShiftDown() ? -1 : 1), this.categories.size()));
+                        this.buildLayout();
+                    }).bounds(LIST_X, 40, LIST_WIDTH, 20).build());
+        }
+
+        int visible = VISIBLE_ROWS;
         for (int row = 0; row < visible; row++) {
             final int rowIndex = row;
             Button button = Button.builder(Component.empty(), b -> this.selectRow(rowIndex))
@@ -328,15 +362,18 @@ public class PrayerScreen extends Screen {
             this.addRenderableWidget(button);
         }
 
-        this.pageUpButton = Button.builder(Component.literal("▲"), b -> this.scrollBy(-1))
-                .bounds(LIST_X, LIST_TOP + VISIBLE_ROWS * LIST_ROW_HEIGHT, 24, 20)
+        this.pageUpButton = Button.builder(Component.translatable("holycraft.screen.prayer.previous_page"), b -> this.scrollBy(-1))
+                .bounds(LIST_X, LIST_TOP + VISIBLE_ROWS * LIST_ROW_HEIGHT, 58, 20)
                 .build();
-        this.pageDownButton = Button.builder(Component.literal("▼"), b -> this.scrollBy(1))
-                .bounds(LIST_X + 28, LIST_TOP + VISIBLE_ROWS * LIST_ROW_HEIGHT, 24, 20)
+        this.pageDownButton = Button.builder(Component.translatable("holycraft.screen.prayer.next_page"), b -> this.scrollBy(1))
+                .bounds(LIST_X + 62, LIST_TOP + VISIBLE_ROWS * LIST_ROW_HEIGHT, 58, 20)
                 .build();
         this.addRenderableWidget(this.pageUpButton);
         this.addRenderableWidget(this.pageDownButton);
 
+        this.intentionButton = Button.builder(Component.empty(), b -> this.cycleIntention(hasShiftDown() ? -1 : 1))
+                .bounds(LIST_X + LIST_WIDTH + 16, this.height - 60, Math.max(40, this.width - LIST_X - LIST_WIDTH - 32), 20).build();
+        this.addRenderableWidget(this.intentionButton);
         int buttonY = this.height - 28;
         // Start over sits above Continue rather than beside it: a set kept for later is
         // continued by default, and giving the place up is the deliberate second choice.
@@ -356,6 +393,8 @@ public class PrayerScreen extends Screen {
         this.addRenderableWidget(this.primaryButton);
         this.addRenderableWidget(this.setAsideButton);
         this.addRenderableWidget(this.closeButton);
+        this.addRenderableWidget(Button.builder(Component.translatable("holycraft.screen.power.title"),
+                b -> this.minecraft.setScreen(new PowerScreen(this))).bounds(this.width - 112, 12, 100, 20).build());
 
         if (!this.categoryButtons.isEmpty()) {
             this.setInitialFocus(this.categoryButtons.get(0));
@@ -392,7 +431,7 @@ public class PrayerScreen extends Screen {
 
     private void onPrimary() {
         if (ClientPrayerState.sessionActive()) {
-            HolyCraftNetwork.sendToServer(new C2SPrayerAdvance());
+            HolyCraftNetwork.sendToServer(new C2SPrayerAdvance(ClientPrayerState.sessionPrayerId(), ClientPrayerState.stepIndex()));
             return;
         }
         MysterySetEntry set = this.selectedSet();
@@ -438,9 +477,9 @@ public class PrayerScreen extends Screen {
      */
     private boolean bookmarkStale(MysterySetEntry entry) {
         BeadSequence sequence = this.sequenceFor(entry);
-        return sequence != null
-                && (ClientPrayerState.rosaryBookmarkTotalBeads() != sequence.size()
-                        || ClientPrayerState.rosaryBookmarkBead() >= sequence.size());
+        return sequence == null || ClientPrayerState.rosaryBookmarkTotalBeads() != sequence.size()
+                || ClientPrayerState.rosaryBookmarkBead() < 0 || ClientPrayerState.rosaryBookmarkBead() >= sequence.size()
+                || !sequence.fingerprint().equals(ClientPrayerState.rosaryBookmarkFingerprint());
     }
 
     /**
@@ -516,6 +555,14 @@ public class PrayerScreen extends Screen {
 
     private void refreshWidgetState() {
         boolean inSession = ClientPrayerState.sessionActive();
+        if (this.intentionButton != null) {
+            Component name = this.intentionIndex >= 0 && this.intentionIndex < this.intentions.size()
+                    ? Component.translatable(this.intentions.get(this.intentionIndex).definition().titleKey())
+                    : Component.translatable("holycraft.screen.intention.none");
+            this.intentionButton.setMessage(Component.translatable("holycraft.screen.intention.label", name));
+            this.intentionButton.active = !inSession && !this.intentions.isEmpty();
+        }
+
         List<PrayerEntry> entries = this.currentPrayers();
 
         for (int index = 0; index < this.categoryButtons.size(); index++) {
@@ -626,19 +673,24 @@ public class PrayerScreen extends Screen {
             return super.getNarrationMessage();
         }
         return Component.translatable("holycraft.screen.prayer.narration", this.title,
-                Component.translatable(PrayerCategories.titleKey(category)), this.selectionNarration());
+                Component.translatable(PrayerCategories.titleKey(category)), this.selectionNarration()).append(". ").append(this.detailText());
     }
 
     @Override
     public void tick() {
         // Pause steps unlock over time; keep the Continue button state fresh.
         if (ClientPrayerState.sessionActive() && this.primaryButton != null) {
-            this.primaryButton.active = this.canConfirmNow();
+            this.refreshWidgetState();
+            if (!this.canConfirmNow() && this.minecraft != null && this.minecraft.level != null) {
+                long ticks = ClientPrayerState.nextActionGameTime() - this.minecraft.level.getGameTime();
+                this.primaryButton.setMessage(Component.translatable("holycraft.screen.prayer.pause_wait", Math.max(1, (ticks + 19) / 20)));
+            }
         }
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.readingPane.key(keyCode)) return true;
         // The intention is chosen by keyboard only; there is deliberately no widget for
         // it, so nothing about it can be clicked open in front of another player.
         if ((keyCode == KEY_LEFT || keyCode == KEY_RIGHT) && !ClientPrayerState.sessionActive()
@@ -651,6 +703,7 @@ public class PrayerScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (mouseX > LIST_X + LIST_WIDTH && this.readingPane.scroll(delta)) return true;
         if (mouseX >= LIST_X && mouseX < LIST_X + LIST_WIDTH && !ClientPrayerState.sessionActive()) {
             this.scrollBy(delta > 0 ? -1 : 1);
             return true;
@@ -664,7 +717,7 @@ public class PrayerScreen extends Screen {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderFocusOutline(guiGraphics);
 
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 16, 0xFFFFFF);
+        guiGraphics.drawString(this.font, this.title, 12, 16, 0xFFFFFF);
 
         int paneX = LIST_X + LIST_WIDTH + 16;
         int paneWidth = this.width - paneX - 16;
@@ -676,44 +729,61 @@ public class PrayerScreen extends Screen {
             return;
         }
 
-        if (ClientPrayerState.sessionActive()) {
-            this.renderSession(guiGraphics, paneX, paneWidth, y);
-        } else {
-            if (this.showCompletedBanner) {
-                guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.screen.prayer.completed")
-                        .withStyle(ChatFormatting.GOLD), paneX, y, paneWidth, 0xFFD700);
-                y += 14;
-            }
-            this.renderSelection(guiGraphics, paneX, paneWidth, y);
-            this.renderIntentionLine(guiGraphics, paneX, paneWidth);
-        }
+        this.readingPane.draw(guiGraphics, this.font, this.detailText(), paneX, 40,
+                Math.max(40, paneWidth), Math.max(12, this.height - 108));
+
     }
 
-    /**
-     * One line naming what this prayer is being offered for, plus how to change it. It is
-     * drawn for the praying player alone and the id behind it goes nowhere else.
-     */
-    private void renderIntentionLine(GuiGraphics guiGraphics, int paneX, int paneWidth) {
-        if (this.intentions.isEmpty()) {
-            return;
+    private Component detailText() {
+        var text = Component.empty();
+        if (ClientPrayerState.sessionActive()) {
+            PrayerDefinition definition = this.findDefinition(ClientPrayerState.sessionPrayerId());
+            if (definition == null) return Component.translatable("holycraft.screen.rosary.unavailable");
+            text.append(Component.translatable(definition.titleKey())).append("\n\n")
+                    .append(Component.translatable("holycraft.screen.prayer.step",
+                            ClientPrayerState.stepIndex() + 1, ClientPrayerState.totalSteps())).append("\n\n");
+            int index = ClientPrayerState.stepIndex();
+            if (index >= 0 && index < definition.stepCount()) {
+                PrayerStep step = definition.step(index);
+                text.append(Component.translatable(step.type() == PrayerStep.Type.PAUSE
+                        ? "holycraft.screen.prayer.pause" : step.textKey().orElse("")));
+            }
+            return text.append("\n\n").append(Component.translatable("holycraft.screen.prayer.place_kept"));
         }
-        Component name = this.intentionIndex >= 0 && this.intentionIndex < this.intentions.size()
-                ? Component.translatable(this.intentions.get(this.intentionIndex).definition().titleKey())
-                : Component.translatable("holycraft.screen.intention.none");
-        Component label = Component.translatable("holycraft.screen.intention.label", name);
-
-        int y = this.height - 54;
-        if (HolyCraftClientConfig.LARGE_TEXT_MODE.get()) {
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(paneX, y, 0);
-            guiGraphics.pose().scale(1.5F, 1.5F, 1.0F);
-            guiGraphics.drawWordWrap(this.font, label, 0, 0, (int) (paneWidth / 1.5F), 0xDDDDDD);
-            guiGraphics.pose().popPose();
-        } else {
-            guiGraphics.drawString(this.font, label, paneX, y, 0xDDDDDD);
+        if (this.showCompletedBanner) text.append(Component.translatable("holycraft.screen.prayer.completed")).append("\n\n");
+        MysterySetEntry set = this.selectedSet();
+        if (set != null) {
+            text.append(Component.translatable(set.definition().titleKey())).append("\n\n")
+                    .append(Component.translatable(set.definition().descriptionKey())).append("\n\n");
+            for (RosaryDefinition.Mystery mystery : set.definition().mysteries())
+                text.append(Component.translatable(mystery.titleKey())).append("\n");
+            text.append("\n").append(Component.translatable("holycraft.screen.prayer.context.times_prayed",
+                    ClientPrayerState.rosaryCompletionCounts().getOrDefault(set.id(), 0)));
+            if (set.id().equals(this.suggestedSetId)) text.append("\n").append(Component.translatable("holycraft.screen.prayer.prayed_today"));
+            if (hasBookmarkFor(set.id())) {
+                if (this.bookmarkStale(set)) text.append("\n\n").append(Component.translatable("holycraft.rosary.bookmark_stale"));
+                else if (this.bookmarkPlace(set) != null) text.append("\n\n").append(Component.translatable("holycraft.screen.prayer.bookmark_at", this.bookmarkPlace(set)));
+            } else if (ClientPrayerState.rosaryBookmarkPresent()) text.append("\n\n").append(Component.translatable("holycraft.screen.prayer.other_bookmark"));
+            return text;
         }
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.intention.hint"),
-                paneX, this.height - 42, 0x888888);
+        RiteEntry rite = this.selectedRite();
+        if (rite != null) {
+            text.append(Component.translatable(rite.definition().titleKey())).append("\n\n")
+                    .append(Component.translatable(rite.definition().descriptionKey())).append("\n\n")
+                    .append(Component.translatable("holycraft.screen.prayer.rite.hold_hint"));
+            if (rite.definition().requiresHolyWater()) text.append("\n\n").append(Component.translatable("holycraft.screen.prayer.rite.needs_holy_water"));
+            return text.append("\n\n").append(Component.translatable("holycraft.screen.prayer.rite.times_performed", ClientPrayerState.blessingCounts().getOrDefault(rite.id(), 0)));
+        }
+        PrayerEntry prayer = this.selectedPrayer();
+        if (prayer == null) return Component.translatable("holycraft.screen.prayer.select_prompt");
+        text.append(Component.translatable(prayer.definition().titleKey())).append("\n\n")
+                .append(Component.translatable(prayer.definition().descriptionKey())).append("\n\n")
+                .append(Component.translatable("holycraft.screen.prayer.context.steps", prayer.definition().stepCount()))
+                .append("\n").append(Component.translatable("holycraft.screen.prayer.context.times_prayed", ClientPrayerState.completionCounts().getOrDefault(prayer.id(), 0)));
+        EffectProfile effect = EffectProfiles.profile(prayer.definition().completion().effectProfile());
+        return text.append("\n\n").append(Component.translatable(ClientConfigAccess.hideEffectDescriptions()
+                ? "holycraft.screen.prayer.effect_hidden" : effect == null
+                ? "holycraft.screen.prayer.context.no_effect" : effect.descriptionKey()));
     }
 
     /**
@@ -725,215 +795,6 @@ public class PrayerScreen extends Screen {
             guiGraphics.renderOutline(widget.getX() - 1, widget.getY() - 1,
                     widget.getWidth() + 2, widget.getHeight() + 2, FOCUS_OUTLINE);
         }
-    }
-
-    private int renderSession(GuiGraphics guiGraphics, int paneX, int paneWidth, int y) {
-        PrayerEntry entry = this.selectedPrayer();
-        ResourceLocation sessionId = ClientPrayerState.sessionPrayerId();
-        PrayerDefinition definition = entry != null && entry.id().equals(sessionId)
-                ? entry.definition()
-                : this.findDefinition(sessionId);
-        if (definition == null) {
-            return y;
-        }
-
-        guiGraphics.drawString(this.font, Component.translatable(definition.titleKey())
-                .withStyle(ChatFormatting.BOLD), paneX, y, 0xFFFFFF);
-        y += 12;
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.step",
-                ClientPrayerState.stepIndex() + 1, ClientPrayerState.totalSteps()), paneX, y, 0xAAAAAA);
-        y += 16;
-
-        int stepIndex = ClientPrayerState.stepIndex();
-        if (stepIndex < definition.stepCount()) {
-            PrayerStep step = definition.step(stepIndex);
-            Component text = step.type() == PrayerStep.Type.PAUSE
-                    ? Component.translatable("holycraft.screen.prayer.pause").withStyle(ChatFormatting.ITALIC)
-                    : Component.translatable(step.textKey().orElse(""));
-
-            if (HolyCraftClientConfig.LARGE_TEXT_MODE.get()) {
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(paneX, y, 0);
-                guiGraphics.pose().scale(1.5F, 1.5F, 1.0F);
-                guiGraphics.drawWordWrap(this.font, text, 0, 0, (int) (paneWidth / 1.5F), 0xFFFFFF);
-                guiGraphics.pose().popPose();
-                y += (int) (this.font.wordWrapHeight(text.getString(), (int) (paneWidth / 1.5F)) * 1.5F) + 8;
-            } else {
-                guiGraphics.drawWordWrap(this.font, text, paneX, y, paneWidth, 0xFFFFFF);
-                y += this.font.wordWrapHeight(text.getString(), paneWidth) + 8;
-            }
-
-            if (step.type() == PrayerStep.Type.PAUSE && !this.canConfirmNow() && this.minecraft != null && this.minecraft.level != null) {
-                long remainingTicks = ClientPrayerState.nextActionGameTime() - this.minecraft.level.getGameTime();
-                int seconds = (int) Math.max(1, (remainingTicks + 19) / 20);
-                guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.pause_wait", seconds),
-                        paneX, y, 0x888888);
-                y += 12;
-            }
-        }
-
-        y += 6;
-        guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.screen.prayer.place_kept")
-                .withStyle(ChatFormatting.DARK_GRAY), paneX, y, paneWidth, 0x666666);
-        return y;
-    }
-
-    /** Detail pane: what this prayer is, how long it is, and what it does not do. */
-    private void renderSelection(GuiGraphics guiGraphics, int paneX, int paneWidth, int y) {
-        MysterySetEntry set = this.selectedSet();
-        if (set != null) {
-            this.renderSetSelection(guiGraphics, set, paneX, paneWidth, y);
-            return;
-        }
-
-        RiteEntry rite = this.selectedRite();
-        if (rite != null) {
-            this.renderRiteSelection(guiGraphics, rite, paneX, paneWidth, y);
-            return;
-        }
-
-        PrayerEntry entry = this.selectedPrayer();
-        if (entry == null) {
-            guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.screen.prayer.select_prompt"),
-                    paneX, y, paneWidth, 0xAAAAAA);
-            return;
-        }
-
-        PrayerDefinition definition = entry.definition();
-        boolean largeText = HolyCraftClientConfig.LARGE_TEXT_MODE.get();
-
-        guiGraphics.drawString(this.font, Component.translatable(definition.titleKey())
-                .withStyle(ChatFormatting.BOLD), paneX, y, 0xFFFFFF);
-        y += largeText ? 17 : 14;
-
-        Component description = Component.translatable(definition.descriptionKey());
-        if (largeText) {
-            int wrapWidth = (int) (paneWidth / 1.5F);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(paneX, y, 0);
-            guiGraphics.pose().scale(1.5F, 1.5F, 1.0F);
-            guiGraphics.drawWordWrap(this.font, description, 0, 0, wrapWidth, 0xDDDDDD);
-            guiGraphics.pose().popPose();
-            y += (int) (this.font.wordWrapHeight(description.getString(), wrapWidth) * 1.5F) + 10;
-        } else {
-            guiGraphics.drawWordWrap(this.font, description, paneX, y, paneWidth, 0xDDDDDD);
-            y += this.font.wordWrapHeight(description.getString(), paneWidth) + 10;
-        }
-
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.context.category",
-                Component.translatable(PrayerCategories.titleKey(definition.category()))), paneX, y, 0xAAAAAA);
-        y += 11;
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.context.steps",
-                definition.stepCount()), paneX, y, 0xAAAAAA);
-        y += 11;
-
-        int count = ClientPrayerState.completionCounts().getOrDefault(entry.id(), 0);
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.context.times_prayed",
-                count), paneX, y, 0xAAAAAA);
-        y += 11;
-
-        this.renderEffectLine(guiGraphics, definition, paneX, paneWidth, y);
-    }
-
-    /** Detail pane for a mystery set: its mysteries, how often it was prayed, the bookmark. */
-    private void renderSetSelection(GuiGraphics guiGraphics, MysterySetEntry entry, int paneX, int paneWidth, int y) {
-        RosaryDefinition definition = entry.definition();
-        guiGraphics.drawString(this.font, Component.translatable(definition.titleKey())
-                .withStyle(ChatFormatting.BOLD), paneX, y, 0xFFFFFF);
-        y += 14;
-
-        Component description = Component.translatable(definition.descriptionKey());
-        guiGraphics.drawWordWrap(this.font, description, paneX, y, paneWidth, 0xDDDDDD);
-        y += this.font.wordWrapHeight(description.getString(), paneWidth) + 8;
-
-        for (RosaryDefinition.Mystery mystery : definition.mysteries()) {
-            guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.mystery_entry",
-                    Component.translatable(mystery.titleKey())), paneX, y, 0xAAAAAA);
-            y += 11;
-        }
-        y += 4;
-
-        int count = ClientPrayerState.rosaryCompletionCounts().getOrDefault(entry.id(), 0);
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.context.times_prayed",
-                count), paneX, y, 0xAAAAAA);
-        y += 11;
-
-        if (entry.id().equals(this.suggestedSetId)) {
-            guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.prayed_today"),
-                    paneX, y, 0xAAAAAA);
-            y += 11;
-        }
-
-        if (hasBookmarkFor(entry.id()) && this.bookmarkStale(entry)) {
-            // The place was let go rather than resumed; say so plainly instead of offering
-            // a Continue that would land on the wrong bead.
-            guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.rosary.bookmark_stale"),
-                    paneX, y, paneWidth, 0x888888);
-        } else if (hasBookmarkFor(entry.id())) {
-            Component place = this.bookmarkPlace(entry);
-            guiGraphics.drawString(this.font, place != null
-                            ? Component.translatable("holycraft.screen.prayer.bookmark_at", place)
-                            : Component.translatable("holycraft.screen.prayer.bookmark",
-                                    ClientPrayerState.rosaryBookmarkBead() + 1,
-                                    ClientPrayerState.rosaryBookmarkTotalBeads()),
-                    paneX, y, 0xFFD700);
-        } else if (ClientPrayerState.rosaryBookmarkPresent()) {
-            guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.screen.prayer.other_bookmark"),
-                    paneX, y, paneWidth, 0x888888);
-        }
-    }
-
-    /** Detail pane for a rite: what it is for, what it needs, and what it asks of the player. */
-    private void renderRiteSelection(GuiGraphics guiGraphics, RiteEntry entry, int paneX, int paneWidth, int y) {
-        BlessingRite rite = entry.definition();
-        guiGraphics.drawString(this.font, Component.translatable(rite.titleKey())
-                .withStyle(ChatFormatting.BOLD), paneX, y, 0xFFFFFF);
-        y += 14;
-
-        Component description = Component.translatable(rite.descriptionKey());
-        guiGraphics.drawWordWrap(this.font, description, paneX, y, paneWidth, 0xDDDDDD);
-        y += this.font.wordWrapHeight(description.getString(), paneWidth) + 8;
-
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.rite.applicable",
-                rite.applicable().toString()), paneX, y, 0xAAAAAA);
-        y += 11;
-
-        if (rite.requiresHolyWater()) {
-            Component needs = Component.translatable("holycraft.screen.prayer.rite.needs_holy_water");
-            guiGraphics.drawWordWrap(this.font, needs, paneX, y, paneWidth, 0xAAAAAA);
-            y += this.font.wordWrapHeight(needs.getString(), paneWidth) + 3;
-        }
-
-        int count = ClientPrayerState.blessingCounts().getOrDefault(entry.id(), 0);
-        guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.rite.times_performed",
-                count), paneX, y, 0xAAAAAA);
-        y += 13;
-
-        guiGraphics.drawWordWrap(this.font, Component.translatable("holycraft.screen.prayer.rite.hold_hint"),
-                paneX, y, paneWidth, 0x888888);
-    }
-
-    private void renderEffectLine(GuiGraphics guiGraphics, PrayerDefinition definition, int paneX, int paneWidth, int y) {
-        ResourceLocation profileId = definition.completion().effectProfile();
-        if (EffectProfiles.NONE_ID.equals(profileId)) {
-            guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.context.no_effect"),
-                    paneX, y, 0x888888);
-            return;
-        }
-
-        if (ClientConfigAccess.hideEffectDescriptions()) {
-            guiGraphics.drawString(this.font, Component.translatable("holycraft.screen.prayer.effect_hidden"),
-                    paneX, y, 0x888888);
-            return;
-        }
-
-        EffectProfile profile = EffectProfiles.profile(profileId);
-        // A datapack may name a profile this build does not know; the server treats it as
-        // none, so the book says so too rather than promising something that will not happen.
-        Component description = profile != null
-                ? Component.translatable(profile.descriptionKey())
-                : Component.translatable("holycraft.screen.prayer.context.no_effect");
-        guiGraphics.drawWordWrap(this.font, description, paneX, y, paneWidth, 0x888888);
     }
 
     @Nullable

@@ -6,7 +6,7 @@ import net.minecraft.nbt.CompoundTag;
  * Record of a player's part in celebrations the game can actually observe: how many were
  * attended, how many communions were received, and when the last one was. It is a journal,
  * never a score: nothing here is compared between players, ranked, or spent — see
- * THEOLOGICAL_DESIGN.md.
+ * docs/THEOLOGY.md.
  */
 public final class MassParticipation {
     private int massesAttended;
@@ -26,12 +26,12 @@ public final class MassParticipation {
     }
 
     public void recordAttendance(long gameTime) {
-        this.massesAttended++;
+        if (this.massesAttended < Integer.MAX_VALUE) this.massesAttended++;
         this.lastMassGameTime = gameTime;
     }
 
     public void recordCommunion() {
-        this.communionsReceived++;
+        if (this.communionsReceived < Integer.MAX_VALUE) this.communionsReceived++;
     }
 
     public void reset() {
@@ -61,8 +61,8 @@ public final class MassParticipation {
     }
 
     public void load(CompoundTag tag) {
-        this.massesAttended = tag.getInt("MassesAttended");
-        this.communionsReceived = tag.getInt("CommunionsReceived");
-        this.lastMassGameTime = tag.getLong("LastMassGameTime");
+        this.massesAttended = Math.max(0, tag.getInt("MassesAttended"));
+        this.communionsReceived = Math.max(0, tag.getInt("CommunionsReceived"));
+        this.lastMassGameTime = Math.max(0, tag.getLong("LastMassGameTime"));
     }
 }

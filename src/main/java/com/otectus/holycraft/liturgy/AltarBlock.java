@@ -19,11 +19,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Decorative altar prototype (0.1.0). In 0.3.0+ this becomes a registered sacred
- * fixture with dedication state; for now it is a solid liturgical furnishing so
- * builders can already lay out sanctuaries.
- */
+/** Altar fixture for church recognition, dedication, rites and the Mass gift transactions. */
 public class AltarBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(1.0, 0.0, 1.0, 15.0, 3.0, 15.0),
@@ -58,10 +54,10 @@ public class AltarBlock extends Block implements EntityBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty()) {
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
-        if (player.isShiftKeyDown()) {
+        if (player.isShiftKeyDown() && player.getMainHandItem().isEmpty()) {
             if (level.isClientSide) {
                 return InteractionResult.SUCCESS;
             }
@@ -70,8 +66,8 @@ public class AltarBlock extends Block implements EntityBlock {
             }
             return InteractionResult.PASS;
         }
-        // An ordinary use is only ever the fixture step of a rite; the client cannot know
-        // whether it is one, so it says nothing and lets the server decide.
+        // Held vessels and holy oils are required by several steps: route them before
+        // vanilla item use, while allowing unrelated items to fall through normally.
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             return AltarInteractionHook.onUse(serverPlayer, pos);
         }

@@ -27,12 +27,18 @@ public final class ChurchSiteEvents {
 
     @SubscribeEvent
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
-        // A placement that changed nothing cannot have opened or closed a wall.
-        if (event.getPlacedBlock() == event.getState()) {
-            return;
-        }
         if (event.getLevel() instanceof ServerLevel level) {
             ChurchRegistry.flagForRevalidation(level, event.getPos());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPiston(net.minecraftforge.event.level.PistonEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            // A piston can move a line of blocks up to twelve blocks long.
+            for (int distance = 0; distance <= 13; distance++) {
+                ChurchRegistry.flagForRevalidation(level, event.getPos().relative(event.getDirection(), distance));
+            }
         }
     }
 

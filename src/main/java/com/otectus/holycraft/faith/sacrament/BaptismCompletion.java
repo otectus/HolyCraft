@@ -1,7 +1,6 @@
 package com.otectus.holycraft.faith.sacrament;
 
 import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.advancement.PrayerCriteria;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
 import com.otectus.holycraft.faith.player.FaithCapabilities;
@@ -23,12 +22,12 @@ import java.util.UUID;
 
 /**
  * What the Baptism rite leaves behind: one permanent record on the candidate's faith profile,
- * and one level of water drawn from the font. It confers nothing in game terms and is never
- * read back as a bonus — the record says only that the rite was celebrated, by whom and where.
+ * and one level of water drawn from the font. Optional fictional gameplay mana is handled
+ * centrally after the session commits, independently of what this sacrament record means.
  *
  * <p>Everything happens in a single server tick and in one order: the conditions are checked
- * again, the record is written, and only then is the font drawn down. A rite that cannot be
- * recorded must not have consumed anything.</p>
+ * again, the complete record is constructed, the font write must succeed, and then the
+ * record is inserted. A failed world write cannot produce a completed sacrament record.</p>
  */
 public final class BaptismCompletion implements RiteCompletionHandler {
     public static final BaptismCompletion INSTANCE = new BaptismCompletion();
@@ -40,7 +39,7 @@ public final class BaptismCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -64,7 +63,7 @@ public final class BaptismCompletion implements RiteCompletionHandler {
         }
 
         String authority = RiteAuthority.current()
-                .authorityFor(minister, session.definition().authorityScope())
+                .authorityFor(minister, session.definition().authorityScope(), session.definition().allowedRoles())
                 .orElse(null);
         if (authority == null) {
             return Optional.of(RiteCancelReason.NOT_PERMITTED);
@@ -91,18 +90,14 @@ public final class BaptismCompletion implements RiteCompletionHandler {
                 session.fixturePos(),
                 level.getGameTime(),
                 level.dimension().location().toString());
+        // A failed world write must not produce a permanent record for water never consumed.
+        if (!BaptismalFontBlock.consumeOneLevel(level, session.fixturePos())) {
+            return Optional.of(RiteCancelReason.FIXTURE_NEEDS_WATER);
+        }
         profile.putSacramentRecord(sacramentId, record);
-
-        BaptismalFontBlock.consumeOneLevel(level, session.fixturePos());
         HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), candidate);
         PrayerCriteria.SACRAMENT_RECORDED.trigger(candidate, sacramentId);
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} ministered {} to {} at church site {}",
-                    minister.getGameProfile().getName(), sacramentId,
-                    candidate.getGameProfile().getName(),
-                    session.churchSiteId() == null ? "none" : session.churchSiteId());
-        }
 
         return Optional.empty();
     }

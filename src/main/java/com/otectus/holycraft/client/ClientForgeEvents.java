@@ -2,6 +2,7 @@ package com.otectus.holycraft.client;
 
 import com.otectus.holycraft.HolyCraft;
 import com.otectus.holycraft.client.keymap.HolyCraftKeyMappings;
+import com.otectus.holycraft.client.screen.ScriptureScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -22,6 +23,10 @@ public final class ClientForgeEvents {
                 ClientHooks.openLiturgyScreen();
             }
         }
+        // While a chapter is open, say every 40 ticks which verses are on the page.
+        if (Minecraft.getInstance().screen instanceof ScriptureScreen screen) {
+            screen.heartbeatTick();
+        }
     }
 
     @SubscribeEvent
@@ -29,6 +34,8 @@ public final class ClientForgeEvents {
         ClientPrayerState.reset();
         ClientRosaryState.reset();
         ClientMassState.clear();
+        ClientRiteState.clear();
+        ClientScriptureState.reset();
     }
 
     private ClientForgeEvents() {

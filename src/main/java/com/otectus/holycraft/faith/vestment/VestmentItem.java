@@ -19,6 +19,10 @@ import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.function.Consumer;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 
 /**
  * A garment worn by a man in orders. It grants nothing whatever: no armour, no toughness, no
@@ -26,8 +30,7 @@ import java.util.List;
  * which office it is. Anyone may wear one; wearing one makes nobody a minister.
  *
  * <p>The liturgical colour is a {@code Color} string on the stack, defaulting to white, and it
- * chooses which layer texture is drawn. Only white ships now; the other colours arrive with
- * the calendar that would call for them.</p>
+ * resolves to the supported white texture. Unsupported legacy colours safely use white.</p>
  */
 public class VestmentItem extends ArmorItem {
 
@@ -54,13 +57,27 @@ public class VestmentItem extends ArmorItem {
         if (nbt == null) {
             return DEFAULT_COLOR;
         }
-        String color = nbt.getString(TAG_COLOR);
-        return color.isEmpty() ? DEFAULT_COLOR : color;
+        // Only white textures ship. Legacy, custom, or malformed tags must never become
+        // resource paths or promise a colour that the installed resource pack lacks.
+        return DEFAULT_COLOR;
     }
 
     /** The office this garment belongs to, for the datapack that dresses a man in it. */
     public ResourceLocation role() {
         return this.role;
+    }
+
+    public String garment() {
+        return this.garment;
+    }
+
+    /** Forge Item.initClient calls this only on a physical client, excluding datagen. */
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        // The method is also stripped on dedicated servers. Keep every renderer
+        // reference inside it, never in common fields or item construction.
+        consumer.accept(new com.otectus.holycraft.client.render.VestmentClientExtensions());
     }
 
     /**

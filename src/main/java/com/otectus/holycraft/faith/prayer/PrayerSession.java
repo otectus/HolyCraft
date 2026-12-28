@@ -16,6 +16,28 @@ public final class PrayerSession {
     private final ResourceLocation prayerId;
     private final PrayerDefinition definition;
     private int stepIndex;
+    private boolean completed;
+    private net.minecraft.server.level.ServerPlayer owner;
+    private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+
+    void bindOwner(net.minecraft.server.level.ServerPlayer player) {
+        this.owner = player;
+        this.dimension = player.level().dimension();
+    }
+
+    boolean belongsTo(net.minecraft.server.level.ServerPlayer player) {
+        return this.owner == player && player.level().dimension().equals(this.dimension);
+    }
+
+    boolean isOwner(net.minecraft.server.level.ServerPlayer player) { return this.owner == player; }
+
+    public void cancel() { this.completed = true; }
+
+    public boolean claimCompletion() {
+        if (completed || !isLastStep()) return false;
+        completed = true;
+        return true;
+    }
     /** Game time at which the current step started (used for pause/anti-spam enforcement). */
     private long stepStartedGameTime;
     /** Present when this prayer is being prayed as a blessing rite. */
@@ -82,6 +104,7 @@ public final class PrayerSession {
     }
 
     public void advance(long now) {
+        if (completed || isLastStep()) return;
         this.stepIndex++;
         this.stepStartedGameTime = now;
     }

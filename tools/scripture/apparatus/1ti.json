@@ -1,0 +1,76 @@
+{
+ "book": "holycraft:1ti",
+ "source": "84-1TIengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 NU reads Christ Jesus and omits the Lord."
+   }
+  ],
+  "2:9": [
+   {
+    "kind": "footnote",
+    "text": "2:9 The word for “not” is the negative particle “μη” which denies an expected idea, as opposed to the usual word for “not” (ου) which denies a fact. Thus “μη” in this context is denying an expected idea (that women can be properly dressed without good works)."
+   }
+  ],
+  "3:1": [
+   {
+    "kind": "footnote",
+    "text": "3:1 or, superintendent, or bishop"
+   }
+  ],
+  "3:8": [
+   {
+    "kind": "footnote",
+    "text": "3:8 or, Deacons."
+   }
+  ],
+  "3:10": [
+   {
+    "kind": "footnote",
+    "text": "3:10 or, serve as deacons"
+   }
+  ],
+  "3:12": [
+   {
+    "kind": "footnote",
+    "text": "3:12 or, deacons"
+   }
+  ],
+  "3:13": [
+   {
+    "kind": "footnote",
+    "text": "3:13 or, served well as deacons"
+   }
+  ],
+  "3:16": [
+   {
+    "kind": "footnote",
+    "text": "3:16 NU replaces “God” with “who”"
+   }
+  ],
+  "5:4": [
+   {
+    "kind": "footnote",
+    "text": "5:4 TR adds “good and”"
+   }
+  ],
+  "5:18": [
+   {
+    "kind": "cross_reference",
+    "text": "5:18 Deuteronomy 25:4"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "5:18 Luke 10:7; Leviticus 19:13"
+   }
+  ],
+  "6:5": [
+   {
+    "kind": "footnote",
+    "text": "6:5 NU omits “Withdraw yourself from such.”"
+   }
+  ]
+ }
+}

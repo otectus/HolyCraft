@@ -13,6 +13,7 @@ public final class HolyCraftClientConfig {
     public static final ForgeConfigSpec.BooleanValue DISABLE_DEVOTION_SOUNDS;
     public static final ForgeConfigSpec.BooleanValue ROSARY_TEXT_MODE;
     public static final ForgeConfigSpec.BooleanValue REDUCED_SCREEN_MOTION;
+    public static final ForgeConfigSpec.BooleanValue RED_LETTER_WORDS;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -40,6 +41,12 @@ public final class HolyCraftClientConfig {
         REDUCED_SCREEN_MOTION = builder
                 .comment("Disable animated transitions in Holy Craft screens.")
                 .define("reduced_screen_motion", false);
+        builder.pop();
+
+        builder.push("scripture");
+        RED_LETTER_WORDS = builder
+                .comment("Print the words of Jesus in dark red in the Holy Bible, as red-letter editions do.")
+                .define("red_letter_words", false);
         builder.pop();
 
         SPEC = builder.build();

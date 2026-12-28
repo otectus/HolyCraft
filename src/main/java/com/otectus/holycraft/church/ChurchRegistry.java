@@ -130,19 +130,29 @@ public final class ChurchRegistry {
      * old geometry, so the box still catches the block placement that repairs the building.
      */
     public static void revalidate(ServerLevel level, ChurchSite site) {
-        if (!level.isLoaded(site.anchor())) {
+        if (!level.dimension().equals(site.dimension())) {
             return;
         }
         HolyCraftWorldData data = HolyCraftWorldData.get(level.getServer());
+        if (!level.isLoaded(site.anchor())) {
+            site.setStructureStatus(ChurchStructureStatus.NEEDS_REVALIDATION);
+            data.markChanged();
+            return;
+        }
+        List<BlockPos> previousAltars = site.altars();
         if (!level.getBlockState(site.anchor()).is(ChurchTags.ALTARS)) {
             site.setStructureStatus(ChurchStructureStatus.INVALID);
         } else {
             ChurchValidationResult measured = ChurchValidator.validate(level, site.anchor(),
                     HolyCraftServerConfig.MAX_CHURCH_VOLUME.get(), HolyCraftServerConfig.MAX_CHURCH_RADIUS.get());
-            if (measured.success()) {
+            boolean overlap = measured.success() && data.sitesIn(level.dimension()).stream()
+                    .anyMatch(other -> !other.id().equals(site.id()) && other.bounds().intersects(measured.bounds()));
+            if (measured.success() && !overlap) {
                 site.updateGeometry(measured.bounds(), measured.cellCount(),
                         measured.altars(), measured.fonts(), measured.fingerprint());
                 site.setStructureStatus(ChurchStructureStatus.VALID);
+            } else if (KEY_CHUNK_NOT_LOADED.equals(measured.reasonKey())) {
+                site.setStructureStatus(ChurchStructureStatus.NEEDS_REVALIDATION);
             } else {
                 site.setStructureStatus(ChurchStructureStatus.INVALID);
             }
@@ -150,6 +160,12 @@ public final class ChurchRegistry {
         // A dedication is never revoked by a broken wall; only the structure status moves.
         site.setLastValidatedGameTime(level.getGameTime());
         data.markChanged();
+        for (BlockPos old : previousAltars) {
+            if (!site.altars().contains(old) && level.isLoaded(old)
+                    && level.getBlockEntity(old) instanceof AltarBlockEntity altar) {
+                altar.setSiteState(null, false);
+            }
+        }
         syncAltars(level, site);
     }
 
@@ -209,6 +225,13 @@ public final class ChurchRegistry {
      */
     public static void refreshAltars(ServerLevel level, ChurchSite site) {
         syncAltars(level, site);
+    }
+
+    /** Repair stale mirrors when an altar's chunk loads after a site changed or was removed. */
+    public static void reconcileAltar(ServerLevel level, AltarBlockEntity altar) {
+        ChurchSite site = siteAt(level, altar.getBlockPos())
+                .filter(candidate -> candidate.altars().contains(altar.getBlockPos())).orElse(null);
+        altar.setSiteState(site == null ? null : site.id(), site != null && site.dedication() != null);
     }
 
     /**

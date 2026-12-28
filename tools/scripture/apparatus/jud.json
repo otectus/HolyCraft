@@ -1,0 +1,28 @@
+{
+ "book": "holycraft:jud",
+ "source": "95-JUDengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 or, Judah"
+   },
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:14": [
+   {
+    "kind": "footnote",
+    "text": "1:14 “Behold”, from “ἰδοὺ”, means look at, take notice, observe, see, or gaze at. It is often used as an interjection."
+   }
+  ],
+  "1:24": [
+   {
+    "kind": "footnote",
+    "text": "1:24 TR and NU read “you”"
+   }
+  ]
+ }
+}

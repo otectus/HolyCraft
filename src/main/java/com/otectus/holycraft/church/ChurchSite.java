@@ -164,6 +164,9 @@ public class ChurchSite {
 
     /** The one word a player is told: a damaged building reads as damaged, dedicated or not. */
     public ChurchDerivedStatus derivedStatus() {
+        if (this.structureStatus == ChurchStructureStatus.NEEDS_REVALIDATION) {
+            return ChurchDerivedStatus.NEEDS_REVALIDATION;
+        }
         if (this.structureStatus == ChurchStructureStatus.INVALID) {
             return ChurchDerivedStatus.INVALID;
         }
@@ -215,6 +218,19 @@ public class ChurchSite {
         if (dimensionId == null || box.length != 6) {
             return Optional.empty();
         }
+        if (box[0] > box[3] || box[1] > box[4] || box[2] > box[5]
+                || tag.getInt(KEY_CELL_COUNT) < 1 || tag.getLongArray(KEY_ALTARS).length == 0) {
+            return Optional.empty();
+        }
+        BoundingBox bounds = new BoundingBox(box[0], box[1], box[2], box[3], box[4], box[5]);
+        BlockPos anchor = BlockPos.of(tag.getLong(KEY_ANCHOR));
+        List<BlockPos> altars = fromLongs(tag.getLongArray(KEY_ALTARS));
+        List<BlockPos> fonts = fromLongs(tag.getLongArray(KEY_FONTS));
+        if (!bounds.isInside(anchor) || !altars.contains(anchor)
+                || altars.stream().anyMatch(pos -> !bounds.isInside(pos))
+                || fonts.stream().anyMatch(pos -> !bounds.isInside(pos))) {
+            return Optional.empty();
+        }
 
         UUID id;
         UUID registrant;
@@ -233,11 +249,11 @@ public class ChurchSite {
         return Optional.of(new ChurchSite(
                 id,
                 ResourceKey.create(Registries.DIMENSION, dimensionId),
-                BlockPos.of(tag.getLong(KEY_ANCHOR)),
-                new BoundingBox(box[0], box[1], box[2], box[3], box[4], box[5]),
+                anchor,
+                bounds,
                 tag.getInt(KEY_CELL_COUNT),
-                fromLongs(tag.getLongArray(KEY_ALTARS)),
-                fromLongs(tag.getLongArray(KEY_FONTS)),
+                altars,
+                fonts,
                 tag.getLong(KEY_FINGERPRINT),
                 // An unknown status name is treated as needing another look, never as valid.
                 status == null ? ChurchStructureStatus.NEEDS_REVALIDATION : status,

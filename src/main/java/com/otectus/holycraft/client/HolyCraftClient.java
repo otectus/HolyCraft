@@ -5,12 +5,16 @@ import com.otectus.holycraft.client.hud.PrayerHudOverlay;
 import com.otectus.holycraft.client.keymap.HolyCraftKeyMappings;
 import com.otectus.holycraft.client.render.ClergyNpcModelLayers;
 import com.otectus.holycraft.client.render.ClergyNpcRenderer;
+import com.otectus.holycraft.client.render.VestmentClientExtensions;
+import com.otectus.holycraft.client.render.VestmentModel;
+import com.otectus.holycraft.client.scripture.ScriptureTextCache;
 import com.otectus.holycraft.faith.sacramental.ThuribleItem;
 import com.otectus.holycraft.faith.sacramental.blessing.BlessingRecord;
 import com.otectus.holycraft.liturgy.vessel.CruetItem;
 import com.otectus.holycraft.liturgy.vessel.OilStockItem;
 import com.otectus.holycraft.registry.ModEntities;
 import com.otectus.holycraft.registry.ModItems;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -22,6 +26,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -44,6 +50,18 @@ public final class HolyCraftClient {
     public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ClergyNpcModelLayers.CLERGY_NPC,
                 () -> LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F), 64, 64));
+        for (String garment : new String[]{"dalmatic", "chasuble", "mitre"}) {
+            event.registerLayerDefinition(VestmentClientExtensions.location(garment), () -> VestmentModel.layer(garment));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRegisterReloadListeners(RegisterClientReloadListenersEvent event) {
+        // A resource pack may also supply another translation: loaded books and their layouts go too.
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> {
+            VestmentClientExtensions.invalidateModels();
+            ScriptureTextCache.clear();
+        });
     }
 
     @SubscribeEvent
@@ -54,7 +72,8 @@ public final class HolyCraftClient {
     /**
      * A loaded censer is drawn with its coals glowing; an empty one is just a censer.
      * A blessed vessel is drawn with its cross mark, and a cruet or an oil stock with
-     * whatever it is carrying. All four predicates are inert markers.
+     * whatever it is carrying; a Bible lies open while its holder reads. All five predicates
+     * are inert markers.
      */
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
@@ -74,6 +93,11 @@ public final class HolyCraftClient {
                         case WATER -> 1.0F;
                         case WINE -> 2.0F;
                     });
+            // The Bible lies open in the reader's own hand while a reading session is active.
+            ItemProperties.register(ModItems.HOLY_BIBLE.get(),
+                    new ResourceLocation(HolyCraft.MOD_ID, "open"),
+                    (ClampedItemPropertyFunction) (stack, level, entity, seed) ->
+                            entity != null && entity == Minecraft.getInstance().player && ClientScriptureState.active() ? 1.0F : 0.0F);
             ItemProperties.register(ModItems.OIL_STOCK.get(),
                     new ResourceLocation(HolyCraft.MOD_ID, "contents"),
                     // Not clamped, for the same reason as the cruet: clamping would flatten

@@ -154,6 +154,10 @@ public record RosaryDefinition(
      * schema 2 set must carry a structure; a decade announces exactly one mystery.
      */
     private static DataResult<RosaryDefinition> check(RosaryDefinition definition) {
+        if (definition.schemaVersion() < 1 || definition.schemaVersion() > CURRENT_SCHEMA_VERSION)
+            return DataResult.error(() -> "Supported rosary schema versions: 1, 2");
+        if (definition.decade().pauseTicks() > 72000)
+            return DataResult.error(() -> "pause_ticks must not exceed 72000");
         if (definition.mysteries().size() != MYSTERY_COUNT) {
             return DataResult.error(() -> "a mystery set must contain exactly " + MYSTERY_COUNT
                     + " mysteries, got " + definition.mysteries().size());
@@ -163,10 +167,20 @@ public record RosaryDefinition(
                     + " requires a 'structure'");
         }
         if (definition.structure().isPresent()) {
+            Structure structure = definition.structure().get();
+            var templates = java.util.stream.Stream.of(structure.openingBeads(), structure.decadeBeads(), structure.closingBeads())
+                    .flatMap(List::stream).toList();
+            if (templates.size() > 128 || templates.stream().anyMatch(t -> t.pauseTicks() > 72000)
+                    || templates.stream().mapToInt(BeadTemplate::repeat).sum() > 512)
+                return DataResult.error(() -> "Rosary structure exceeds template, expanded bead, or pause limits");
+            if (java.util.stream.Stream.concat(structure.openingBeads().stream(), structure.closingBeads().stream())
+                    .anyMatch(t -> t.type() == PrayerType.MYSTERY_ANNOUNCEMENT))
+                return DataResult.error(() -> "Mystery announcements belong only in decade_beads");
             long announcements = definition.structure().get().decadeBeads().stream()
                     .filter(template -> template.type() == PrayerType.MYSTERY_ANNOUNCEMENT)
                     .count();
-            if (announcements > 1) {
+            if (announcements != 1 || structure.decadeBeads().stream()
+                    .anyMatch(t -> t.type() == PrayerType.MYSTERY_ANNOUNCEMENT && t.repeat() != 1)) {
                 return DataResult.error(() -> "a decade announces one mystery, got "
                         + announcements + " 'mystery_announcement' beads");
             }

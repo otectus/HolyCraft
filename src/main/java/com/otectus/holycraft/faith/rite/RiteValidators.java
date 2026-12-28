@@ -1,6 +1,7 @@
 package com.otectus.holycraft.faith.rite;
 
 import com.otectus.holycraft.church.ChurchSite;
+import com.otectus.holycraft.church.ChurchRegistry;
 import com.otectus.holycraft.church.ChurchStructureStatus;
 import com.otectus.holycraft.church.HolyCraftWorldData;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
@@ -37,14 +38,21 @@ public final class RiteValidators {
 
     /** The first thing that is wrong with this session, or nothing at all. */
     public static Optional<RiteCancelReason> validateAll(RiteSession session) {
+        if (session.state() != RiteSession.State.ACTIVE) {
+            return Optional.of(RiteCancelReason.INTERNAL);
+        }
+        java.util.Set<UUID> identities = new java.util.HashSet<>();
         for (ServerPlayer participant : session.participants()) {
+            if (!identities.add(participant.getUUID()) || participant.isSpectator()) {
+                return Optional.of(RiteCancelReason.NOT_ELIGIBLE);
+            }
             if (participant.hasDisconnected()) {
                 return Optional.of(RiteCancelReason.PARTICIPANT_LEFT);
             }
             if (!participant.isAlive()) {
                 return Optional.of(RiteCancelReason.PARTICIPANT_DIED);
             }
-            if (participant.level().dimension() != session.dimension()) {
+            if (!participant.level().dimension().equals(session.dimension())) {
                 return Optional.of(RiteCancelReason.DIMENSION_CHANGED);
             }
         }
@@ -69,7 +77,8 @@ public final class RiteValidators {
             return Optional.of(RiteCancelReason.FIXTURE_MISSING);
         }
         // A font with no water cannot carry the rite it is there for.
-        if (state.getBlock() instanceof BaptismalFontBlock && !BaptismalFontBlock.hasWater(state)) {
+        if (session.definition().authorityScope() == com.otectus.holycraft.faith.authority.AuthorityScope.BAPTISM
+                && !BaptismalFontBlock.hasWater(state)) {
             return Optional.of(RiteCancelReason.FIXTURE_NEEDS_WATER);
         }
 
@@ -80,7 +89,11 @@ public final class RiteValidators {
             ChurchSite site = siteId == null
                     ? null
                     : HolyCraftWorldData.get(level.getServer()).site(siteId).orElse(null);
-            if (site == null || site.structureStatus() != ChurchStructureStatus.VALID) {
+            if (site != null && site.structureStatus() == ChurchStructureStatus.NEEDS_REVALIDATION) {
+                ChurchRegistry.revalidate(level, site);
+            }
+            if (site == null || !site.dimension().equals(session.dimension())
+                    || !site.anchor().equals(fixturePos) || site.structureStatus() != ChurchStructureStatus.VALID) {
                 return Optional.of(RiteCancelReason.SITE_NOT_VALID);
             }
             if (site.dedication() != null) {
@@ -97,6 +110,9 @@ public final class RiteValidators {
             if (person == null) {
                 continue;
             }
+            if (!person.getCapability(FaithCapabilities.FAITH_PROFILE).isPresent()) {
+                return Optional.of(RiteCancelReason.INTERNAL);
+            }
             if (forbidden.isPresent()) {
                 boolean alreadyRecorded = person.getCapability(FaithCapabilities.FAITH_PROFILE)
                         .map(profile -> profile.hasSacramentRecord(forbidden.get()))
@@ -109,7 +125,7 @@ public final class RiteValidators {
             // when the record it presupposes is not on the profile.
             if (required.isPresent()) {
                 boolean recorded = person.getCapability(FaithCapabilities.FAITH_PROFILE)
-                        .map(profile -> profile.hasSacramentRecord(required.get()))
+                        .map(profile -> profile.getSacramentRecord(required.get()).isPresent())
                         .orElse(false);
                 if (!recorded) {
                     return Optional.of(RiteCancelReason.RECORD_REQUIRED);
@@ -137,7 +153,14 @@ public final class RiteValidators {
             ChurchSite site = siteId == null
                     ? null
                     : HolyCraftWorldData.get(level.getServer()).site(siteId).orElse(null);
-            if (site == null || site.dedication() == null) {
+            if (site != null && site.structureStatus() == ChurchStructureStatus.NEEDS_REVALIDATION) {
+                ChurchRegistry.revalidate(level, site);
+            }
+            if (site == null || !site.dimension().equals(session.dimension())
+                    || !site.bounds().isInside(fixturePos) || site.structureStatus() != ChurchStructureStatus.VALID) {
+                return Optional.of(RiteCancelReason.SITE_NOT_VALID);
+            }
+            if (site.dedication() == null) {
                 return Optional.of(RiteCancelReason.SITE_NOT_DEDICATED);
             }
         }
@@ -168,6 +191,25 @@ public final class RiteValidators {
         }
 
         return Optional.empty();
+    }
+
+    /** Terminal handlers cannot bypass consent, run early, or replay a committed session. */
+    public static Optional<RiteCancelReason> validateCompletion(RiteSession session) {
+        if (session.state() != RiteSession.State.ACTIVE || !session.isLastStep()
+                || session.currentStep().actor() != RiteActor.SERVER) {
+            return Optional.of(RiteCancelReason.INTERNAL);
+        }
+        if (session.churchSiteId() != null
+                && (session.definition().riteType() == RiteType.DEDICATION
+                    || session.definition().requiresDedicatedSite())) {
+            HolyCraftWorldData.get(session.minister().server).site(session.churchSiteId())
+                    .ifPresent(site -> ChurchRegistry.revalidate(session.minister().serverLevel(), site));
+        }
+        Optional<RiteCancelReason> invalid = validateAll(session);
+        if (invalid.isPresent()) {
+            return invalid;
+        }
+        return session.claimCompletion() ? Optional.empty() : Optional.of(RiteCancelReason.INTERNAL);
     }
 
     /** True when the last action was too recent for another one to count. */

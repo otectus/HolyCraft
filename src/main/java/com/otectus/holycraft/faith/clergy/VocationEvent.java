@@ -56,6 +56,9 @@ public record VocationEvent(
      * unreadable one is a line missing from a history and not a sacrament lost.
      */
     public static Optional<VocationEvent> fromNbt(CompoundTag tag) {
+        if (tag.getString(KEY_ROLE).length() > 256 || tag.getString(KEY_ACTOR_NAME).length() > 256) {
+            return Optional.empty();
+        }
         ResourceLocation role = ResourceLocation.tryParse(tag.getString(KEY_ROLE));
         if (role == null) {
             return Optional.empty();
@@ -77,7 +80,7 @@ public record VocationEvent(
 
         return Optional.of(new VocationEvent(
                 role,
-                tag.getLong(KEY_GAME_TIME),
+                Math.max(0L, tag.getLong(KEY_GAME_TIME)),
                 actor,
                 tag.contains(KEY_ACTOR_NAME, Tag.TAG_STRING) ? tag.getString(KEY_ACTOR_NAME) : "",
                 method,

@@ -1,3 +1,6 @@
 {
-  "parent": "holycraft:block/processional_candle"
+  "textures": {
+    "layer0": "holycraft:block/processional_candle"
+  },
+  "parent": "minecraft:item/generated"
 }

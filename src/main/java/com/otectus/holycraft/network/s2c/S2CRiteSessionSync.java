@@ -84,9 +84,10 @@ public record S2CRiteSessionSync(
             ResourceLocation riteId = buf.readResourceLocation();
             int stepIndex = buf.readVarInt();
             int totalSteps = buf.readVarInt();
+            HolyCraftByteBufs.checkPosition(stepIndex, totalSteps);
             RiteActor recipientRole = buf.readNullable(data -> HolyCraftByteBufs.readEnumChecked(data, RiteActor.class));
             RiteActor currentActor = HolyCraftByteBufs.readEnumChecked(buf, RiteActor.class);
-            String promptKey = buf.readNullable(FriendlyByteBuf::readUtf);
+            String promptKey = buf.readNullable(data -> data.readUtf(256));
             boolean awaitingConfirm = buf.readBoolean();
             long nextAction = buf.readVarLong();
             return new S2CRiteSessionSync(true, sessionId, riteId, stepIndex, totalSteps,

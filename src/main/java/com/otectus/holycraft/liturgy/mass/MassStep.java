@@ -36,8 +36,10 @@ public record MassStep(
 
     public static final Codec<MassStep> CODEC = HolyCraftCodecs.validate(RAW_CODEC, step -> switch (step.action()) {
         case CONFIRM -> step.promptKey().isPresent()
+                && (step.actor() == MassActor.CELEBRANT || step.actor() == MassActor.CONGREGATION)
                 ? DataResult.success(step)
-                : DataResult.error(() -> "mass step '" + step.id() + "' of action 'confirm' requires a 'prompt_key'");
+                : DataResult.error(() -> "mass step '" + step.id()
+                        + "' of action 'confirm' requires a prompt_key and celebrant or congregation actor");
         case USE_FIXTURE -> {
             if (step.requiredFixtureTag().isEmpty()) {
                 yield DataResult.error(() -> "mass step '" + step.id()

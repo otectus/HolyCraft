@@ -32,6 +32,7 @@ public class RiteScreen extends Screen {
     /** Colour of the box drawn around the focused widget; focus is never colour-only. */
     private static final int FOCUS_OUTLINE = 0xFFFFD700;
 
+    private final ReadingPane readingPane = new ReadingPane();
     private Button confirmButton;
     private Button declineButton;
     private Button cancelButton;
@@ -84,17 +85,26 @@ public class RiteScreen extends Screen {
 
         // Confirm is offered only for the step this player is actually being asked to answer.
         this.confirmButton.visible = ourTurn && state.awaitingConfirm() && state.promptKey() != null;
+        this.confirmButton.active = this.confirmButton.visible && this.minecraft != null && this.minecraft.level != null
+                && this.minecraft.level.getGameTime() >= state.nextActionGameTime();
+        this.confirmButton.setMessage(Component.translatable("holycraft.screen.rite.confirm"));
+        if (this.confirmButton.visible && !this.confirmButton.active && this.minecraft != null && this.minecraft.level != null)
+            this.confirmButton.setMessage(Component.translatable("holycraft.screen.prayer.pause_wait",
+                    Math.max(1, (state.nextActionGameTime() - this.minecraft.level.getGameTime() + 19) / 20)));
         this.declineButton.visible = role == RiteActor.CANDIDATE || role == RiteActor.CO_CANDIDATE
                 || role == RiteActor.SPONSOR;
         this.cancelButton.visible = true;
     }
+
+    @Override public void tick() { this.refreshWidgetState(); }
 
     private void send(RiteClientAction action) {
         S2CRiteSessionSync state = ClientRiteState.lastSession();
         if (state == null || !state.active() || state.sessionId() == null) {
             return;
         }
-        HolyCraftNetwork.sendToServer(new C2SRiteAction(state.sessionId(), action));
+        HolyCraftNetwork.sendToServer(new C2SRiteAction(state.sessionId(), action, state.stepIndex()));
+        this.confirmButton.active = false;
     }
 
     /** The title of the rite itself, derived from its id the way its lang keys are written. */
@@ -153,33 +163,9 @@ public class RiteScreen extends Screen {
 
         guiGraphics.drawCenteredString(this.font, this.riteTitle(), this.width / 2, 16, 0xFFFFFF);
 
-        int paneX = 20;
-        int paneWidth = this.width - 40;
-        int y = 40;
+        var body = this.stepLine().copy().append("\n\n").append(this.promptLine());
+        this.readingPane.draw(guiGraphics, this.font, body, 20, 40, this.width - 40, this.height - 80);
 
-        guiGraphics.drawString(this.font, this.stepLine().copy().withStyle(ChatFormatting.GRAY),
-                paneX, y, 0xAAAAAA);
-        y += 16;
-
-        Component prompt = this.promptLine();
-        if (HolyCraftClientConfig.LARGE_TEXT_MODE.get()) {
-            int wrapWidth = (int) (paneWidth / 1.5F);
-            List<FormattedCharSequence> lines = this.font.split(prompt, wrapWidth);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(paneX, y, 0);
-            guiGraphics.pose().scale(1.5F, 1.5F, 1.0F);
-            int lineY = 0;
-            for (FormattedCharSequence line : lines) {
-                guiGraphics.drawString(this.font, line, 0, lineY, 0xFFFFFF);
-                lineY += this.font.lineHeight + 2;
-            }
-            guiGraphics.pose().popPose();
-        } else {
-            for (FormattedCharSequence line : this.font.split(prompt, paneWidth)) {
-                guiGraphics.drawString(this.font, line, paneX, y, 0xFFFFFF);
-                y += this.font.lineHeight + 2;
-            }
-        }
     }
 
     /**
@@ -191,6 +177,16 @@ public class RiteScreen extends Screen {
             guiGraphics.renderOutline(widget.getX() - 1, widget.getY() - 1,
                     widget.getWidth() + 2, widget.getHeight() + 2, FOCUS_OUTLINE);
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        return this.readingPane.scroll(delta) || super.mouseScrolled(x, y, delta);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        return this.readingPane.key(key) || super.keyPressed(key, scan, modifiers);
     }
 
     @Override

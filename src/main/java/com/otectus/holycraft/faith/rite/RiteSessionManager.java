@@ -74,6 +74,8 @@ public final class RiteSessionManager {
     private static final String KEY_NO_SITE = "holycraft.church.status.none";
     private static final String KEY_SITE_INVALID = "holycraft.church.status.invalid";
     private static final String KEY_ALREADY_DEDICATED = "holycraft.church.already_dedicated";
+    private static final String KEY_STALE_STEP = "holycraft.rite.stale_step";
+    private static final String KEY_ALREADY_CONFIRMED = "holycraft.rite.already_confirmed";
 
     private static final Map<UUID, RiteSession> SESSIONS = new HashMap<>();
     private static final Map<UUID, UUID> SESSION_BY_PLAYER = new HashMap<>();
@@ -189,7 +191,8 @@ public final class RiteSessionManager {
             if (SESSION_BY_PLAYER.containsKey(id)
                     || PrayerSessionManager.hasSession(id)
                     || RosarySessionManager.hasSession(id)
-                    || MassSessionManager.hasSession(id)) {
+                    || MassSessionManager.hasSession(id)
+                    || com.otectus.holycraft.faith.scripture.ScriptureSessionManager.hasSession(id)) {
                 return new StartResult(false, KEY_BUSY, null);
             }
         }
@@ -233,9 +236,6 @@ public final class RiteSessionManager {
 
         Optional<RiteCancelReason> refused = RiteValidators.validateAll(session);
         if (refused.isPresent()) {
-            if (refused.get() == RiteCancelReason.NOT_PERMITTED) {
-                logRefusal(minister, riteId);
-            }
             return new StartResult(false, startMessageKey(refused.get()), null);
         }
 
@@ -252,8 +252,16 @@ public final class RiteSessionManager {
     /** A confirmation, a refusal or a withdrawal from the rite the player is actually in. */
     public static ActResult act(ServerPlayer player, UUID sessionId, RiteClientAction action) {
         RiteSession session = SESSIONS.get(sessionId);
+        return act(player, sessionId, action, session == null ? -1 : session.stepIndex());
+    }
+
+    /** Network actions name the exact prompt shown, so a duplicate cannot answer the next prompt. */
+    public static ActResult act(ServerPlayer player, UUID sessionId, RiteClientAction action, int expectedStepIndex) {
+        RiteSession session = SESSIONS.get(sessionId);
         UUID own = SESSION_BY_PLAYER.get(player.getUUID());
-        if (session == null || own == null || !own.equals(sessionId) || !session.isParticipant(player.getUUID())) {
+        if (session == null || own == null || !own.equals(sessionId)
+                || session.state() != RiteSession.State.ACTIVE
+                || session.participant(player.getUUID()).orElse(null) != player) {
             return new ActResult(false, KEY_NOT_PARTICIPANT);
         }
 
@@ -264,6 +272,13 @@ public final class RiteSessionManager {
         if (action == RiteClientAction.CANCEL) {
             cancel(session, RiteCancelReason.CANCELLED_BY_PARTICIPANT);
             return new ActResult(true, RiteCancelReason.CANCELLED_BY_PARTICIPANT.messageKey());
+        }
+        if (expectedStepIndex != session.stepIndex()) {
+            broadcast(session);
+            return new ActResult(false, KEY_STALE_STEP);
+        }
+        if (session.confirmedThisStep().contains(player.getUUID())) {
+            return new ActResult(false, KEY_ALREADY_CONFIRMED);
         }
 
         RiteStep step = session.currentStep();
@@ -300,6 +315,9 @@ public final class RiteSessionManager {
             return new ActResult(false, KEY_NO_SESSION);
         }
         RiteSession session = found.get();
+        if (session.participant(player.getUUID()).orElse(null) != player) {
+            return new ActResult(false, KEY_NOT_PARTICIPANT);
+        }
 
         RiteStep step = session.currentStep();
         Optional<RiteActor> actor = session.actorOf(player.getUUID());
@@ -307,6 +325,11 @@ public final class RiteSessionManager {
             return new ActResult(false, KEY_WRONG_ACTOR);
         }
         if (!pos.equals(session.fixturePos())) {
+            return new ActResult(false, KEY_WRONG_FIXTURE);
+        }
+        if (!player.serverLevel().isLoaded(pos)
+                || !player.serverLevel().getBlockState(pos).is(TagKey.create(Registries.BLOCK,
+                        step.requiredFixtureTag().orElse(session.definition().requiredFixtureTag())))) {
             return new ActResult(false, KEY_WRONG_FIXTURE);
         }
         // Holding the wrong thing is a refusal and not a fault: the step simply has not been
@@ -327,6 +350,7 @@ public final class RiteSessionManager {
             return new ActResult(false, broken.get().messageKey());
         }
 
+        session.recordParticipation(player.getUUID());
         advance(session, now);
         return new ActResult(true, "");
     }
@@ -369,6 +393,14 @@ public final class RiteSessionManager {
 
         session.setState(RiteSession.State.COMPLETED);
         forget(session);
+        if (session.definition().riteType() == RiteType.SACRAMENT_REPRESENTATION) {
+            if (session.candidate() != null) {
+                com.otectus.holycraft.faith.power.PowerManager.sacramentCompleted(session.candidate());
+            }
+            if (session.coCandidate() != null) {
+                com.otectus.holycraft.faith.power.PowerManager.sacramentCompleted(session.coCandidate());
+            }
+        }
         broadcastEnd(session, null, true);
     }
 
@@ -396,10 +428,14 @@ public final class RiteSessionManager {
     public static void sweepIdleSessions(long now) {
         int timeout = HolyCraftServerConfig.RITE_SESSION_TIMEOUT_TICKS.get();
         for (RiteSession session : List.copyOf(SESSIONS.values())) {
-            if (now - session.lastActionGameTime() > timeout) {
+            Optional<RiteCancelReason> invalid = RiteValidators.validateAll(session);
+            if (invalid.isPresent()) {
+                cancel(session, invalid.get());
+            } else if (now - session.lastActionGameTime() > timeout) {
                 cancel(session, RiteCancelReason.TIMED_OUT);
             }
         }
+        INVITE_COOLDOWN_UNTIL.values().removeIf(until -> until <= now);
     }
 
     public static Optional<RiteSession> sessionOf(UUID playerId) {
@@ -421,6 +457,17 @@ public final class RiteSessionManager {
         RiteDefinition definition = registry.get(riteId);
         if (definition == null) {
             player.displayClientMessage(Component.translatable(KEY_UNKNOWN_RITE), true);
+            return;
+        }
+
+        if (!player.serverLevel().isLoaded(fontPos)
+                || player.distanceToSqr(Vec3.atCenterOf(fontPos)) > definition.maximumDistance() * definition.maximumDistance()
+                || !player.serverLevel().getBlockState(fontPos).is(TagKey.create(Registries.BLOCK, definition.requiredFixtureTag()))) {
+            player.displayClientMessage(Component.translatable(KEY_NO_FONT_NEARBY), true);
+            return;
+        }
+        if (RiteAuthority.current().authorityFor(player, definition.authorityScope(), definition.allowedRoles()).isEmpty()) {
+            player.displayClientMessage(Component.translatable(KEY_NOT_PERMITTED), true);
             return;
         }
 
@@ -473,6 +520,9 @@ public final class RiteSessionManager {
      * able to minister it. More than one is the ambiguity {@link #offerAt} refuses.
      */
     public static List<ResourceLocation> ritesOfferedAt(ServerPlayer player, BlockPos pos, ItemStack held) {
+        if (!player.serverLevel().isLoaded(pos)) {
+            return List.of();
+        }
         BlockState state = player.serverLevel().getBlockState(pos);
         Registry<RiteDefinition> registry = player.server.registryAccess()
                 .registryOrThrow(ModDataRegistries.RITE);
@@ -492,24 +542,11 @@ public final class RiteSessionManager {
             // Somebody who could not minister the rite is not offered it in the first place.
             if (RiteAuthority.current().authorityFor(player, definition.authorityScope(),
                     definition.allowedRoles()).isEmpty()) {
-                logRefusal(player, riteId);
                 continue;
             }
             offered.add(riteId);
         }
         return offered;
-    }
-
-    /**
-     * A refusal for want of authority, noted in the server log and nowhere else. Nothing is
-     * broadcast and nothing is said to anybody but the player who tried: a rite somebody may
-     * not minister is a matter for the operator reading the log, not for the room.
-     */
-    private static void logRefusal(ServerPlayer player, ResourceLocation riteId) {
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} attempted {} without authority",
-                    player.getGameProfile().getName(), riteId);
-        }
     }
 
     /** Whether a rite has a word for sponsors to say; one that has none does not take them. */
@@ -576,7 +613,7 @@ public final class RiteSessionManager {
      */
     private static String startMessageKey(RiteCancelReason reason) {
         return switch (reason) {
-            case RECORD_EXISTS -> KEY_ALREADY_BAPTIZED;
+            case RECORD_EXISTS -> "holycraft.rite.candidate_record_exists";
             case RECORD_REQUIRED -> KEY_RECORD_REQUIRED;
             case NOT_ELIGIBLE -> KEY_CANDIDATE_NOT_ELIGIBLE;
             case NOT_PERMITTED -> KEY_NOT_PERMITTED;

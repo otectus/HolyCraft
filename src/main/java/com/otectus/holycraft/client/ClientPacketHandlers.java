@@ -7,6 +7,7 @@ import com.otectus.holycraft.client.screen.MassScreen;
 import com.otectus.holycraft.client.screen.PrayerScreen;
 import com.otectus.holycraft.client.screen.RiteScreen;
 import com.otectus.holycraft.client.screen.RosaryScreen;
+import com.otectus.holycraft.client.screen.ScriptureScreen;
 import com.otectus.holycraft.config.ClientConfigAccess;
 import com.otectus.holycraft.network.s2c.S2CDevotionCue;
 import com.otectus.holycraft.network.s2c.S2CFaithProfileSync;
@@ -16,6 +17,7 @@ import com.otectus.holycraft.network.s2c.S2CPrayerSessionSync;
 import com.otectus.holycraft.network.s2c.S2CRiteCandidates;
 import com.otectus.holycraft.network.s2c.S2CRiteSessionSync;
 import com.otectus.holycraft.network.s2c.S2CRosarySessionSync;
+import com.otectus.holycraft.network.s2c.S2CScriptureSessionSync;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -47,7 +49,8 @@ public final class ClientPacketHandlers {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen instanceof RosaryScreen screen) {
             screen.onSessionStateChanged();
-        } else if (message.active() && minecraft.level != null) {
+        } else if (message.active() && minecraft.level != null
+                && (minecraft.screen == null || minecraft.screen instanceof PrayerScreen)) {
             minecraft.setScreen(new RosaryScreen());
         }
     }
@@ -91,6 +94,8 @@ public final class ClientPacketHandlers {
     public static void handleMassSessionSync(S2CMassSessionSync message) {
         Minecraft minecraft = Minecraft.getInstance();
         if (message.ended()) {
+            if (ClientMassState.current() == null
+                    || !message.sessionId().equals(ClientMassState.current().sessionId())) return;
             ClientMassState.clear();
             if (minecraft.screen instanceof MassScreen) {
                 minecraft.setScreen(null);
@@ -135,8 +140,21 @@ public final class ClientPacketHandlers {
         }
     }
 
+    /**
+     * The reader's session changed. The server has already said any reason in the action bar;
+     * an open reading screen repeats it where the reader is actually looking.
+     */
+    public static void handleScriptureSessionSync(S2CScriptureSessionSync message) {
+        ClientScriptureState.apply(message);
+        if (Minecraft.getInstance().screen instanceof ScriptureScreen screen) {
+            screen.onSessionStateChanged(message.cancelReasonKey());
+        }
+    }
+
     public static void handleProfileSync(S2CFaithProfileSync message) {
         ClientPrayerState.applyProfileSync(message);
+        if (Minecraft.getInstance().screen instanceof PrayerScreen screen) screen.onSessionStateChanged();
+        if (Minecraft.getInstance().screen instanceof ScriptureScreen screen) screen.onProgressChanged();
     }
 
     /**
@@ -145,7 +163,9 @@ public final class ClientPacketHandlers {
      */
     public static void handleDevotionCue(S2CDevotionCue message) {
         Level level = Minecraft.getInstance().level;
-        if (level == null) {
+        if (level == null || !Double.isFinite(message.x()) || !Double.isFinite(message.y())
+                || !Double.isFinite(message.z()) || Minecraft.getInstance().player == null
+                || Minecraft.getInstance().player.distanceToSqr(message.x(), message.y(), message.z()) > 16384) {
             return;
         }
 

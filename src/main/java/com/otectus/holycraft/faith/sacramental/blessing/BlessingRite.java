@@ -14,9 +14,9 @@ import java.util.List;
  * ({@code data/<pack>/holycraft/blessing_rite/<name>.json} → {@code <pack>:<name>}).
  *
  * <p>A rite is a prayer plus the conditions under which an object may receive a blessing.
- * It never confers a stat, a buff, or an advantage: all a completed rite leaves behind is
- * the provenance written by {@link BlessingRecord}. Blessings are sacramentals, and the
- * data model has no way of expressing anything more than "this was blessed, by whom, when".</p>
+ * Completion writes the provenance in {@link BlessingRecord}. Separate, configurable
+ * gameplay mechanics may require a blessed focus or vessel; this definition does not
+ * claim supernatural efficacy or identify a blessing with a represented sacrament.</p>
  */
 public record BlessingRite(
         int schemaVersion,
@@ -35,7 +35,7 @@ public record BlessingRite(
 
     public static final Codec<BlessingRite> DIRECT_CODEC = HolyCraftCodecs.validate(
             RecordCodecBuilder.create(instance -> instance.group(
-                    ExtraCodecs.POSITIVE_INT.fieldOf("schema_version").forGetter(BlessingRite::schemaVersion),
+                    Codec.intRange(1, CURRENT_SCHEMA_VERSION).fieldOf("schema_version").forGetter(BlessingRite::schemaVersion),
                     HolyCraftCodecs.nonBlankString("title_key").fieldOf("title_key").forGetter(BlessingRite::titleKey),
                     HolyCraftCodecs.nonBlankString("description_key").fieldOf("description_key").forGetter(BlessingRite::descriptionKey),
                     HolyCraftCodecs.strictOptionalField(Codec.STRING, "target", "object").forGetter(BlessingRite::target),

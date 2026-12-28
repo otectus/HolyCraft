@@ -1,0 +1,8 @@
+{
+  "title_key": "holycraft.power.surge",
+  "action": "surge",
+  "source": "sin",
+  "cost": 20,
+  "duration_ticks": 600,
+  "cooldown_ticks": 600
+}

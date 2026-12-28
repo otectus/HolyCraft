@@ -1,7 +1,6 @@
 package com.otectus.holycraft.faith.sacrament;
 
 import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.authority.RiteAuthority;
 import com.otectus.holycraft.faith.player.FaithCapabilities;
 import com.otectus.holycraft.faith.player.FaithProfile;
@@ -34,7 +33,7 @@ public final class AnointingCompletion implements RiteCompletionHandler {
 
     @Override
     public Optional<RiteCancelReason> complete(RiteSession session) {
-        Optional<RiteCancelReason> broken = RiteValidators.validateAll(session);
+        Optional<RiteCancelReason> broken = RiteValidators.validateCompletion(session);
         if (broken.isPresent()) {
             return broken;
         }
@@ -51,7 +50,7 @@ public final class AnointingCompletion implements RiteCompletionHandler {
             return Optional.of(RiteCancelReason.INTERNAL);
         }
 
-        if (RiteAuthority.current().authorityFor(minister, session.definition().authorityScope()).isEmpty()) {
+        if (RiteAuthority.current().authorityFor(minister, session.definition().authorityScope(), session.definition().allowedRoles()).isEmpty()) {
             return Optional.of(RiteCancelReason.NOT_PERMITTED);
         }
 
@@ -60,11 +59,6 @@ public final class AnointingCompletion implements RiteCompletionHandler {
 
         HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), candidate);
 
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} ministered {} to {}",
-                    minister.getGameProfile().getName(), sacramentId,
-                    candidate.getGameProfile().getName());
-        }
 
         return Optional.empty();
     }

@@ -1,0 +1,34 @@
+{
+ "book": "holycraft:2ti",
+ "source": "85-2TIengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "2:8": [
+   {
+    "kind": "footnote",
+    "text": "2:8 or, seed"
+   }
+  ],
+  "2:19": [
+   {
+    "kind": "cross_reference",
+    "text": "2:19 Numbers 16:5"
+   },
+   {
+    "kind": "footnote",
+    "text": "2:19 TR reads “Christ” instead of “the Lord”"
+   }
+  ],
+  "3:16": [
+   {
+    "kind": "footnote",
+    "text": "3:16 or, Every writing inspired by God is"
+   }
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "code": "GLO",
+  "testament": "appendix",
+  "order": 67,
+  "title_key": "scripture.holycraft.book.glo",
+  "abbreviation_key": "scripture.holycraft.book.glo.abbr",
+  "aliases": ["glo", "glossary"],
+  "text": "holycraft:scripture/engwebp/glo",
+  "chapters": [
+    {"verse_chars": []}
+  ]
+}

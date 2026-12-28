@@ -139,10 +139,13 @@ public class HolyCraftGameTests {
     private static final ResourceLocation JOYFUL = new ResourceLocation(HolyCraft.MOD_ID, "joyful");
     private static final ResourceLocation BLESSING_OF_WATER = new ResourceLocation(HolyCraft.MOD_ID, "blessing_of_water");
     private static final ResourceLocation BLESSING_OF_OBJECTS = new ResourceLocation(HolyCraft.MOD_ID, "blessing_of_objects");
-    /** Every built-in decade uses pause_ticks 20, so a bead unlocks 20 ticks after the last. */
+    /** Original sample intention used in persistence tests. */
     private static final ResourceLocation FOR_PEACE = new ResourceLocation(HolyCraft.MOD_ID, "for_peace");
 
-    private static final int BEAD_INTERVAL_TICKS = 21;
+    private static int beadInterval(GameTestHelper helper, int bead) {
+        return Math.max(joyfulSequence(helper).bead(bead).step().minimumTicks(),
+                HolyCraftServerConfig.MIN_STEP_INTERVAL_TICKS.get()) + 1;
+    }
 
     private static final ResourceLocation BAPTISM = new ResourceLocation(HolyCraft.MOD_ID, "baptism");
 
@@ -581,7 +584,7 @@ public class HolyCraftGameTests {
         helper.assertTrue(mixed.getSacramentRecord(baptism).orElse(null) != null
                         && mixed.getSacramentRecord(baptism).get().equals(record),
                 "The readable record was lost when an unreadable one was present");
-        helper.assertTrue(!mixed.hasSacramentRecord(unknown),
+        helper.assertTrue(mixed.getSacramentRecord(unknown).isEmpty() && mixed.hasSacramentRecord(unknown),
                 "An unreadable record was presented as a typed record");
 
         CompoundTag rewritten = mixed.serializeNBT();
@@ -613,6 +616,120 @@ public class HolyCraftGameTests {
                 new BlockPos(1, 2, 3),
                 1234L,
                 "minecraft:overworld");
+    }
+
+    private static CompoundTag unreadableBaptismRecord(int variant) {
+        CompoundTag record = sampleSacramentRecord(variant == 1 ? CONFIRMATION : BAPTISM).save();
+        if (variant == 0) record.putInt("SchemaVersion", 99);
+        if (variant == 2) record.remove("Authority");
+        return record;
+    }
+
+    private static CompoundTag profileWithBaptismClaim(CompoundTag record) {
+        CompoundTag entry = new CompoundTag();
+        entry.putString("Id", BAPTISM.toString());
+        entry.put("Record", record.copy());
+        ListTag records = new ListTag();
+        records.add(entry);
+        CompoundTag profile = new CompoundTag();
+        profile.put("SacramentRecords", records);
+        return profile;
+    }
+
+    /** An unreadable claim blocks repetition without becoming evidence for another rite. */
+    @GameTest(batch = "holycraft_record_prerequisites", template = "empty")
+    public static void unreadable_sacrament_claims_are_preserved_but_never_typed_proof(GameTestHelper helper) {
+        for (int variant = 0; variant < 3; variant++) {
+            CompoundTag raw = unreadableBaptismRecord(variant);
+            FaithProfile profile = new FaithProfile();
+            profile.deserializeNBT(profileWithBaptismClaim(raw));
+            helper.assertTrue(profile.hasSacramentRecord(BAPTISM) && profile.getSacramentRecord(BAPTISM).isEmpty(),
+                    "Unreadable or mismatched claim became typed Baptism proof (variant " + variant + ")");
+            ListTag saved = profile.serializeNBT().getList("SacramentRecords", Tag.TAG_COMPOUND);
+            helper.assertTrue(saved.size() == 1 && saved.getCompound(0).getCompound("Record").equals(raw),
+                    "Opaque claim was lost or rewritten (variant " + variant + ")");
+        }
+        FaithProfile direct = new FaithProfile();
+        direct.putSacramentRecord(BAPTISM, sampleSacramentRecord(CONFIRMATION));
+        helper.assertTrue(direct.hasSacramentRecord(BAPTISM) && direct.getSacramentRecord(BAPTISM).isEmpty()
+                        && direct.sacramentRecords().isEmpty(),
+                "Typed insertion accepted a mismatched outer and inner sacrament identity");
+        direct.putSacramentRecord(BAPTISM, new SacramentRecord(99, BAPTISM, BAPTISM, 1,
+                null, null, "test", List.of(), List.of(), null, null, 0, "minecraft:overworld"));
+        helper.assertTrue(direct.hasSacramentRecord(BAPTISM) && direct.getSacramentRecord(BAPTISM).isEmpty(),
+                "Typed insertion accepted an unsupported record schema as proof");
+        direct.putSacramentRecord(BAPTISM, sampleSacramentRecord(BAPTISM));
+        helper.assertTrue(direct.getSacramentRecord(BAPTISM).isPresent()
+                        && direct.serializeNBT().getList("SacramentRecords", Tag.TAG_COMPOUND).size() == 1,
+                "A valid operator correction did not replace the opaque claim cleanly");
+        helper.succeed();
+    }
+
+    @GameTest(batch = "holycraft_record_prerequisites", template = "empty")
+    public static void confirmation_requires_readable_baptism_while_opaque_claim_blocks_repetition(GameTestHelper helper) {
+        AltarRiteFixture fixture = setUpAltarRite(helper, false);
+        try {
+            for (int variant = 0; variant < 3; variant++) {
+                profileOf(fixture.candidate()).deserializeNBT(profileWithBaptismClaim(unreadableBaptismRecord(variant)));
+                RiteSessionManager.StartResult refused = RiteSessionManager.start(
+                        fixture.minister(), CONFIRMATION, fixture.candidate(), List.of(), fixture.altarPos());
+                helper.assertTrue(!refused.success() && refused.messageKey().equals("holycraft.rite.candidate_record_required"),
+                        "Unreadable Baptism satisfied Confirmation prerequisite: " + refused.messageKey());
+                helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.BAPTISMAL_FONT.get().defaultBlockState()
+                        .setValue(BaptismalFontBlock.WATER, 3));
+                RiteSessionManager.StartResult repeated = RiteSessionManager.start(
+                        fixture.minister(), BAPTISM, fixture.candidate(), List.of(), fixture.altarPos());
+                helper.assertTrue(!repeated.success() && repeated.messageKey().equals("holycraft.rite.candidate_record_exists"),
+                        "Opaque Baptism stopped blocking its own repetition: " + repeated.messageKey());
+                helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.ALTAR.get());
+            }
+            profileOf(fixture.candidate()).putSacramentRecord(BAPTISM, sampleSacramentRecord(BAPTISM));
+            RiteSessionManager.StartResult accepted = RiteSessionManager.start(
+                    fixture.minister(), CONFIRMATION, fixture.candidate(), List.of(), fixture.altarPos());
+            helper.assertTrue(accepted.success() && accepted.session() != null, "Readable Baptism failed as a positive control");
+            profileOf(fixture.candidate()).deserializeNBT(profileWithBaptismClaim(unreadableBaptismRecord(0)));
+            RiteSessionManager.ActResult interrupted = RiteSessionManager.act(
+                    fixture.candidate(), accepted.session().id(), RiteClientAction.CONFIRM);
+            helper.assertTrue(!interrupted.accepted() && accepted.session().state() == RiteSession.State.CANCELLED
+                            && !profileOf(fixture.candidate()).hasSacramentRecord(CONFIRMATION),
+                    "A prerequisite becoming unreadable during the rite did not cancel safely");
+            helper.succeed();
+        } finally {
+            tearDownAltarRite(fixture);
+        }
+    }
+
+    @GameTest(batch = "holycraft_record_prerequisites", template = "church_box")
+    public static void communion_requires_readable_baptism_without_consuming_hosts_on_refusal(GameTestHelper helper) {
+        MassFixture fixture = setUpMass(helper);
+        boolean required = HolyCraftServerConfig.COMMUNION_REQUIRES_BAPTISM_RECORD.get();
+        HolyCraftServerConfig.COMMUNION_REQUIRES_BAPTISM_RECORD.set(true);
+        try {
+            MassSession session = beginMass(fixture);
+            FakePlayer communicant = nearFont(helper, fixture.altarPos(), -1.5D, 0.0D);
+            helper.assertTrue(MassSessionManager.join(communicant, fixture.altarPos()).accepted(), "Communicant did not join");
+            walkMassTo(helper, fixture, session, "communion");
+            int hosts = massAltar(helper, fixture).hosts();
+            for (int variant = 0; variant < 3; variant++) {
+                profileOf(communicant).deserializeNBT(profileWithBaptismClaim(unreadableBaptismRecord(variant)));
+                MassSessionManager.ActResult refused = MassSessionManager.useFixture(
+                        communicant, fixture.altarPos(), helper.getLevel().getGameTime());
+                helper.assertTrue(!refused.accepted() && refused.messageKey().equals("holycraft.mass.communion.not_baptised"),
+                        "Unreadable Baptism satisfied Communion prerequisite: " + refused.messageKey());
+                helper.assertTrue(massAltar(helper, fixture).hosts() == hosts
+                                && profileOf(communicant).massParticipation().communionsReceived() == 0
+                                && !profileOf(communicant).hasSacramentRecord(EUCHARIST),
+                        "Refused Communion consumed a host or recorded participation");
+            }
+            profileOf(communicant).putSacramentRecord(BAPTISM, sampleSacramentRecord(BAPTISM));
+            helper.assertTrue(MassSessionManager.useFixture(communicant, fixture.altarPos(), helper.getLevel().getGameTime()).accepted()
+                            && massAltar(helper, fixture).hosts() == hosts - 1,
+                    "Readable Baptism did not permit Communion as a positive control");
+            helper.succeed();
+        } finally {
+            HolyCraftServerConfig.COMMUNION_REQUIRES_BAPTISM_RECORD.set(required);
+            tearDownMass(helper, fixture);
+        }
     }
 
     /** holycraft:none does nothing, whatever the server config says. */
@@ -831,9 +948,7 @@ public class HolyCraftGameTests {
         RosaryDefinition definition = joyfulDefinition(helper);
         var prayers = helper.getLevel().registryAccess().registry(ModDataRegistries.PRAYERS)
                 .orElseThrow(() -> new IllegalStateException("prayer registry missing"));
-        int expected = prayers.get(definition.openingPrayer()).stepCount()
-                + RosaryDefinition.MYSTERY_COUNT * (3 + definition.decade().beadCount())
-                + prayers.get(definition.closingPrayer()).stepCount();
+        int expected = 7 + 5 * 14 + 3;
 
         BeadSequence sequence = joyfulSequence(helper);
         helper.assertTrue(sequence.size() == expected,
@@ -847,7 +962,7 @@ public class HolyCraftGameTests {
     }
 
     /** One bead at a time: an immediate second confirmation is refused as TOO_SOON. */
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", timeoutTicks = 600)
     public static void rosary_advance_one_bead_at_a_time(GameTestHelper helper) {
         FakePlayer player = fakePlayer(helper);
 
@@ -862,12 +977,12 @@ public class HolyCraftGameTests {
                     helper.assertTrue(result == RosarySessionManager.AdvanceResult.TOO_SOON,
                             "Expected TOO_SOON immediately after start, got " + result);
                 })
-                .thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> {
+                .thenExecuteAfter(beadInterval(helper, 0), () -> {
                     RosarySessionManager.AdvanceResult result = RosarySessionManager.advance(player);
                     helper.assertTrue(result == RosarySessionManager.AdvanceResult.ADVANCED,
                             "Expected ADVANCED, got " + result);
                 })
-                .thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> {
+                .thenExecuteAfter(beadInterval(helper, 1), () -> {
                     RosarySessionManager.AdvanceResult result = RosarySessionManager.advance(player);
                     helper.assertTrue(result == RosarySessionManager.AdvanceResult.ADVANCED,
                             "Expected ADVANCED, got " + result);
@@ -880,14 +995,14 @@ public class HolyCraftGameTests {
     }
 
     /** Pause writes the bookmark; resuming returns to exactly that bead. */
-    @GameTest(template = "empty", timeoutTicks = 200)
+    @GameTest(template = "empty", timeoutTicks = 600)
     public static void rosary_pause_writes_bookmark_and_resume_restores_bead(GameTestHelper helper) {
         FakePlayer player = fakePlayer(helper);
 
         helper.startSequence()
                 .thenExecute(() -> RosarySessionManager.start(player, JOYFUL, false))
-                .thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> RosarySessionManager.advance(player))
-                .thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> RosarySessionManager.advance(player))
+                .thenExecuteAfter(beadInterval(helper, 0), () -> RosarySessionManager.advance(player))
+                .thenExecuteAfter(beadInterval(helper, 1), () -> RosarySessionManager.advance(player))
                 .thenExecute(() -> {
                     helper.assertTrue(RosarySessionManager.pause(player), "Pause was refused");
                     helper.assertTrue(RosarySessionManager.session(player.getUUID()).isEmpty(),
@@ -964,7 +1079,7 @@ public class HolyCraftGameTests {
     }
 
     /** Driving every bead to the end records one completion and clears the bookmark. */
-    @GameTest(template = "empty", timeoutTicks = 2400)
+    @GameTest(template = "empty", timeoutTicks = 8000)
     public static void rosary_completion_records_and_clears_bookmark(GameTestHelper helper) {
         FakePlayer player = fakePlayer(helper);
         int total = joyfulSequence(helper).size();
@@ -977,13 +1092,13 @@ public class HolyCraftGameTests {
                 });
         // One confirmation per bead, each after the decade pause the datapack asks for.
         for (int bead = 0; bead < total - 1; bead++) {
-            sequence = sequence.thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> {
+            sequence = sequence.thenExecuteAfter(beadInterval(helper, bead), () -> {
                 RosarySessionManager.AdvanceResult result = RosarySessionManager.advance(player);
                 helper.assertTrue(result == RosarySessionManager.AdvanceResult.ADVANCED,
                         "Expected ADVANCED mid-rosary, got " + result);
             });
         }
-        sequence.thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> {
+        sequence.thenExecuteAfter(beadInterval(helper, total - 1), () -> {
             RosarySessionManager.AdvanceResult result = RosarySessionManager.advance(player);
             helper.assertTrue(result == RosarySessionManager.AdvanceResult.COMPLETED,
                     "Expected COMPLETED on the last bead, got " + result);
@@ -1210,7 +1325,11 @@ public class HolyCraftGameTests {
     public static void share_food_transfers_item_and_records(GameTestHelper helper) {
         FakePlayer actor = fakePlayer(helper);
         FakePlayer recipient = fakePlayer(helper);
+        BlockPos meeting = helper.absolutePos(new BlockPos(1, 1, 1));
+        actor.moveTo(meeting.getX(), meeting.getY(), meeting.getZ());
+        recipient.moveTo(meeting.getX() + 1, meeting.getY(), meeting.getZ());
         actor.setShiftKeyDown(true);
+        recipient.setShiftKeyDown(true);
         actor.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD, 3));
 
         MinecraftForge.EVENT_BUS.post(
@@ -1280,6 +1399,8 @@ public class HolyCraftGameTests {
         PrayerSessionManager.start(player, MORNING_OFFERING, Optional.of(FOR_PEACE));
         PrayerSession session = PrayerSessionManager.session(player.getUUID())
                 .orElseThrow(() -> new IllegalStateException("session missing after start"));
+        // Exercise a completed, registered session rather than bypassing the final step.
+        while (!session.isLastStep()) session.advance(helper.getLevel().getGameTime() - 1000L);
         PrayerSessionManager.complete(player, session, helper.getLevel().getGameTime(), false);
         PrayerSessionManager.discard(player.getUUID());
 
@@ -1287,11 +1408,12 @@ public class HolyCraftGameTests {
                 .orElseThrow(() -> new IllegalStateException("faith profile missing"));
         helper.assertTrue(profile.intentionHistory().isEmpty(),
                 "An intention was stored although storage is disabled");
+        helper.assertTrue(profile.totalPrayersCompleted() == 1, "The prayer itself did not complete");
         helper.succeed();
     }
 
     /** A rosary put down and picked up again keeps what it was being offered for. */
-    @GameTest(template = "empty", timeoutTicks = 2400)
+    @GameTest(template = "empty", timeoutTicks = 8000)
     public static void intention_survives_rosary_resume(GameTestHelper helper) {
         FakePlayer player = fakePlayer(helper);
         int total = joyfulSequence(helper).size();
@@ -1303,7 +1425,7 @@ public class HolyCraftGameTests {
                     helper.assertTrue(result == RosarySessionManager.StartResult.STARTED,
                             "Expected STARTED, got " + result);
                 })
-                .thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> RosarySessionManager.advance(player))
+                .thenExecuteAfter(beadInterval(helper, 0), () -> RosarySessionManager.advance(player))
                 // The logout/death path: the place and the intention are put down together.
                 .thenExecute(() -> RosarySessionManager.suspend(player))
                 .thenExecute(() -> {
@@ -1318,9 +1440,9 @@ public class HolyCraftGameTests {
                 });
         // One confirmation per remaining bead; the resume picked up at bead 1.
         for (int bead = 1; bead < total - 1; bead++) {
-            sequence = sequence.thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> RosarySessionManager.advance(player));
+            sequence = sequence.thenExecuteAfter(beadInterval(helper, bead), () -> RosarySessionManager.advance(player));
         }
-        sequence.thenExecuteAfter(BEAD_INTERVAL_TICKS, () -> {
+        sequence.thenExecuteAfter(beadInterval(helper, total - 1), () -> {
             RosarySessionManager.AdvanceResult result = RosarySessionManager.advance(player);
             helper.assertTrue(result == RosarySessionManager.AdvanceResult.COMPLETED,
                     "Expected COMPLETED on the last bead, got " + result);
@@ -1807,7 +1929,7 @@ public class HolyCraftGameTests {
             RiteSessionManager.StartResult again = RiteSessionManager.start(
                     secondMinister, BAPTISM, fixture.candidate(), List.of(), fixture.fontPos());
             helper.assertTrue(!again.success()
-                            && again.messageKey().equals("holycraft.rite.candidate_already_baptized"),
+                            && again.messageKey().equals("holycraft.rite.candidate_record_exists"),
                     "A second Baptism was not refused at the start: " + again.messageKey());
 
             FakePlayer thirdMinister = nearFont(helper, fixture.fontPos(), 1.5D, -1.0D);
@@ -2055,8 +2177,10 @@ public class HolyCraftGameTests {
         // definition under test is built here the way the codec tests build theirs.
         String noSponsorStep = "{\"schema_version\":1,\"rite_type\":\"sacrament_representation\","
                 + "\"sacrament\":\"holycraft:penance\",\"title_key\":\"t\","
+                + "\"candidate\":{\"require_existing_record\":\"holycraft:baptism\"},"
                 + "\"location\":{\"required_fixture_tag\":\"holycraft:baptismal_fonts\",\"maximum_distance\":5.0},"
                 + "\"steps\":[{\"id\":\"consent\",\"actor\":\"candidate\",\"action\":\"confirm\",\"prompt_key\":\"p\"},"
+                + "{\"id\":\"ready\",\"actor\":\"minister\",\"action\":\"confirm\",\"prompt_key\":\"m\"},"
                 + "{\"id\":\"record\",\"actor\":\"server\",\"action\":\"create_sacrament_record\"}],"
                 + "\"completion\":{\"record_type\":\"holycraft:penance\",\"repeatability\":\"repeatable\"}}";
         RiteDefinition sponsorless = RiteDefinition.DIRECT_CODEC.parse(JsonOps.INSTANCE,
@@ -3080,7 +3204,7 @@ public class HolyCraftGameTests {
             RiteSessionManager.StartResult again = RiteSessionManager.start(
                     secondMinister, CONFIRMATION, fixture.candidate(), List.of(), fixture.altarPos());
             helper.assertTrue(!again.success()
-                            && again.messageKey().equals("holycraft.rite.candidate_already_baptized"),
+                            && again.messageKey().equals("holycraft.rite.candidate_record_exists"),
                     "A second Confirmation was not refused: " + again.messageKey());
             helper.assertTrue(RiteSessionManager.activeSessionCount() == 0,
                     "A refused rite left a session behind");
@@ -4178,7 +4302,7 @@ public class HolyCraftGameTests {
             RiteSessionManager.StartResult firstParty = RiteSessionManager.start(fixture.minister(),
                     MATRIMONY, fixture.candidate(), fixture.coCandidate(), List.of(), fixture.altarPos());
             helper.assertTrue(!firstParty.success()
-                            && firstParty.messageKey().equals("holycraft.rite.candidate_already_baptized"),
+                            && firstParty.messageKey().equals("holycraft.rite.candidate_record_exists"),
                     "A married candidate was married again: " + firstParty.messageKey());
 
             // The same rule read from the other side of the rite.
@@ -4188,7 +4312,7 @@ public class HolyCraftGameTests {
             RiteSessionManager.StartResult secondParty = RiteSessionManager.start(fixture.minister(),
                     MATRIMONY, unmarried, fixture.coCandidate(), List.of(), fixture.altarPos());
             helper.assertTrue(!secondParty.success()
-                            && secondParty.messageKey().equals("holycraft.rite.candidate_already_baptized"),
+                            && secondParty.messageKey().equals("holycraft.rite.candidate_record_exists"),
                     "A married co-candidate was married again: " + secondParty.messageKey());
             helper.assertTrue(RiteSessionManager.activeSessionCount() == 0,
                     "A refused rite left a session behind");
@@ -4343,8 +4467,11 @@ public class HolyCraftGameTests {
 
         ItemStack red = new ItemStack(ModItems.CHASUBLE.get());
         red.getOrCreateTag().putString("Color", "red");
-        helper.assertTrue(VestmentItem.colorOf(red).equals("red"),
-                "The colour on the stack was not read back: " + VestmentItem.colorOf(red));
+        helper.assertTrue(VestmentItem.colorOf(red).equals(VestmentItem.DEFAULT_COLOR),
+                "An unavailable colour must fall back to the shipped white texture");
+        red.getOrCreateTag().putString("Color", "../invalid:resource");
+        helper.assertTrue(VestmentItem.colorOf(red).equals(VestmentItem.DEFAULT_COLOR),
+                "Untrusted colour NBT must never enter a resource path");
         helper.succeed();
     }
 
@@ -4506,6 +4633,43 @@ public class HolyCraftGameTests {
                     "The bishop still carries the garment he gave away");
             helper.assertTrue(DEACON.equals(profileOf(fixture.candidate()).clergyRole()),
                     "The ordination conferred no office");
+            helper.succeed();
+        } finally {
+            tearDownDedicatedAltar(helper, fixture);
+        }
+    }
+
+    /** Failed vesting keeps the exact garment at its source while the completed ordination remains recorded. */
+    @GameTest(template = "church_box")
+    public static void ordination_full_inventory_rolls_vestment_back_to_minister(GameTestHelper helper) {
+        DedicatedAltarFixture fixture = setUpDedicatedAltar(helper, true);
+        try {
+            grantRole(fixture.minister(), BISHOP);
+            ItemStack garment = new ItemStack(ModItems.DALMATIC.get());
+            garment.setHoverName(Component.literal("Parish vestment"));
+            fixture.minister().getInventory().setItem(9, garment);
+            for (int slot = 0; slot < fixture.candidate().getInventory().items.size(); slot++) {
+                fixture.candidate().getInventory().setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+            }
+            int dropsBefore = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(fixture.altarPos()).inflate(5)).size();
+            RiteSessionManager.StartResult started = RiteSessionManager.start(
+                    fixture.minister(), HOLY_ORDERS_DIACONATE, fixture.candidate(), List.of(), fixture.altarPos());
+            helper.assertTrue(started.success() && started.session() != null,
+                    "Full-inventory ordination did not start: " + started.messageKey());
+            celebrateOrdination(fixture, started.session());
+            helper.assertTrue(started.session().state() == RiteSession.State.COMPLETED
+                            && profileOf(fixture.candidate()).hasSacramentRecord(DIACONATE_RECORD),
+                    "A failed optional vesting invalidated the completed ordination");
+            ItemStack returned = fixture.minister().getInventory().getItem(9);
+            helper.assertTrue(returned.is(ModItems.DALMATIC.get()) && returned.getCount() == 1
+                            && returned.getHoverName().getString().equals("Parish vestment"),
+                    "Failed transfer lost, duplicated or replaced the original garment metadata");
+            helper.assertTrue(!fixture.candidate().getInventory().contains(new ItemStack(ModItems.DALMATIC.get())),
+                    "Full inventory received a duplicate garment");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(fixture.altarPos()).inflate(5)).size() == dropsBefore,
+                    "Failed vesting dropped the garment into the world");
             helper.succeed();
         } finally {
             tearDownDedicatedAltar(helper, fixture);

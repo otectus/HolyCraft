@@ -164,6 +164,20 @@ public final class BeadSequence {
         return this.beads.size();
     }
 
+    /** Stable content identity, including order, prayer identity, meditations, and pacing. */
+    public String fingerprint() {
+        try {
+            var digest = java.security.MessageDigest.getInstance("SHA-256");
+            for (Bead bead : this.beads) {
+                digest.update(bead.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                digest.update((byte) '\n');
+            }
+            return java.util.HexFormat.of().formatHex(digest.digest());
+        } catch (java.security.NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("Java requires SHA-256", impossible);
+        }
+    }
+
     public Bead bead(int index) {
         return this.beads.get(index);
     }

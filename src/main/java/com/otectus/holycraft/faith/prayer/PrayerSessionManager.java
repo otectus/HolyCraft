@@ -32,6 +32,7 @@ public final class PrayerSessionManager {
 
     public enum StartResult {
         STARTED,
+        UNAVAILABLE,
         UNKNOWN_PRAYER,
         UNKNOWN_INTENTION,
         ALREADY_PRAYING,
@@ -74,6 +75,10 @@ public final class PrayerSessionManager {
 
     private static StartResult start(ServerPlayer player, ResourceLocation prayerId, Optional<BlessingContext> context,
                                      Optional<ResourceLocation> intentionId) {
+        if (!available(player)) {
+            player.displayClientMessage(Component.translatable("holycraft.devotion.unavailable"), true);
+            return StartResult.UNAVAILABLE;
+        }
         if (SESSIONS.containsKey(player.getUUID())) {
             player.displayClientMessage(Component.translatable("holycraft.prayer.already_praying"), true);
             return StartResult.ALREADY_PRAYING;
@@ -91,6 +96,11 @@ public final class PrayerSessionManager {
         // Nor in the middle of a Mass: the celebration is the prayer being prayed there.
         if (com.otectus.holycraft.liturgy.mass.MassSessionManager.hasSession(player.getUUID())) {
             player.displayClientMessage(Component.translatable("holycraft.mass.join.busy"), true);
+            return StartResult.ALREADY_PRAYING;
+        }
+        // Reading is a devotion in progress too.
+        if (com.otectus.holycraft.faith.scripture.ScriptureSessionManager.hasSession(player.getUUID())) {
+            player.displayClientMessage(Component.translatable("holycraft.scripture.reading_in_progress"), true);
             return StartResult.ALREADY_PRAYING;
         }
 
@@ -126,6 +136,7 @@ public final class PrayerSessionManager {
         }
 
         PrayerSession session = new PrayerSession(player.getUUID(), prayerId, definition, now, context, intentionId);
+        session.bindOwner(player);
         SESSIONS.put(player.getUUID(), session);
         syncSession(player, session, false);
         return StartResult.STARTED;
@@ -137,6 +148,13 @@ public final class PrayerSessionManager {
             player.displayClientMessage(Component.translatable("holycraft.prayer.no_session"), true);
             return AdvanceResult.NO_SESSION;
         }
+        if (!session.isOwner(player)) return AdvanceResult.NO_SESSION;
+        if (!available(player) || !session.belongsTo(player)) {
+            discard(player.getUUID());
+            HolyCraftNetwork.sendToPlayer(S2CPrayerSessionSync.inactive(false), player);
+            player.displayClientMessage(Component.translatable("holycraft.devotion.unavailable"), true);
+            return AdvanceResult.NO_SESSION;
+        }
 
         long now = player.serverLevel().getGameTime();
         int minInterval = HolyCraftServerConfig.MIN_STEP_INTERVAL_TICKS.get();
@@ -146,7 +164,6 @@ public final class PrayerSessionManager {
         }
 
         if (session.isLastStep()) {
-            SESSIONS.remove(player.getUUID());
             complete(player, session, now);
             return AdvanceResult.COMPLETED;
         }
@@ -157,8 +174,11 @@ public final class PrayerSessionManager {
     }
 
     public static void cancel(ServerPlayer player) {
-        PrayerSession session = SESSIONS.remove(player.getUUID());
+        PrayerSession session = SESSIONS.get(player.getUUID());
+        if (session != null && !session.isOwner(player)) return;
         if (session != null) {
+            SESSIONS.remove(player.getUUID(), session);
+            session.cancel();
             player.displayClientMessage(Component.translatable("holycraft.prayer.set_aside"), true);
             HolyCraftNetwork.sendToPlayer(S2CPrayerSessionSync.inactive(false), player);
         }
@@ -170,22 +190,24 @@ public final class PrayerSessionManager {
 
     /** Completion with the intention-storage rule passed in, so tests can drive either setting. */
     public static void complete(ServerPlayer player, PrayerSession session, long now, boolean storeIntentions) {
+        if (!available(player) || !session.belongsTo(player) || SESSIONS.get(player.getUUID()) != session
+                || !session.isLastStep()
+                || now < session.nextActionGameTime(HolyCraftServerConfig.MIN_STEP_INTERVAL_TICKS.get())
+                || !session.claimCompletion()) return;
+        SESSIONS.remove(player.getUUID(), session);
         // A rite is stamped before anything else: if the object is no longer there, the
         // prayer still completes and is still recorded as a prayer.
         session.blessingContext().ifPresent(context -> BlessingManager.applyOnCompletion(player, context, now));
 
         player.getCapability(FaithCapabilities.FAITH_PROFILE).ifPresent(profile -> {
             profile.recordPrayerCompletion(session.prayerId(), now);
+            com.otectus.holycraft.faith.power.PowerManager.reward(player, profile, HolyCraftServerConfig.PRAYER_GRACE.get());
             if (storeIntentions) {
                 session.intentionId().ifPresent(id -> profile.recordIntention(id, now));
             }
             PrayerCriteria.PRAYER_COMPLETED.trigger(player, session.prayerId(), profile.totalPrayersCompleted());
             HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), player);
         });
-
-        if (HolyCraftServerConfig.LOG_PRAYER_METADATA.get()) {
-            HolyCraft.LOGGER.info("{} completed prayer {}", player.getGameProfile().getName(), session.prayerId());
-        }
 
         // Symbolic only, and off by default: the dispatcher itself refuses to do anything
         // unless the server opted in, and suppresses effects that come too close together.
@@ -195,7 +217,9 @@ public final class PrayerSessionManager {
 
         Component title = Component.translatable(session.definition().titleKey());
         player.displayClientMessage(Component.translatable("holycraft.prayer.finished", title), true);
-        HolyCraftNetwork.sendToPlayer(S2CPrayerSessionSync.inactive(true), player);
+        if (!SESSIONS.containsKey(player.getUUID())) {
+            HolyCraftNetwork.sendToPlayer(S2CPrayerSessionSync.inactive(true), player);
+        }
     }
 
     /** True when the id names an intention the loaded datapacks actually define. */
@@ -219,7 +243,8 @@ public final class PrayerSessionManager {
 
     /** Called when a player logs out or dies: in-progress sessions are simply discarded. */
     public static void discard(UUID playerId) {
-        SESSIONS.remove(playerId);
+        PrayerSession session = SESSIONS.remove(playerId);
+        if (session != null) session.cancel();
     }
 
     /** Periodic sweep that drops idle sessions (players who walked away mid-prayer). */
@@ -229,13 +254,26 @@ public final class PrayerSessionManager {
         while (it.hasNext()) {
             Map.Entry<UUID, PrayerSession> entry = it.next();
             if (now - entry.getValue().stepStartedGameTime() > timeout) {
+                var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+                var player = server == null ? null : server.getPlayerList().getPlayer(entry.getKey());
+                entry.getValue().cancel();
                 it.remove();
+                if (player != null) {
+                    HolyCraftNetwork.sendToPlayer(S2CPrayerSessionSync.inactive(false), player);
+                    player.displayClientMessage(Component.translatable("holycraft.prayer.timed_out"), true);
+                }
             }
         }
     }
 
     public static void clearAll() {
+        SESSIONS.values().forEach(PrayerSession::cancel);
         SESSIONS.clear();
+    }
+
+    private static boolean available(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.hasDisconnected()
+                && player.getCapability(FaithCapabilities.FAITH_PROFILE).isPresent();
     }
 
     private PrayerSessionManager() {

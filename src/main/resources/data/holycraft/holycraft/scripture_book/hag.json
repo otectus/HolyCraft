@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "code": "HAG",
+  "testament": "old",
+  "order": 37,
+  "title_key": "scripture.holycraft.book.hag",
+  "abbreviation_key": "scripture.holycraft.book.hag.abbr",
+  "aliases": ["hag", "haggai", "hg"],
+  "text": "holycraft:scripture/engwebp/hag",
+  "chapters": [
+    {"verse_chars": [249, 128, 56, 94, 72, 241, 59, 124, 214, 88, 189, 262, 114, 270, 97]},
+    {"verse_chars": [111, 160, 119, 211, 121, 147, 132, 67, 155, 126, 73, 170, 151, 169, 105, 160, 116, 171, 142, 93, 89, 240, 204]}
+  ],
+  "reading_effect": {"effect": "holycraft:zeal", "rate": 3.0, "max_ticks": 24000}
+}

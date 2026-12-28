@@ -1,7 +1,5 @@
 package com.otectus.holycraft.liturgy.mass;
 
-import com.otectus.holycraft.HolyCraft;
-import com.otectus.holycraft.config.HolyCraftServerConfig;
 import com.otectus.holycraft.faith.player.FaithCapabilities;
 import com.otectus.holycraft.faith.player.FaithProfile;
 import com.otectus.holycraft.network.HolyCraftNetwork;
@@ -27,15 +25,25 @@ public final class EucharistCompletion {
 
     /** Ends the celebration properly, as its own last step. */
     public static void conclude(MassSession session) {
+        if (session.state() == MassSession.State.COMPLETED || session.state() == MassSession.State.CANCELLED
+                || !MassSessionManager.sessionOf(session.celebrantId()).filter(s -> s == session).isPresent()
+                || session.currentStep().action() != MassAction.CONCLUDE) {
+            return;
+        }
+        var broken = MassValidators.validateAll(session);
+        if (broken.isPresent()) {
+            MassSessionManager.cancel(session, broken.get());
+            return;
+        }
+        // Claim completion before profile hooks or networking; re-entry cannot award twice.
+        session.setState(MassSession.State.COMPLETED);
         ServerLevel level = session.celebrant().serverLevel();
         long gameTime = level.getGameTime();
 
-        int present = 0;
         for (ServerPlayer participant : session.participants()) {
-            if (participant.hasDisconnected()) {
+            if (!MassValidators.present(session, participant, 1.0D)) {
                 continue;
             }
-            present++;
             FaithProfile profile = participant.getCapability(FaithCapabilities.FAITH_PROFILE)
                     .resolve().orElse(null);
             if (profile == null) {
@@ -51,14 +59,6 @@ public final class EucharistCompletion {
             if (!participant.hasDisconnected()) {
                 participant.displayClientMessage(message, true);
             }
-        }
-
-        if (HolyCraftServerConfig.LOG_RITE_METADATA.get()) {
-            // Counts only: who received is nobody's business but their own profile's.
-            HolyCraft.LOGGER.info("A celebration of {} concluded at church site {} with {} taking part",
-                    session.liturgyId(),
-                    session.churchSiteId() == null ? "none" : session.churchSiteId(),
-                    present);
         }
 
         MassSessionManager.finish(session);

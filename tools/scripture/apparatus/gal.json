@@ -1,0 +1,104 @@
+{
+ "book": "holycraft:gal",
+ "source": "78-GALengwebp.usfm",
+ "notes": {
+  "1:1": [
+   {
+    "kind": "footnote",
+    "text": "1:1 “Christ” means “Anointed One”."
+   }
+  ],
+  "1:2": [
+   {
+    "kind": "footnote",
+    "text": "1:2 The word for “brothers” here and where context allows may also be correctly translated “brothers and sisters” or “siblings.”"
+   }
+  ],
+  "1:20": [
+   {
+    "kind": "footnote",
+    "text": "1:20 “Behold”, from “ἰδοὺ”, means look at, take notice, observe, see, or gaze at. It is often used as an interjection."
+   }
+  ],
+  "3:6": [
+   {
+    "kind": "cross_reference",
+    "text": "3:6 Genesis 15:6"
+   }
+  ],
+  "3:8": [
+   {
+    "kind": "cross_reference",
+    "text": "3:8 Genesis 12:3; 18:18; 22:18"
+   }
+  ],
+  "3:10": [
+   {
+    "kind": "cross_reference",
+    "text": "3:10 Deuteronomy 27:26"
+   }
+  ],
+  "3:11": [
+   {
+    "kind": "cross_reference",
+    "text": "3:11 Habakkuk 2:4"
+   }
+  ],
+  "3:12": [
+   {
+    "kind": "cross_reference",
+    "text": "3:12 Leviticus 18:5"
+   }
+  ],
+  "3:13": [
+   {
+    "kind": "cross_reference",
+    "text": "3:13 Deuteronomy 21:23"
+   }
+  ],
+  "3:16": [
+   {
+    "kind": "footnote",
+    "text": "3:16 or, seed"
+   },
+   {
+    "kind": "footnote",
+    "text": "3:16 or, seeds"
+   },
+   {
+    "kind": "cross_reference",
+    "text": "3:16 Genesis 12:7; 13:15; 24:7"
+   }
+  ],
+  "4:6": [
+   {
+    "kind": "footnote",
+    "text": "4:6 Abba is a Greek spelling for the Aramaic word for “Father” or “Daddy” used in a familiar, respectful, and loving way."
+   }
+  ],
+  "4:27": [
+   {
+    "kind": "cross_reference",
+    "text": "4:27 Isaiah 54:1"
+   }
+  ],
+  "4:30": [
+   {
+    "kind": "cross_reference",
+    "text": "4:30 Genesis 21:10"
+   }
+  ],
+  "5:14": [
+   {
+    "kind": "cross_reference",
+    "text": "5:14 Leviticus 19:18"
+   }
+  ],
+  "5:22": [
+   {
+    "kind": "footnote",
+    "text": "5:22 or, faithfulness"
+   }
+  ]
+ }
+}

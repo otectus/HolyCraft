@@ -8,7 +8,7 @@ import java.util.OptionalInt;
 /**
  * A symbolic completion effect. Profiles are cosmetic by charter: they may send a cue
  * to the client, and nothing else. There is no mob effect, attribute, or reward here,
- * and the game never reports that a prayer "worked" — see THEOLOGICAL_DESIGN.md.
+ * and the game never reports that a prayer "worked" — see docs/THEOLOGY.md.
  */
 public interface EffectProfile {
 

@@ -42,6 +42,8 @@ public class EmptyVesselItem extends Item {
         if (!level.getFluidState(hit.getBlockPos()).is(FluidTags.WATER)) {
             return InteractionResultHolder.pass(stack);
         }
+        if (!level.mayInteract(player, hit.getBlockPos())) return InteractionResultHolder.fail(stack);
+        if (level.isClientSide) return InteractionResultHolder.success(stack);
 
         level.playSound(player, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);

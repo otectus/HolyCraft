@@ -9,7 +9,7 @@ import net.minecraft.nbt.Tag;
  * completion happened inside a church site whose structure status is {@code VALID}.
  *
  * <p>Deliberately shaped like {@link PrayerRecord} and deliberately separate from it:
- * the church boolean is permitted for devotions only (THEOLOGICAL_DESIGN.md rule 7 as
+ * the church boolean is permitted for devotions only (docs/THEOLOGY.md as
  * amended), so it lives on the rosary's own record rather than on the record type the
  * prayer, blessing, sacrament and intention histories share.</p>
  *
@@ -27,8 +27,8 @@ public final class RosaryRecord {
     }
 
     public RosaryRecord(int completions, long lastCompletedGameTime, boolean lastCompletedInChurch) {
-        this.completions = completions;
-        this.lastCompletedGameTime = lastCompletedGameTime;
+        this.completions = Math.max(0, completions);
+        this.lastCompletedGameTime = Math.max(0, lastCompletedGameTime);
         this.lastCompletedInChurch = lastCompletedInChurch;
     }
 
@@ -46,7 +46,7 @@ public final class RosaryRecord {
     }
 
     public void recordCompletion(long gameTime, boolean inChurch) {
-        this.completions++;
+        if (this.completions < Integer.MAX_VALUE) this.completions++;
         this.lastCompletedGameTime = gameTime;
         this.lastCompletedInChurch = inChurch;
     }

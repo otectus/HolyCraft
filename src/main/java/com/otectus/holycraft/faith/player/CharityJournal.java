@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * Record of charitable actions the game can actually observe, kept per action id as a
  * count and a last-seen time. It is a journal, never a score: nothing here is compared
- * between players, ranked, or spent — see THEOLOGICAL_DESIGN.md.
+ * between players, ranked, or spent — see docs/THEOLOGY.md.
  */
 public final class CharityJournal {
 
@@ -26,8 +26,8 @@ public final class CharityJournal {
         }
 
         public Entry(int count, long lastGameTime) {
-            this.count = count;
-            this.lastGameTime = lastGameTime;
+            this.count = Math.max(0, count);
+            this.lastGameTime = Math.max(0, lastGameTime);
         }
 
         public int count() {
@@ -39,7 +39,7 @@ public final class CharityJournal {
         }
 
         public void record(long gameTime) {
-            this.count++;
+            if (this.count < Integer.MAX_VALUE) this.count++;
             this.lastGameTime = gameTime;
         }
 
@@ -86,6 +86,7 @@ public final class CharityJournal {
     public void load(ListTag list) {
         this.entries.clear();
         for (Tag element : list) {
+            if (!(element instanceof CompoundTag)) continue;
             CompoundTag tag = (CompoundTag) element;
             ResourceLocation id = ResourceLocation.tryParse(tag.getString("Id"));
             if (id != null) {

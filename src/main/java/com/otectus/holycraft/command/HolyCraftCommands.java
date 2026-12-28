@@ -15,11 +15,15 @@ import com.otectus.holycraft.faith.clergy.VocationEvent;
 import com.otectus.holycraft.faith.charity.CharityActions;
 import com.otectus.holycraft.faith.player.FaithCapabilities;
 import com.otectus.holycraft.faith.player.RosaryBookmark;
+import com.otectus.holycraft.faith.player.ScriptureJournal;
 import com.otectus.holycraft.faith.prayer.PrayerCategories;
 import com.otectus.holycraft.faith.rite.RiteClientAction;
 import com.otectus.holycraft.faith.rite.RiteDefinition;
 import com.otectus.holycraft.faith.rite.RiteSession;
 import com.otectus.holycraft.faith.rite.RiteSessionManager;
+import com.otectus.holycraft.faith.scripture.ScriptureCanon;
+import com.otectus.holycraft.faith.scripture.ScriptureCredit;
+import com.otectus.holycraft.faith.scripture.ScriptureSessionManager;
 import com.otectus.holycraft.liturgy.mass.MassCancelReason;
 import com.otectus.holycraft.liturgy.mass.MassClientAction;
 import com.otectus.holycraft.liturgy.mass.MassDefinition;
@@ -45,6 +49,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.StringUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MobSpawnType;
 
@@ -75,6 +80,7 @@ public final class HolyCraftCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("holycraft")
+                .then(com.otectus.holycraft.faith.power.PowerManager.commands())
                 .then(Commands.literal("prayers")
                         .executes(HolyCraftCommands::listPrayers))
                 .then(Commands.literal("intentions")
@@ -136,6 +142,13 @@ public final class HolyCraftCommands {
                                 .executes(context -> act(context, RiteClientAction.DECLINE)))
                         .then(Commands.literal("cancel")
                                 .executes(context -> act(context, RiteClientAction.CANCEL))))
+                .then(Commands.literal("scripture")
+                        .then(Commands.literal("status")
+                                .executes(context -> scriptureStatus(context, context.getSource().getPlayerOrException())))
+                        .then(Commands.literal("clear")
+                                .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(HolyCraftCommands::clearScripture))))
                 .then(Commands.literal("sacrament")
                         .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("clear")
@@ -241,7 +254,7 @@ public final class HolyCraftCommands {
     /**
      * Prints the sender's own intention history, to the sender alone. There is no player
      * argument and no permission gate on purpose: what somebody offered a prayer for is
-     * nobody else's to ask for (THEOLOGICAL_DESIGN.md rules 7 and 13).
+     * nobody else's to ask for (docs/THEOLOGY.md).
      */
     private static int listOwnIntentions(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer sender = context.getSource().getPlayerOrException();
@@ -268,13 +281,16 @@ public final class HolyCraftCommands {
     }
 
     /**
-     * Lets a datapack function or an operator post an action the game itself cannot see.
-     * The recorded deed is identical to a detected one; nothing marks it as manual.
+     * Records an operator's report separately; it never claims automatic detection.
      */
     private static int recordCharity(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(context, "player");
         ResourceLocation actionId = ResourceLocationArgument.getId(context, "action");
-        CharityActions.RecordResult result = CharityActions.record(target, actionId, null);
+        if (!actionId.equals(CharityActionIds.SHARE_FOOD) && !actionId.equals(CharityActionIds.TEND_THE_AFFLICTED)) {
+            context.getSource().sendFailure(Component.translatable("holycraft.command.charity.unknown"));
+            return 0;
+        }
+        CharityActions.RecordResult result = CharityActions.report(target, actionId);
         Component actionName = CharityActionIds.displayName(actionId);
         String key = switch (result) {
             case RECORDED -> "holycraft.command.charity.recorded";
@@ -477,6 +493,60 @@ public final class HolyCraftCommands {
             profile.sacramentRecords().forEach((id, record) -> context.getSource().sendSuccess(
                     () -> Component.translatable("holycraft.command.profile.sacrament",
                             id.toString(), record.authority(), record.gameTime()), false));
+            return 1;
+        }).orElse(0);
+    }
+
+    /** The caller's own reading: chapters per book, today's rate for books read today, time in all. */
+    private static int scriptureStatus(CommandContext<CommandSourceStack> context, ServerPlayer player) {
+        return player.getCapability(FaithCapabilities.FAITH_PROFILE).map(profile -> {
+            scriptureLines(context, player, profile);
+            return 1;
+        }).orElse(0);
+    }
+
+    /**
+     * Reading summary lines, shared by {@code scripture status} and the operator profile view.
+     * Counts and totals only: the journal keeps no verses, places or times of day to show.
+     */
+    private static void scriptureLines(CommandContext<CommandSourceStack> context, ServerPlayer target,
+                                       com.otectus.holycraft.faith.player.FaithProfile profile) {
+        ScriptureJournal journal = profile.scriptureJournal();
+        ScriptureCanon canon = ScriptureCanon.of(target.server.registryAccess());
+        long now = target.server.overworld().getGameTime();
+        String lifetime = StringUtil.formatTickDuration((int) Math.min(Integer.MAX_VALUE, journal.lifetimeTicks()));
+        context.getSource().sendSuccess(() -> Component.translatable("holycraft.command.scripture.header",
+                target.getDisplayName(), journal.totalChaptersDone(), journal.booksComplete(canon), lifetime), false);
+        if (journal.isEmpty()) {
+            context.getSource().sendSuccess(() -> Component.translatable("holycraft.command.scripture.none"), false);
+            return;
+        }
+        ScriptureCredit.Settings settings = ScriptureSessionManager.settings();
+        for (ScriptureCanon.Book book : canon.books()) {
+            if (!journal.books().containsKey(book.id())) continue;
+            long today = journal.todayTicks(book.id(), now);
+            String rate = switch (ScriptureCredit.tier(today, settings)) {
+                case ScriptureCredit.FULL -> "holycraft.screen.scripture.effect_rate_full";
+                case ScriptureCredit.HALF -> "holycraft.screen.scripture.effect_rate_half";
+                default -> "holycraft.screen.scripture.effect_rate_low";
+            };
+            context.getSource().sendSuccess(() -> Component.translatable("holycraft.command.scripture.entry",
+                    Component.translatable(book.definition().titleKey()), journal.chaptersDone(book.id()),
+                    book.definition().chapterCount(), StringUtil.formatTickDuration((int) Math.min(Integer.MAX_VALUE, today)),
+                    Component.translatable(rate)), false);
+        }
+    }
+
+    /** Clears a player's reading journal; an operator's correction, logged like a record removal. */
+    private static int clearScripture(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer target = EntityArgument.getPlayer(context, "player");
+        return target.getCapability(FaithCapabilities.FAITH_PROFILE).map(profile -> {
+            profile.scriptureJournal().clearAll();
+            HolyCraft.LOGGER.info("{} cleared the reading journal of {}",
+                    context.getSource().getTextName(), target.getGameProfile().getName());
+            HolyCraftNetwork.sendToPlayer(S2CFaithProfileSync.of(profile), target);
+            context.getSource().sendSuccess(() -> Component.translatable("holycraft.command.scripture.cleared",
+                    target.getDisplayName()), true);
             return 1;
         }).orElse(0);
     }
@@ -694,6 +764,8 @@ public final class HolyCraftCommands {
                             Component.translatable("holycraft.command.profile.vocation_method."
                                     + event.method().name().toLowerCase(Locale.ROOT)),
                             event.actorName(), event.gameTime()), false));
+
+            scriptureLines(context, target, profile);
 
             // Where somebody left off is their own business: another player's bookmark is
             // reported as present or absent and never by set or bead.

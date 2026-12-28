@@ -15,7 +15,7 @@ public final class DataGenerators {
 
     @SubscribeEvent
     public static void onGatherData(GatherDataEvent event) {
-        HolyCraft.LOGGER.info("Holy Craft datagen: no generated providers registered for 0.1.0 (assets are hand-authored).");
+        HolyCraft.LOGGER.info("Holy Craft datagen: resources are hand-authored; Gradle validateResources verifies JSON, localization, and asset references before this run.");
     }
 
     private DataGenerators() {

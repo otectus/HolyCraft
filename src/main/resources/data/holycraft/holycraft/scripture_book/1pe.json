@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "code": "1PE",
+  "testament": "new",
+  "order": 60,
+  "title_key": "scripture.holycraft.book.1pe",
+  "abbreviation_key": "scripture.holycraft.book.1pe.abbr",
+  "aliases": ["1pe", "1 peter", "1peter", "1 pe", "1 pet", "1pet", "1 pt"],
+  "text": "holycraft:scripture/engwebp/1pe",
+  "chapters": [
+    {"verse_chars": [152, 184, 188, 97, 104, 112, 197, 154, 64, 124, 171, 249, 150, 104, 91, 58, 163, 140, 83, 109, 131, 160, 128, 121, 93]},
+    {"verse_chars": [94, 79, 52, 81, 159, 150, 150, 129, 197, 118, 103, 167, 108, 95, 103, 102, 62, 117, 100, 155, 123, 56, 132, 139, 107]},
+    {"verse_chars": [167, 34, 135, 140, 127, 123, 213, 96, 142, 112, 73, 135, 68, 121, 169, 142, 99, 173, 59, 165, 185, 118]},
+    {"verse_chars": [151, 112, 176, 105, 76, 148, 100, 99, 47, 121, 256, 127, 139, 179, 107, 112, 161, 94, 131]},
+    {"verse_chars": [161, 149, 91, 96, 199, 92, 58, 131, 122, 170, 57, 169, 82, 91]}
+  ],
+  "reading_effect": {"effect": "holycraft:consolation", "rate": 3.0, "max_ticks": 24000}
+}
